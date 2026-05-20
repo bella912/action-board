@@ -1,3 +1,5 @@
+/* ---- BODY ------- */
+
 body {
     font-family: "Nunito", sans-serif;
     font-size: 22px;
@@ -6,12 +8,17 @@ body {
     text-shadow: 1px 1px 1px #aaa;
     align-items: center;
     padding: 0 50px;
+}
 
 h1 {
+    font-family: "Nunito", sans-serif;
+    font-size: 40px;
     margin: 10px; /*space between text and content above/below*/
 }
 
+/* ---- BOARD ------- */
 #board {
+    align-items: center;
     display: flex;
     height: 750px;
     width: 100%;
@@ -29,52 +36,137 @@ h1 {
 
 .column {
     display: flex;
-    /* background-color: lightblue; */
+    /*background-color: lightblue;
+    border: 2px solid red;*/
     flex: 1;
-    width: 100%;
     height: 100%;
     flex-direction: column;
     position: relative;
     gap: 5px;
+    
 }
 
+/* ---- IMAGE WRAPPER ------- 
+    Wrapper holds 
+    <img>       - actual photo
+    .overlay    - translucent overlay that appears on hover
+
+    date-stete controls all visual modes
+    "fresh"     - no title yet
+    "titled"    - has a title
+    "dragging"  - currently being dragged
+    "titling"   - titling popup is open
+*/
 .img-wrapper {
     cursor: grab;
-    /* background-color: blue; */
+    position: relative;
 }
 
+/* ---- OVERLAY FOR WRAPPER ------- */
 .overlay {
     position: absolute;
+    border-radius: 10px;
     inset: 0;
-    background: rgba(0, 0, 0, 0.5);
-    opacity: 0;
-    transition: opacity 0.2s ease;
+    background: rgba(20, 18, 15, 0.55);
+
     display: flex;
+    flex-direction: column; /*change if changed to icon */
     align-items: center;
     justify-content: center;
-    pointer-events: none;
+
+    opacity: 0;
+
+    backdrop-filter: blur(2px);
+    transition: opacity 0.2s ease; 
 }
 
-.img-wrapper:hover .overlay {
+
+/* show overlay upon hover */
+.img-wrapper:hover .overlay{
+    opacity: 1;
+}
+
+/*element has .img-wrapper class and not w/dragging state, upon hover, target .overlay*/
+.img-wrapper:not([data-state="dragging"]):hover .overlay{
     opacity: 1;
     pointer-events: auto;
 }
 
-.title-input {
-    background: transparent;
-    border: none;
-    color: white;
-    text-align: center;
-    font-size: 16px;
-}
-
+/* ---- BOARD IMG FOR WRAPPER ------- */
 .board-image {
+    display: block;
     border-radius: 10px;
+    pointer-events: none;
     width: 100%;
     object-fit: cover;
     box-shadow: 1px 1px 1px darkslategray;
 }
 
+.img-horizontal { height: 140px; }
+.img-vertical   { height: 220px; }
+.img-square     { height: 180px; }
+
+/*element has .img-wrapper class w/dragging data state, target board-image inside wrapper */
+.img-wrapper[data-state="dragging"] .board-image {
+    height: 100%;
+    width: 100%;
+    object-fit: cover;
+}
+
+
+/* ---- POPUP ------- */
+#titling-backdrop{
+    position: fixed;
+    inset: 0;
+
+    background: rgba(0,0,0,.7);
+
+    display: none;
+
+    justify-content: center;
+    align-items: center;
+    backdrop-filter: blur(2px);
+    transition: opacity 1.0s ease; 
+
+}
+
+#titling-backdrop.active{
+    display: flex;
+}
+
+#titling-card {
+    position: relative;
+    width: 400px;
+}
+
+#titling-card img {
+    width: 100%;
+    border-radius: 10px;
+    display: block;
+}
+
+.titling-overlay{
+    position: absolute;
+    inset: 0;
+
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+
+    gap: 12px;
+
+    background: rgba(0,0,0,.5);
+}
+
+#titling-preview-text{
+    color: white;
+    font-size: 24px;
+}
+
+#titling-input{
+    padding: 8px;
+}
 #add-button {
     background-color: lightskyblue;
     height: 50px;
@@ -87,5 +179,4 @@ h1 {
 
 #add-button:hover {
     background-color: white;
-}
 }

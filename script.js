@@ -10,6 +10,14 @@ const titlingImg = document.getElementById("titling-img");
 const titlingPreviewText = document.getElementById("titling-preview-text");
 const titlingInput = document.getElementById("titling-input");
 
+//+FUNCTIONALITY : easy click out of popup exit
+titlingBackdrop.addEventListener("click", (e)=> {
+    if (e.target === titlingBackdrop) {
+        closeTitlerPopup();
+    }
+})
+
+
 //+FUNCTIONALITY : adding title metadata to image
 titlingInput.addEventListener("input", () => {
     titlingPreviewText.textContent = titlingInput.value;
@@ -80,15 +88,25 @@ function updateOverlay(imgWrapper){
         title.textContent = imgWrapper.dataset.title;
         title.style.color = "white";
 
-        const button = document.createElement("button");
-        button.textContent = "EDIT";
-        button.addEventListener("mousedown", (e) => {
+        const deleteButton = document.createElement("button");
+        deleteButton.innerHTML= 
+            '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x-icon lucide-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+        deleteButton.addEventListener("mousedown", (e) => {
+            e.stopPropagation();
+            imgWrapper.remove();
+        })
+        
+            const editButton = document.createElement("button");
+        editButton.innerHTML = 
+            '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-square-arrow-out-up-right-icon lucide-square-arrow-out-up-right"><path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6"/><path d="m21 3-9 9"/><path d="M15 3h6v6"/></svg>';
+        editButton.addEventListener("mousedown", (e) => {
             e.stopPropagation(); //?
             openTitlerPopup(imgWrapper);
         })
-        button.style.cursor = "pointer";
+        editButton.style.cursor = "pointer";
         overlay.appendChild(title);
-        overlay.appendChild(button);
+        overlay.appendChild(editButton);
+        overlay.appendChild(deleteButton);
     }
 
     

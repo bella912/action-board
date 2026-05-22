@@ -73,20 +73,31 @@ function updateOverlay(imgWrapper){
     const state = imgWrapper.dataset.state;
     if (state === "fresh"){
         const button = document.createElement("button");
-        button.textContent = "ADD TITLE";
+        button.innerHTML=
+            '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-square-pen-icon lucide-square-pen"><path d="M12 3H5a2 2 0 0 0-2 2v14a2 2 0 0 0 2 2h14a2 2 0 0 0 2-2v-7"/><path d="M18.375 2.625a1 1 0 0 1 3 3l-9.013 9.014a2 2 0 0 1-.853.505l-2.873.84a.5.5 0 0 1-.62-.62l.84-2.873a2 2 0 0 1 .506-.852z"/></svg>';
         button.addEventListener("mousedown", (e) => {
-            e.stopPropagation(); //?
+            e.stopPropagation(); 
             openTitlerPopup(imgWrapper);
         })
-        button.style.cursor = "pointer";
+        button.classList.add("overlay-btn", "overlay-edit-btn");
+
+        const deleteButton = document.createElement("button");
+        deleteButton.classList.add("overlay-btn", "overlay-delete-btn");
+        deleteButton.innerHTML= 
+            '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x-icon lucide-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+        deleteButton.addEventListener("mousedown", (e) => {
+            e.stopPropagation();
+            imgWrapper.remove();
+        })
         overlay.appendChild(button);
-        console.log("detected fresh state")
+        overlay.appendChild(deleteButton);
     }
 
     else if (state === "titled"){
         const title = document.createElement("p");
         title.textContent = imgWrapper.dataset.title;
-        title.style.color = "white";
+        title.classList.add("overlay-title-text");
+        enableLiveEditing(title);
 
         const deleteButton = document.createElement("button");
         deleteButton.innerHTML= 
@@ -96,20 +107,51 @@ function updateOverlay(imgWrapper){
             imgWrapper.remove();
         })
         
-            const editButton = document.createElement("button");
+        const editButton = document.createElement("button");
         editButton.innerHTML = 
-            '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-square-arrow-out-up-right-icon lucide-square-arrow-out-up-right"><path d="M21 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h6"/><path d="m21 3-9 9"/><path d="M15 3h6v6"/></svg>';
+            '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-maximize-icon lucide-maximize"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
         editButton.addEventListener("mousedown", (e) => {
             e.stopPropagation(); //?
             openTitlerPopup(imgWrapper);
         })
-        editButton.style.cursor = "pointer";
+        editButton.classList.add("overlay-btn", "overlay-edit-btn");
+        deleteButton.classList.add("overlay-btn", "overlay-delete-btn");
         overlay.appendChild(title);
         overlay.appendChild(editButton);
         overlay.appendChild(deleteButton);
     }
 
     
+}
+
+function enableLiveEditing(text){
+    text.contentEditable = "true";
+    text.spellcheck = false;
+    text.addEventListener("mousedown", (e) => e.stopPropagation());
+
+    text.addEventListener("keydown", (e) => {
+        if (e.key === "Enter"){
+            e.preventDefault();
+            text.blur();
+        }
+        if (e.key === "Escape"){
+            text.textContent = text.dataset.original;
+            text.blur();
+        }
+    });
+    text.addEventListener("focus", () => {
+        text.dataset.original = text.textContent;
+        text.closest(".img-wrapper").classList.add("editing");
+    });
+    text.addEventListener("blur", () => {
+        text.closest(".img-wrapper").classList.remove("editing");
+        const newValue = text.textContent.trim();
+        if (newValue){
+            text.closest(".img-wrapper").dataset.title = newValue;
+        } else {
+            text.textContent = text.dataset.original;
+        }
+    });
 }
 
 function openTitlerPopup(imgWrapper){

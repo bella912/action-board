@@ -67,7 +67,7 @@ h1 {
     position: absolute;
     border-radius: 10px;
     inset: 0;
-    background: rgba(20, 18, 15, 0.55);
+    background: rgba(20, 18, 15, 0.347);
 
     display: flex;
     flex-direction: column; /*change if changed to icon */
@@ -91,6 +91,62 @@ h1 {
     opacity: 1;
     pointer-events: auto;
 }
+
+.img-wrapper.editing .overlay{
+    opacity: 1;
+}
+
+/* ---- OVERLAY ELEMENTS ------- */
+.overlay-btn {
+    background: none;
+    border: none;
+    box-shadow: none;
+    padding: 0;
+    cursor: pointer;
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: white;
+}
+.overlay-btn:hover {
+    opacity: 0.7;
+}
+
+.overlay-btn svg {
+    width: 18px;
+    height: 18px;
+    display: block;
+    flex-shrink: 0;
+}
+
+.overlay-edit-btn {
+    position : absolute;
+    bottom : 10px;
+    right : 10px;
+}
+.overlay-view-btn {
+    position : absolute;
+    bottom : 10px;
+    right : 10px;
+}
+.overlay-delete-btn {
+    position : absolute;
+    bottom : 10px;
+    left : 10px;
+}
+
+.overlay-title-text {
+    cursor: text;
+    color: white;
+    font-size: 18px;
+    padding: 8px;
+}
+
+
+
+
 
 /* ---- BOARD IMG FOR WRAPPER ------- */
 .board-image {

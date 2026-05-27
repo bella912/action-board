@@ -10,6 +10,55 @@ const titlingImg = document.getElementById("titling-img");
 const titlingPreviewText = document.getElementById("titling-preview-text");
 const titlingInput = document.getElementById("titling-input");
 
+//+FUNCTIONALITY : paste to upload images onto board
+document.addEventListener("paste", (e) => {
+    if (document.activeElement?.isContentEditable) return; //allows paste in title
+    const items = e.clipboardData.items;
+    for (const item of items){
+      if (item.type.startsWith("image/")) {
+        const file = item.getAsFile();
+        const reader = new FileReader();
+        reader.onload = (event) =>addImageToBoard(event.target.result);
+        reader.readAsDataURL(file);
+        break;
+      }  
+    }
+})
+
+//+FUNCTIONALITY : drop to upload images onto board
+board.addEventListener("dragover", (e) => {
+    e.preventDefault();
+    board.classList.add("drag-over");
+})
+board.addEventListener("dragleave", (e) => {
+    // only remove if leaving the board entirely (not just crossing child elements)
+    if (!board.contains(e.relatedTarget)) {
+        board.classList.remove("drag-over");
+    }
+});
+
+board.addEventListener("drop", (e) => {
+    e.preventDefault();
+    board.classList.remove("drag-over");
+
+    //DESKTOP IMGS
+    const files = e.dataTransfer.files
+    if (files.length > 0){
+        for (const file of files){
+            if (!file.type.startsWith("image/")) continue;
+            const imageUrl = URL.createObjectURL(file);
+            addImageToBoard(imageUrl);
+        }
+        return;
+    }
+    //BROSWER IMGS
+    const imageUrl = e.dataTransfer.getData("text/uri-list");
+    if (imageUrl) {
+        addImageToBoard(imageUrl);
+        return;
+    }
+})
+
 //+FUNCTIONALITY : easy click out of popup exit
 titlingBackdrop.addEventListener("click", (e)=> {
     if (e.target === titlingBackdrop) {
@@ -32,13 +81,17 @@ titlingInput.addEventListener("keydown", (e) => {
 })
 let currentWrapper = null;
 
-//+FUNCTIONALITY : adding new image to board
+//+FUNCTIONALITY : prompt user for image url
 addButton.addEventListener("mousedown", ()=> {
     console.log("add button pressed")
     let url = prompt("Enter image URL: ", 
         "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRRUcux_QhsmbgtdjMe3q2djMPS2oKtPYUAEw&s"); //TODO: handle invalid image URLs
     if (!url) return;
-    
+    addImageToBoard(url);
+})
+
+//+FUNCTIONALITY : adding new image to board
+function addImageToBoard(url){
     const imgWrapper = document.createElement("div")
     imgWrapper.classList.add("img-wrapper");
     imgWrapper.dataset.state = "fresh";
@@ -53,8 +106,7 @@ addButton.addEventListener("mousedown", ()=> {
     attachOverlay(imgWrapper);
     placeImage(imgWrapper);
     makeDraggable(imgWrapper);
-
-})
+}
 
 //+FUNCTIONALITY : attach default overlay to image
 function attachOverlay(imgWrapper){

@@ -92,9 +92,9 @@ h1 {
     opacity: 1;
 }
 
-/*element has .img-wrapper class and not w/dragging state, upon hover, target .overlay*/
-.img-wrapper:not([data-state="dragging"]):hover .overlay{
-    opacity: 1;
+/*element has .img-wrapper class dragging state, upon hover, target .overlay*/
+.img-wrapper[data-state="dragging"]:hover .overlay{
+    opacity: 0;
     pointer-events: auto;
 }
 

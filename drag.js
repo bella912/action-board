@@ -45,24 +45,42 @@ function makeDraggable(imageCard, appData){
     document.addEventListener("mouseup", (e)=> {
         if (!isDragging) return;
         isDragging = false;
-
-        //element.dataset.state = element.dataset.title ? "titled" : "fresh";
+        let dropped = false;
 
         //place image in nearest column
-        let dropped = false;
+        let column_to_use = null;
         const centerX = e.clientX;
         for (const col of columns){
             const colRect = col.getBoundingClientRect();
-            console.log("mouse:" + centerX);
-            console.log("left: " + colRect.left);
-            console.log("right: " + colRect.right);
-            console.log("\n");
+            // console.log("mouse:" + centerX);
+            // console.log("left: " + colRect.left);
+            // console.log("right: " + colRect.right);
+            // console.log("\n");
             if (centerX >= colRect.left && centerX <= colRect.right){
-                col.appendChild(element);
-                dropped = true;
+                column_to_use = col;
+                //col.appendChild(element);
                 break;
             }
         }
+        if (column_to_use) {
+            column_to_use.appendChild(element); 
+            const centerY = e.clientY;
+            const children = Array.from(column_to_use.children);
+            for (const child of children){
+                const childRect = child.getBoundingClientRect();
+                childCenter = childRect.top + childRect.height / 2;
+                if (centerY < childCenter){
+                    column_to_use.insertBefore(element, child);
+                    dropped = true;
+                    break;
+                }
+            } 
+            if (!dropped) {
+                column_to_use.appendChild(element);
+                dropped = true;
+            }
+        }
+        
 
         //reset positioning dettached from mouse
         element.style.position = '';
@@ -81,11 +99,7 @@ function makeDraggable(imageCard, appData){
         }
         // restore state
         imageCard.setState(originalImageState);
-        // if (imageCard.title) {
-        //     imageCard.setState("titled");
-        // } else {
-        //     imageCard.setState("fresh");
-        // }
+
     });
 
     document.addEventListener("mousemove", (e) => {

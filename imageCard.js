@@ -6,6 +6,8 @@ class ImageCard {
         this.appData = appData
         this.title = document.createElement("p");
         this.title.classList.add("overlay-title-text");
+        this.title.textContent = NO_TITLE;
+        this.description = NO_DESCRIPTION;
         this.state = "fresh";
         this.element = document.createElement("div");
         this.element.classList.add("img-wrapper");
@@ -101,6 +103,14 @@ class ImageCard {
 
     getTitle(){
         return this.title.textContent;
+    }
+
+    setDescription(descriptionText){
+        this.description = descriptionText;
+    }
+
+    getDescription(){
+        return this.description;
     }
 
     formatImage(image){

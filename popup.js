@@ -1,57 +1,57 @@
-const titlingBackdrop = document.getElementById("titling-backdrop");
-const titlingImg = document.getElementById("titling-img");
-const titlingInput = document.getElementById("titling-input");
-const titlingPreviewText = document.getElementById("titling-preview-text");
+const popupBackdrop = document.getElementById("popup-backdrop");
+const popupContent = document.getElementById("popup-content");
+const popupTitle = document.getElementById("popup-title");
+const popupDescription = document.getElementById("popup-description");
+const popupHeader = document.getElementById("popup-checklist-header");
+const popupImgCard = document.getElementById("popup-img-card");
+const popupImg = document.getElementById("popup-img");
+
 let currentImageCard;
+popupHeader.textContent = "Getting Started";
 
 function openPopup(imageCard){
     currentImageCard = imageCard;
     imageCard.setState("titling");
-    titlingImg.src = imageCard.element.querySelector("img").src;
-    titlingInput.value  = imageCard.getTitle() || "";
-    titlingPreviewText.textContent = imageCard.getTitle() || "";
-    titlingBackdrop.classList.add("active");
-    titlingInput.focus();
+    popupImg.src = imageCard.element.querySelector("img").src;
+    popupTitle.textContent = imageCard.getTitle() || "";
+    popupDescription.textContent = imageCard.getDescription();
+    popupBackdrop.classList.add("active");
+    enableLiveEditing(popupTitle);
+    enableLiveEditing(popupDescription);
 }
 
-function closePopup(save){
+function closePopup(){
     if (!currentImageCard) return; //?
-    if (save) {
-        const title = titlingInput.value.trim();
+    if (popupTitle.textContent != NO_TITLE) {
+        const newTitle = popupTitle.textContent;
         currentImageCard.setState("titled");
-        currentImageCard.setTitle(title);
-        if (currentImageCard.title){
-            currentImageCard.setState("titled");
-        } else {
-            currentImageCard.setState("fresh")
-        }
+        currentImageCard.setTitle(popupTitle.textContent);
     }
-
-    titlingBackdrop.classList.remove("active");
-    titlingInput.value = "";
-    titlingPreviewText.textContent = "";
+    currentImageCard.setDescription(popupDescription.textContent);
+    popupBackdrop.classList.remove("active");
+    popupTitle.textContent = "";
     currentImageCard = null;
 }
 
-titlingInput.addEventListener("input", () => {
-    titlingPreviewText.textContent =
-        titlingInput.value;
-});
+// titlingInput.addEventListener("input", () => {
+//     titlingPreviewText.textContent =
+//         titlingInput.value;
+// });
 
-titlingInput.addEventListener("keydown", (e) => {
-    if (e.key === "Enter") {
-        console.log("entered");
-        closePopup(true);
-    }
+// titlingInput.addEventListener("keydown", (e) => {
+//     if (e.key === "Enter") {
+//         console.log("entered");
+//         closePopup(true);
+//     }
 
-    if (e.key === "Escape") {
-        console.log("escaped");
-        closePopup(false);
-    }
-});
+//     if (e.key === "Escape") {
+//         console.log("escaped");
+//         closePopup(false);
+//     }
+//});
 
-titlingBackdrop.addEventListener("click", (e) => {
-    if (e.target === titlingBackdrop) {
-        closePopup(false);
+popupBackdrop.addEventListener("click", (e) => {
+    if (e.target === popupBackdrop) {
+        closePopup();
     }
 });

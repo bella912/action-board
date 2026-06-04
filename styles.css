@@ -1,3 +1,10 @@
+/* ---- VARIABLES ------- */
+:root {
+    --popup-height: 550px;
+    --light-bevel: 10px;
+    --medium-bevel: 20px;
+}
+
 /* ---- BODY ------- */
 
 body {
@@ -24,7 +31,7 @@ h1 {
     width: 100%;
     margin-bottom: 20px;
     background-color: #e6e6e9; 
-    border-radius: 20px;
+    border-radius: var(--medium-bevel);
     max-width:850px;
     position: relative;
     flex-direction: row;  
@@ -71,7 +78,7 @@ h1 {
 /* ---- OVERLAY FOR WRAPPER ------- */
 .overlay {
     position: absolute;
-    border-radius: 10px;
+    border-radius: var(--light-bevel);
     inset: 0;
     background: rgba(20, 18, 15, 0.347);
 
@@ -158,7 +165,7 @@ h1 {
 /* ---- BOARD IMG FOR WRAPPER ------- */
 .board-image {
     display: block;
-    border-radius: 10px;
+    border-radius: var(--light-bevel);
     pointer-events: none;
     width: 100%;
     object-fit: cover;
@@ -178,7 +185,7 @@ h1 {
 
 
 /* ---- POPUP ------- */
-#titling-backdrop{
+#popup-backdrop{
     position: fixed;
     inset: 0;
 
@@ -192,21 +199,114 @@ h1 {
     transition: opacity 1.0s ease; 
 
 }
-
-#titling-backdrop.active{
+#popup-backdrop.active{
     display: flex;
 }
 
-#titling-card {
+#popup-content {
+    justify-content: center;
+    align-items: center;
     position: relative;
-    width: 400px;
+    display: flex;
+    flex-direction: row;
+    gap: 0px;
+    margin-bottom: 100px;
 }
 
-#titling-card img {
-    width: 100%;
-    border-radius: 10px;
-    display: block;
+/* ---- POPUP IMAGE CARD ------- */
+#popup-img-card {
+    position: relative;
+    max-width: 600px;
 }
+
+#popup-img-card img {
+    width: 100%;
+    height: var(--popup-height);
+    border-radius: var(--light-bevel);
+    display: block;
+    object-fit: cover;
+}
+
+#popup-text {
+    position: absolute;
+    flex-direction: column;
+    gap: 2px; 
+    bottom: 20px;
+    left: 20px;
+    margin-right: 25px;
+    margin-left: 5px;
+
+}
+
+#popup-title {
+    position: relative;
+    cursor: text;
+    letter-spacing: 2px;
+    color: white;
+    opacity: .6;
+    font-size: 45px;
+    padding: 0;
+    margin: 0;
+
+}
+
+#popup-description {
+    color: white;
+    opacity: .5;
+    font-size: 20px;
+    position: relative;
+    cursor: text;
+    letter-spacing: 2px;
+    line-height: 1;
+    margin: 5px;
+}
+
+/* ---- POPUP DETAILS CARD ------- */
+#popup-details-card {
+    text-shadow: none;
+    border-radius: var(--light-bevel);
+    display: flex;
+    flex-direction: column;
+    position: relative;
+    width: 370px;
+    height: var(--popup-height);
+    background-color: aliceblue;
+    margin: 45px;
+}
+
+#popup-checklist-header {
+    position: absolute;
+    display: flex;
+    top: 0px;
+    left: 0%;
+    height: 45px;
+    padding: 0 0;
+
+    background-color: rgb(225, 241, 253);
+    color: black;
+    box-shadow: none;
+    font-size: 25px;
+    width: 100%;
+    align-items: center;
+    justify-content: center;
+
+    border-top-left-radius: var(--light-bevel);
+    border-top-right-radius: var(--light-bevel);
+}
+
+#popup-checklist-content{
+    border: 3px dashed rgba(0, 0, 0, 0.186);
+    color: rgba(0, 0, 0, 0.374);
+    outline-offset: -3px;
+    margin: 20px;
+    margin-top: 60px;
+    font-size: 17px;
+    margin-bottom: 30px;
+    padding: 10px;
+    height: 100%;
+
+}
+
 
 .titling-overlay{
     position: absolute;
@@ -230,6 +330,10 @@ h1 {
 #titling-input{
     padding: 8px;
 }
+
+
+
+/* ---- ADD BUTTON ------- */
 #add-button {
     background-color: lightskyblue;
     height: 50px;

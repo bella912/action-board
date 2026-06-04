@@ -66,7 +66,8 @@ board.addEventListener("drop", (e) => {
     }
 })
 
-function enableLiveEditing(text){
+function enableLiveEditing(text){ //seperated img logic
+    const revert = text.textContent;
     text.contentEditable = "true";
     text.spellcheck = false;
     text.addEventListener("mousedown", (e) => e.stopPropagation());
@@ -82,18 +83,19 @@ function enableLiveEditing(text){
         }
     });
     text.addEventListener("focus", () => {
-        text.dataset.original = text.textContent;
-        text.closest(".img-wrapper").classList.add("editing");
+        if (text.textContent == NO_TITLE || text.textContent == NO_DESCRIPTION){
+            text.textContent = "";
+        } 
+        text.style.opacity = '100%';
     });
+
     text.addEventListener("blur", () => {
-        text.closest(".img-wrapper").classList.remove("editing");
-        const newValue = text.textContent.trim();
-        if (newValue){
-            text.closest(".img-wrapper").dataset.title = newValue;
-        } else {
-            text.textContent = text.dataset.original;
+        if (text.textContent.trim() == ""){
+            text.textContent = revert;
+            text.style.opacity = '50%';
         }
     });
+
 }
 
 //add

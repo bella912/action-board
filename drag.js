@@ -1,6 +1,7 @@
 function makeDraggable(imageCard, appData){
     const element = imageCard.element;
     let isDragging = false;
+    let originalImageState;
     let originalParent;
     let orginalNextSibling;
     let offsetX; 
@@ -13,6 +14,7 @@ function makeDraggable(imageCard, appData){
         if (e.target.tagName === "BUTTON") return;
         isDragging = true;
 
+        originalImageState = element.dataset.state;
         originalParent = element.parentElement;
         orginalNextSibling = element.nextSibling;
         element.dataset.prevState = element.dataset.state;
@@ -44,7 +46,7 @@ function makeDraggable(imageCard, appData){
         if (!isDragging) return;
         isDragging = false;
 
-        element.dataset.state = element.dataset.title ? "titled" : "fresh";
+        //element.dataset.state = element.dataset.title ? "titled" : "fresh";
 
         //place image in nearest column
         let dropped = false;
@@ -60,8 +62,8 @@ function makeDraggable(imageCard, appData){
                 dropped = true;
                 break;
             }
-    
         }
+
         //reset positioning dettached from mouse
         element.style.position = '';
         element.style.left = '';
@@ -78,11 +80,12 @@ function makeDraggable(imageCard, appData){
             }
         }
         // restore state
-        if (imageCard.title) {
-            imageCard.setState("titled");
-        } else {
-            imageCard.setState("fresh");
-        }
+        imageCard.setState(originalImageState);
+        // if (imageCard.title) {
+        //     imageCard.setState("titled");
+        // } else {
+        //     imageCard.setState("fresh");
+        // }
     });
 
     document.addEventListener("mousemove", (e) => {

@@ -2,7 +2,7 @@
 //  - Owns its own HTML, overlay, & state
 
 class ImageCard {
-    constructor(url, appData){
+    constructor(image, appData){
         this.appData = appData
         this.title = document.createElement("p");
         this.title.classList.add("overlay-title-text");
@@ -13,12 +13,11 @@ class ImageCard {
         this.element.classList.add("img-wrapper");
         this.element.dataset.state = "fresh"
         this.overlay = document.createElement("div");
+        this.image = image;
 
         //image
-        const image = document.createElement("img");
-        image.classList.add("board-image");
-        image.src = url;
-        image.onload = () => {this.formatImage(image)};
+        this.image.classList.add("board-image");
+        this.formatImage(this.image);
         
         this.element.appendChild(image);
 

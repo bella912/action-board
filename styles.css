@@ -27,12 +27,15 @@ h1 {
 #board {
     align-items: center;
     display: flex;
-    height: 750px;
+    height: 800px;
+    /*height: 100%;*/
     width: 100%;
     margin-bottom: 20px;
     background-color: #e6e6e9; 
     border-radius: var(--medium-bevel);
-    max-width:850px;
+    max-width:850px; /*
+    max-height:1000px;
+    min-height: 750px; */
     position: relative;
     flex-direction: row;  
 
@@ -55,7 +58,7 @@ h1 {
     height: 100%;
     flex-direction: column;
     position: relative;
-    gap: 5px;
+    gap: 10px;
     
 }
 
@@ -164,6 +167,7 @@ h1 {
 
 /* ---- BOARD IMG FOR WRAPPER ------- */
 .board-image {
+    top: 0;
     display: block;
     border-radius: var(--light-bevel);
     pointer-events: none;

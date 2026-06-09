@@ -52,16 +52,12 @@ function makeDraggable(imageCard, appData){
         const centerX = e.clientX;
         for (const col of columns){
             const colRect = col.getBoundingClientRect();
-            // console.log("mouse:" + centerX);
-            // console.log("left: " + colRect.left);
-            // console.log("right: " + colRect.right);
-            // console.log("\n");
             if (centerX >= colRect.left && centerX <= colRect.right){
                 column_to_use = col;
-                //col.appendChild(element);
                 break;
             }
         }
+        //place image precisely between column's children
         if (column_to_use) {
             column_to_use.appendChild(element); 
             const centerY = e.clientY;

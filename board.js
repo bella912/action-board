@@ -4,8 +4,9 @@
 //  -- choosing shortest column
 
 
-function addImageToBoard(url, appData){
-    const card = new ImageCard(url, appData);
+function addImageToBoard(img, appData){
+    if (!img) return;
+    const card = new ImageCard(img, appData);
     card.setState("fresh")
     placeInShortestColumn(card.element, appData.columns);
 }

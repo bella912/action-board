@@ -2,16 +2,13 @@
 //  - Owns its own HTML, overlay, & state
 
 class ImageCard {
-    constructor(image, appData){
-        this.appData = appData
+    constructor(image){
         this.title = document.createElement("p");
         this.title.classList.add("overlay-title-text");
         this.title.textContent = NO_TITLE;
         this.description = NO_DESCRIPTION;
-        this.state = "fresh";
         this.element = document.createElement("div");
         this.element.classList.add("img-wrapper");
-        this.element.dataset.state = "fresh"
         this.overlay = document.createElement("div");
         this.image = image;
 
@@ -25,8 +22,9 @@ class ImageCard {
         this.overlay.classList.add("overlay");
         this.element.appendChild(this.overlay);
 
-        //draggable
-        makeDraggable(this, appData);
+        this.renderOverlay();
+
+  
     }
 
     setState(newState){
@@ -77,7 +75,11 @@ class ImageCard {
         button.classList.add("overlay-delete-btn");
         button.addEventListener("mousedown", (e) => {
             e.stopPropagation();
-            this.element.remove();
+            if (this.element.parentElement.childElementCount === 1){
+                this.element.parentElement.remove();
+            } else {
+                this.element.remove();
+            }
         });
         return button;
     }
@@ -128,9 +130,6 @@ class ImageCard {
 
         }
     }
-
-
-
 }
 
 

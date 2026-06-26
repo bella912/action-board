@@ -38,6 +38,7 @@ h1 {
     min-height: 750px; */
     position: relative;
     flex-direction: row;  
+    justify-content: center;
 
     gap: 15px; /*space between content (columns) */ 
     padding: 20px; /*space between content (columns) and edges*/ 
@@ -52,13 +53,15 @@ h1 {
 
 .column {
     display: flex;
-    /*background-color: lightblue;
-    border: 2px solid red;*/
-    flex: 1;
-    height: 100%;
+    background-color: rgb(255, 166, 166);
+    border: 2px solid red;
+    flex: none;
+    /* height: 100%; */
+    width: 200px;
     flex-direction: column;
     position: relative;
-    gap: 10px;
+    gap: 15px;
+    justify-content: center;
     
 }
 
@@ -185,6 +188,7 @@ h1 {
     height: 100%;
     width: 100%;
     object-fit: cover;
+    opacity: 85%;
 }
 
 

@@ -1,10 +1,8 @@
-const board = document.getElementById("board");
+const boardElement = document.getElementById("board");
 const column1 = document.getElementById("column-1");
-const column2 = document.getElementById("column-2");
-const column3 = document.getElementById("column-3");
-const column4 = document.getElementById("column-4");
-const columns = [column1, column2, column3, column4];
+let columns = [column1];
 const addButton = document.getElementById("add-button");
+const board = new Board(boardElement, columns);
 
 // GLOBAL DATA : access point
 const appData = {
@@ -17,7 +15,7 @@ async function tryAddImage(imageUrl){
     try {
         const img = await loadImage(imageUrl)
         console.log("loaded image:", img);
-        addImageToBoard(img, appData);
+        board.addImage(img);
     } catch (err) {
         console.error(err); 
         alert("Failed to load image.")
@@ -54,17 +52,17 @@ document.addEventListener("paste", (e) => {
 
 
 // +FUNCTIONALITY : drop to upload images onto board --Claude.ai 
-board.addEventListener("dragover", (e) => {
+boardElement.addEventListener("dragover", (e) => {
     e.preventDefault();
     board.classList.add("drag-over");
 })
-board.addEventListener("dragleave", (e) => {
+boardElement.addEventListener("dragleave", (e) => {
     // only remove if leaving the board entirely (not just crossing child elements)
     if (!board.contains(e.relatedTarget)) {
         board.classList.remove("drag-over");
     }
 });
-board.addEventListener("drop", (e) => {
+boardElement.addEventListener("drop", (e) => {
     e.preventDefault();
     board.classList.remove("drag-over");
 
@@ -97,7 +95,7 @@ board.addEventListener("drop", (e) => {
 });
 
 // FUNCTIONALITY : add image to board using plus button and link
-addButton.addEventListener("mousedown", ()=> {
+addButton.addEventListener("click", ()=> {
     console.log("add button pressed")
     let url = prompt("Enter image URL: ", 
         "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRRUcux_QhsmbgtdjMe3q2djMPS2oKtPYUAEw&s"); //TODO: handle invalid image URLs
@@ -137,5 +135,4 @@ function enableLiveEditing(text){ //seperated img logic
     });
 
 };
-
 

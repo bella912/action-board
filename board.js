@@ -83,6 +83,11 @@ class Board {
     insertCard(column, cardElement, successor = null) {
         if (!column) return false;
         if (this.isColumnFull(column)) {
+            const backupColumn = this.getShortestColumn();
+            if (backupColumn){
+                backupColumn.appendChild(cardElement);
+                return true;
+            }
             return false;
         }
 

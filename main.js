@@ -1,6 +1,6 @@
 const boardElement = document.getElementById("board");
 const column1 = document.getElementById("column-1");
-let columns = [column1];
+let columns = [];
 const addButton = document.getElementById("add-button");
 const board = new Board(boardElement, columns);
 
@@ -33,6 +33,15 @@ async function tryDropImage(imageUrl, mouseX, mouseY){
         alert("Failed to load image.")
     }
 }
+
+document.addEventListener("dragover", (e) => {
+    e.preventDefault();
+});
+
+document.addEventListener("drop", (e) => {
+    e.preventDefault();
+    boardElement.classList.remove("drag-over")
+});
 
 // FUNCTIONALITY : try to load image from url
 function loadImage(url){
@@ -70,10 +79,11 @@ boardElement.addEventListener("dragover", (e) => {
 })
 boardElement.addEventListener("dragleave", (e) => {
     // only remove if leaving the board entirely (not just crossing child elements)
-    if (!board.contains(e.relatedTarget)) {
+    if (!boardElement.contains(e.relatedTarget)) {
         boardElement.classList.remove("drag-over");
     }
 });
+
 boardElement.addEventListener("drop", (e) => {
     e.preventDefault();
     boardElement.classList.remove("drag-over");

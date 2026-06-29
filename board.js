@@ -5,6 +5,7 @@
     - Drag/drop insertion logic
 */
 const MAX_COLUMN_HEIGHT = 750;
+const MAX_COLUMNS = 4;
 
 class Board {
     constructor(BoardElement, initalColumns) {
@@ -18,6 +19,7 @@ class Board {
     // ----------------------------
     // Creates a new column and adds it to DOM + internal list
     addNewColumn() {
+        if (this.columns.length === MAX_COLUMNS){ return false; }
         let newCol = document.createElement("div");
         newCol.classList.add("column"); 
         if (this.insertAtBack){
@@ -89,8 +91,6 @@ class Board {
         } else {
             column.appendChild(cardElement);
         }
-
-
         return true;
     }
 
@@ -100,7 +100,7 @@ class Board {
         const targetColumn = this.getDropColumn(mouseX);
         const successor = this.getInsertionPointAtY(targetColumn, mouseY);
 
-        this.insertCard(targetColumn, cardElement, successor);
+        const result = this.insertCard(targetColumn, cardElement, successor);
 
         //console.log("Original children:", originalColumn.childElementCount); 
         //console.log("New children:", originalColumn.childElementCount);
@@ -109,7 +109,7 @@ class Board {
             this.removeColumnIfEmpty(originalColumn);
         }
 
-        return true;
+        return result;
 
     }
 
@@ -130,6 +130,7 @@ class Board {
 
     //claude -- radial growth
     getShortestColumn() {
+        if (!this.columns.length){ return this.addNewColumn(); }
         const n = this.columns.length;
         const middle = (n - 1) / 2; // works for both even and odd counts
 
@@ -184,6 +185,7 @@ class Board {
     }
 
     getDropColumn(mouseX){
+        if (!this.columns.length){ return this.addNewColumn(); }
         const firstRect = this.columns[0].getBoundingClientRect();
         const lastRect = this.columns[this.columns.length - 1].getBoundingClientRect();
 

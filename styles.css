@@ -400,3 +400,9 @@ h1 {
 #add-button:hover {
     background-color: white;
 }
+
+/* ---- LOADING OVERLAY ------- */
+#loading-overlay {
+    pointer-events: auto; /* explicitly blocks clicks/interaction underneath */
+}
+

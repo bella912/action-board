@@ -12,6 +12,7 @@ const appData = {
 
 // FUNCTIONALITY : try to add image to board
 async function tryAddImage(imageUrl){
+    showLoadingOverlay();
     try {
         const img = await loadImage(imageUrl)
         console.log("loaded image:", img);
@@ -19,10 +20,13 @@ async function tryAddImage(imageUrl){
     } catch (err) {
         console.error(err); 
         alert("Failed to load image.")
+    } finally {
+        hideLoadingOverlay();
     }
 }
 
 async function tryDropImage(imageUrl, mouseX, mouseY){
+    showLoadingOverlay();
     try {
         const img = await loadImage(imageUrl)
         console.log("loaded image:", img);
@@ -31,6 +35,8 @@ async function tryDropImage(imageUrl, mouseX, mouseY){
     } catch (err) {
         console.error(err); 
         alert("Failed to load image.")
+    } finally {
+        hideLoadingOverlay()
     }
 }
 
@@ -209,3 +215,12 @@ function enableLiveEditing(text, maxLength = 200, multiline = false){ //seperate
         text.classList.remove("editing");
     });
 };
+
+// FUNCTIONALITY : loading overlay helpers
+function showLoadingOverlay() {
+    document.getElementById("loading-overlay").classList.add("active");
+}
+
+function hideLoadingOverlay() {
+    document.getElementById("loading-overlay").classList.remove("active");
+}

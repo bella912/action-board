@@ -62,14 +62,19 @@ class Board {
     // ---------------------------
     // Adds a brand new image card into the board
     addImage(img){
-        if (!img) return;
-        const card = new ImageCard(img);
-        makeDraggable(card, this);
+        const card = this.createImageCard(img);
         let targetColumn = this.getShortestColumn()
         if (!targetColumn || this.isColumnFull(targetColumn)){
             targetColumn = this.addNewColumn();
         }
         this.insertCard(targetColumn, card.element);
+    }
+
+    createImageCard(img){
+        if (!img) return;
+        const card = new ImageCard(img);
+        makeDraggable(card, this);
+        return card;
     }
 
      // Core insertion logic 
@@ -97,8 +102,8 @@ class Board {
 
         this.insertCard(targetColumn, cardElement, successor);
 
-        console.log("Original children:", originalColumn.childElementCount); 
-        console.log("New children:", originalColumn.childElementCount);
+        //console.log("Original children:", originalColumn.childElementCount); 
+        //console.log("New children:", originalColumn.childElementCount);
 
         if (originalColumn && originalColumn !== targetColumn) {
             this.removeColumnIfEmpty(originalColumn);

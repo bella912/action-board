@@ -22,6 +22,18 @@ async function tryAddImage(imageUrl){
     }
 }
 
+async function tryDropImage(imageUrl, mouseX, mouseY){
+    try {
+        const img = await loadImage(imageUrl)
+        console.log("loaded image:", img);
+        const card = board.createImageCard(img);
+        board.dropCard(card.element, mouseX, mouseY);
+    } catch (err) {
+        console.error(err); 
+        alert("Failed to load image.")
+    }
+}
+
 // FUNCTIONALITY : try to load image from url
 function loadImage(url){
     return new Promise((resolve, reject) => {
@@ -54,17 +66,19 @@ document.addEventListener("paste", (e) => {
 // +FUNCTIONALITY : drop to upload images onto board --Claude.ai 
 boardElement.addEventListener("dragover", (e) => {
     e.preventDefault();
-    board.classList.add("drag-over");
+    boardElement.classList.add("drag-over");
 })
 boardElement.addEventListener("dragleave", (e) => {
     // only remove if leaving the board entirely (not just crossing child elements)
     if (!board.contains(e.relatedTarget)) {
-        board.classList.remove("drag-over");
+        boardElement.classList.remove("drag-over");
     }
 });
 boardElement.addEventListener("drop", (e) => {
     e.preventDefault();
-    board.classList.remove("drag-over");
+    boardElement.classList.remove("drag-over");
+    const mouseX = e.clientX;
+    const mouseY = e.clientY;
 
     //DESKTOP IMGS
     const files = e.dataTransfer.files
@@ -72,7 +86,8 @@ boardElement.addEventListener("drop", (e) => {
         for (const file of files){
             if (!file.type.startsWith("image/")) continue;
             const imageUrl = URL.createObjectURL(file);
-            tryAddImage(imageUrl);
+            
+            tryDropImage(imageUrl, mouseX, mouseY);
         }
         return;
     }
@@ -84,14 +99,14 @@ boardElement.addEventListener("drop", (e) => {
         const doc = parser.parseFromString(html, "text/html");
         const img = doc.querySelector("img");
         if (img?.src && img.src.startsWith("http")) {
-            tryAddImage(img.src);
+            tryDropImage(img.src, mouseX, mouseY);
             return;
         }
     }
 
     // FALLBACK — uri-list (usually a page URL for Pinterest, less reliable)
     const imageUrl = e.dataTransfer.getData("text/uri-list");
-    tryAddImage(imageUrl);
+    tryAddImage(imageUrl, mouseX, mouseY);
 });
 
 // FUNCTIONALITY : add image to board using plus button and link

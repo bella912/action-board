@@ -128,15 +128,18 @@ addButton.addEventListener("click", ()=> {
     tryAddImage(url);
 });
 
+// Claude.ai input text length + paste guards
 // FUNCTIONALITY : enables click & edit ability on text
-function enableLiveEditing(text){ //seperated img logic
+function enableLiveEditing(text, maxLength = 200, multiline = false){ //seperated img logic
     const revert = text.textContent;
     text.contentEditable = "true";
     text.spellcheck = false;
+    text.dataset.original = revert; // ensure Escape has something to revert to
+
     text.addEventListener("mousedown", (e) => e.stopPropagation());
 
     text.addEventListener("keydown", (e) => {
-        if (e.key === "Enter"){
+        if (e.key === "Enter" && !multiline){
             e.preventDefault();
             text.blur();
         }
@@ -145,11 +148,57 @@ function enableLiveEditing(text){ //seperated img logic
             text.blur();
         }
     });
+
+    // Block typing past maxLength (allows backspace, arrows, etc.)
+    text.addEventListener("beforeinput", (e) => {
+        const isInserting = e.inputType && e.inputType.startsWith("insert");
+        if (isInserting && text.textContent.length >= maxLength) {
+            e.preventDefault();
+        }
+    });
+
+    // Sanitize & truncate pasted content
+    text.addEventListener("paste", (e) => {
+        e.preventDefault();
+        let clipboardText = (e.clipboardData || window.clipboardData).getData("text/plain");
+
+        if (!multiline) {
+            clipboardText = clipboardText.replace(/[\r\n]+/g, " "); // strip newlines, single-line field
+        }
+
+        const selection = window.getSelection();
+        if (!selection.rangeCount) return;
+
+        const remaining = maxLength - text.textContent.length;
+        if (remaining <= 0) return;
+
+        const toInsert = clipboardText.slice(0, remaining);
+
+        selection.deleteFromDocument();
+        selection.getRangeAt(0).insertNode(document.createTextNode(toInsert));
+        selection.collapseToEnd();
+    });
+
+    // Hard backstop in case something slips through (e.g. drag-and-drop text)
+    text.addEventListener("input", () => {
+        if (text.textContent.length > maxLength) {
+            text.textContent = text.textContent.slice(0, maxLength);
+            // move cursor to end
+            const range = document.createRange();
+            range.selectNodeContents(text);
+            range.collapse(false);
+            const sel = window.getSelection();
+            sel.removeAllRanges();
+            sel.addRange(range);
+        }
+    });
+
     text.addEventListener("focus", () => {
         if (text.textContent == NO_TITLE || text.textContent == NO_DESCRIPTION){
             text.textContent = "";
         } 
         text.style.opacity = '100%';
+        text.classList.add("editing");
     });
 
     text.addEventListener("blur", () => {
@@ -157,7 +206,6 @@ function enableLiveEditing(text){ //seperated img logic
             text.textContent = revert;
             text.style.opacity = '50%';
         }
+        text.classList.remove("editing");
     });
-
 };
-

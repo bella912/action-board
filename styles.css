@@ -3,6 +3,7 @@
     --popup-height: 550px;
     --light-bevel: 10px;
     --medium-bevel: 20px;
+    --overlay-text-lines: 3;
 }
 
 /* ---- BODY ------- */
@@ -157,13 +158,46 @@ h1 {
 }
 
 .overlay-title-text {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--overlay-text-lines);        /* number of lines to show */
+    line-clamp: var(--overlay-text-lines);
+    overflow: hidden;
+    text-overflow: ellipsis;      /* adds "..." at the cutoff, optional */
+
+    position: absolute;
+    top: 35%;
+    transform: translateY(-50%);
+    /* right: 5px;
+    left: 5px; */
+    justify-self: center;
+    
     cursor: text;
     letter-spacing: 2px;
     color: white;
     font-size: 20px;
-    padding: 8px;
+    padding-left: 20px;
+    padding-right: 20px;
+
+    overflow-wrap: break-word;
+    word-break: break-word;
+    white-space: normal;
 }
 
+.overlay-title-text.editing {
+    display: block;
+    -webkit-line-clamp: unset;
+    line-clamp: unset;
+    overflow: visible;
+    text-overflow: clip;
+    position: relative;   /* see note below */
+    top: auto;
+    transform: none;
+}
+
+.overlay-title-text.editing ~ .overlay-btn{
+    opacity: 0;
+}
 
 
 
@@ -236,13 +270,16 @@ h1 {
 }
 
 #popup-text {
+    background-color: rgba(0, 255, 255, 0.33);
     position: absolute;
     flex-direction: column;
     gap: 2px; 
     bottom: 20px;
     left: 20px;
-    margin-right: 25px;
+    right: 25px;
     margin-left: 5px;
+    margin-bottom: 5px;
+    overflow: hidden;
 
 }
 
@@ -256,6 +293,10 @@ h1 {
     padding: 0;
     margin: 0;
 
+    overflow-wrap: break-word;
+    word-break: break-word;
+    white-space: normal;
+
 }
 
 #popup-description {
@@ -267,6 +308,10 @@ h1 {
     letter-spacing: 2px;
     line-height: 1;
     margin: 5px;
+
+    overflow-wrap: break-word;
+    word-break: break-word;
+    white-space: normal;
 }
 
 /* ---- POPUP DETAILS CARD ------- */
@@ -316,7 +361,7 @@ h1 {
 }
 
 
-.titling-overlay{
+/* .titling-overlay{
     position: absolute;
     inset: 0;
 
@@ -337,7 +382,7 @@ h1 {
 
 #titling-input{
     padding: 8px;
-}
+} */
 
 
 

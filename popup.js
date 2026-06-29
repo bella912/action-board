@@ -16,8 +16,8 @@ function openPopup(imageCard){
     popupTitle.textContent = imageCard.getTitle() || "";
     popupDescription.textContent = imageCard.getDescription();
     popupBackdrop.classList.add("active");
-    enableLiveEditing(popupTitle);
-    enableLiveEditing(popupDescription);
+    enableLiveEditing(popupTitle, TITLE_CHAR_MAX);
+    enableLiveEditing(popupDescription, DESCRIPTION_CHAR_MAX);
 }
 
 function closePopup(){

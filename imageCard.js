@@ -46,12 +46,13 @@ class ImageCard {
         const expandButton = this.createExpandButton();
         const deleteButton = this.createDeleteButton();
 
-        this.overlay.appendChild(expandButton);
-        this.overlay.appendChild(deleteButton);
-
         if (this.state === "titled") {
             this.overlay.appendChild(this.title);
         }
+
+        this.overlay.appendChild(expandButton);
+        this.overlay.appendChild(deleteButton);
+
     }
 
     // createEditButton() {
@@ -99,7 +100,7 @@ class ImageCard {
 
     setTitle(titleText){ 
         this.title.textContent = titleText;
-        enableLiveEditing(this.title);
+        enableLiveEditing(this.title, TITLE_CHAR_MAX);
     }
 
     getTitle(){

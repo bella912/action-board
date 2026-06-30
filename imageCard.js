@@ -120,7 +120,7 @@ class ImageCard {
         const h = image.naturalHeight;
         const ratio = w/h;
 
-        if (ratio >= 1.2){
+        if (ratio >= 1.5){
             image.classList.add("img-horizontal");
 
         } else if (ratio <= 0.8){

@@ -72,10 +72,26 @@ document.addEventListener("paste", (e) => {
         const reader = new FileReader();
         reader.onload = (event) => tryAddImage(event.target.result);
         reader.readAsDataURL(file);
-        break;
+        return; //found an image
       }  
     }
+
+    const text = e.clipboardData.getData("text/plain")?.trim();
+    if (text && isImageUrl(text)) {
+        e.preventDefault(); // stop it being pasted as raw text somewhere
+        tryAddImage(text);
+    }
 });
+
+// FUNCTIONALITY : check if pasted text looks like an image URL
+function isImageUrl(text) {
+    try {
+        const url = new URL(text);
+        return /\.(png|jpe?g|gif|webp|svg|bmp|avif)(\?.*)?$/i.test(url.pathname);
+    } catch {
+        return false;
+    }
+}
 
 
 // +FUNCTIONALITY : drop to upload images onto board --Claude.ai 
@@ -115,15 +131,26 @@ boardElement.addEventListener("drop", (e) => {
         const doc = parser.parseFromString(html, "text/html");
         const img = doc.querySelector("img");
         if (img?.src && img.src.startsWith("http")) {
-            tryDropImage(img.src, mouseX, mouseY);
+            tryDropImage(upgradePinterestUrl(img.src), mouseX, mouseY);
             return;
         }
     }
 
     // FALLBACK — uri-list (usually a page URL for Pinterest, less reliable)
     const imageUrl = e.dataTransfer.getData("text/uri-list");
-    tryAddImage(imageUrl, mouseX, mouseY);
+    tryAddImage(upgradePinterestUrl(imageUrl), mouseX, mouseY);
 });
+
+// FUNCTIONALITY : upgrade Pinterest thumbnail URLs to original resolution
+function upgradePinterestUrl(url) {
+    try {
+        const u = new URL(url);
+        if (u.hostname.includes("pinimg.com")) {
+            return url.replace(/\/(\d+x\d*|\d+x)\//, "/originals/");
+        }
+    } catch {}
+    return url;
+}
 
 // FUNCTIONALITY : add image to board using plus button and link
 addButton.addEventListener("click", ()=> {

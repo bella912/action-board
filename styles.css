@@ -175,7 +175,7 @@ h1 {
     cursor: text;
     letter-spacing: 2px;
     color: white;
-    font-size: 20px;
+    font-size: 25px;
     padding-left: 20px;
     padding-right: 20px;
 
@@ -214,8 +214,9 @@ h1 {
 }
 
 .img-horizontal { height: 140px; }
-.img-vertical   { height: 220px; }
+.img-vertical   { height: 240px; }
 .img-square     { height: 180px; }
+/*old: 140, 220, 180*/
 
 /*element has .img-wrapper class w/dragging data state, target board-image inside wrapper */
 .img-wrapper[data-state="dragging"] .board-image {

@@ -190,7 +190,7 @@ class Board {
     }
 
     getDropColumn(mouseX){
-        if (!this.columns.length){ return this.addNewColumn(); }
+        if (this.columns.length === 0){ return this.addNewColumn(); }
         const firstRect = this.columns[0].getBoundingClientRect();
         const lastRect = this.columns[this.columns.length - 1].getBoundingClientRect();
 

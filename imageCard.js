@@ -11,6 +11,7 @@ class ImageCard {
         this.element.classList.add("img-wrapper");
         this.overlay = document.createElement("div");
         this.image = image;
+        this.checklist = [];
 
         //image
         this.image.classList.add("board-image");
@@ -121,13 +122,13 @@ class ImageCard {
         const ratio = w/h;
 
         if (ratio >= 1.5){
-            image.classList.add("img-horizontal");
+            this.element.classList.add("img-horizontal");
 
         } else if (ratio <= 0.8){
-            image.classList.add("img-vertical");
+            this.element.classList.add("img-vertical");
 
         } else {
-            image.classList.add("img-square");
+            this.element.classList.add("img-square");
 
         }
     }

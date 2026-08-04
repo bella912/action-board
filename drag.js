@@ -70,11 +70,10 @@ function makeDraggable(imageCard, board){
         originalParent = element.parentElement;
         orginalNextSibling = element.nextSibling;
         element.dataset.prevState = element.dataset.state;
-        element.dataset.state = "dragging";
-        
-
+       
         const elementRect = element.getBoundingClientRect();
         const boardRect = board.board.getBoundingClientRect();
+        element.dataset.state = "dragging";
         
         offsetX = (e.clientX - elementRect.left) * SCALE_FACTOR; //user grabbbed x px from left edge of element
         offsetY = (e.clientY - elementRect.top) * SCALE_FACTOR; //user grabbbed y px from top edge of element

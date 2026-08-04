@@ -6,8 +6,22 @@ const popupHeader = document.getElementById("popup-checklist-header");
 const popupImgCard = document.getElementById("popup-img-card");
 const popupImg = document.getElementById("popup-img");
 
+const checklistEl = document.getElementById("checklist");
+const iconEl = document.getElementById("checklist-icon");
+const headerTextEl = document.getElementById("header-text");
+const progressBarEl = document.querySelector(".progress-bar");
+const progressFillEl = document.querySelector(".progress-fill");
+
+let checklistItems = [
+  { id: "item-1", text: "Get a library card", done: false },
+  { id: "item-2", text: "Return the book", done: true },
+  { id: "item-3", text: "Explore the map", done: false }
+];
+let currentTier = null;
+
+
 let currentImageCard;
-popupHeader.textContent = "Getting Started";
+headerTextEl.textContent = "Getting Started";
 
 function openPopup(imageCard){
     currentImageCard = imageCard;
@@ -18,6 +32,11 @@ function openPopup(imageCard){
     popupBackdrop.classList.add("active");
     enableLiveEditing(popupTitle, TITLE_CHAR_MAX);
     enableLiveEditing(popupDescription, DESCRIPTION_CHAR_MAX);
+    orienatePopupCard(imageCard);
+    checklistItems = imageCard.checklist;
+    currentTier = null;
+    renderChecklist();
+    update();
 }
 
 function closePopup(){
@@ -28,30 +47,148 @@ function closePopup(){
         currentImageCard.setTitle(popupTitle.textContent);
     }
     currentImageCard.setDescription(popupDescription.textContent);
+    currentImageCard.checklist = checklistItems;
     popupBackdrop.classList.remove("active");
     popupTitle.textContent = "";
     currentImageCard = null;
 }
 
-// titlingInput.addEventListener("input", () => {
-//     titlingPreviewText.textContent =
-//         titlingInput.value;
-// });
 
-// titlingInput.addEventListener("keydown", (e) => {
-//     if (e.key === "Enter") {
-//         console.log("entered");
-//         closePopup(true);
-//     }
-
-//     if (e.key === "Escape") {
-//         console.log("escaped");
-//         closePopup(false);
-//     }
-//});
 
 popupBackdrop.addEventListener("click", (e) => {
     if (e.target === popupBackdrop) {
         closePopup();
     }
+});
+
+function orienatePopupCard(imageCard){
+    popupImgCard.classList.remove("img-horizontal", "img-long", "img-vertical", "img-square");
+    if (imageCard.element.classList.contains("img-horizontal")){
+        popupImgCard.classList.add("img-horizontal");
+    } else if (imageCard.element.classList.contains("img-long")){
+        popupImgCard.classList.add("img-long");
+    } else if (imageCard.element.classList.contains("img-vertical")){
+        popupImgCard.classList.add("img-vertical");
+    } else {
+        popupImgCard.classList.add("img-square");
+    }
+}
+
+// CHECKLIST HELPERS
+// QUERY DOM
+
+// HEADER HELPERS
+function getTierForProgress(percent){
+  return PROGRESS_TIERS.find(function(t){ return percent >= t.min && percent <= t.max; }) || PROGRESS_TIERS[0];
+}
+
+function pickRandom(arr){
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+function calculatePercentComplete(){
+  if (checklistItems.length === 0) return 0;
+  var doneCount = checklistItems.filter(function(i){ return i.done; }).length;
+  return Math.round((doneCount / checklistItems.length) * 100);
+}
+
+function renderHeader(percent){
+    const tier = getTierForProgress(percent);
+    if (tier !== currentTier){
+        currentTier = tier;
+        headerTextEl.textContent = pickRandom(tier.messages)
+        iconEl.className = "ti " + tier.icon;
+    }
+}
+
+function renderProgressBar(percent){
+    progressFillEl.style.width = percent + "%";
+}
+
+function update(){
+    const percentComplete = calculatePercentComplete();
+    renderHeader(percentComplete);
+    renderProgressBar(percentComplete);
+}
+
+function buildItemElement(item){
+    const itemElement = document.createElement("div");
+    itemElement.classList.add("checklist-item");
+    itemElement.dataset.id = item.id;
+
+    const checkbox = document.createElement("input");
+    checkbox.type = "checkbox";
+    checkbox.classList.add("checklist-checkbox");
+    checkbox.checked = item.done;
+
+    const label = document.createElement("span");
+    label.classList.add("checklist-item-name");
+    label.textContent = item.text;
+    enableLiveEditing(label);
+
+    label.addEventListener("blur", () => { //saves edits made to checklist label
+        item.text = label.textContent;
+    });
+
+    const deleteBtn = document.createElement("button");
+    deleteBtn.classList.add("checklist-item-del-btn");
+    deleteBtn.textContent = "x";
+
+    itemElement.appendChild(checkbox);
+    itemElement.appendChild(label);
+    itemElement.appendChild(deleteBtn);
+
+    return itemElement;
+}
+
+function renderChecklist(){
+    checklistEl.innerHTML = "";
+    for (const item of checklistItems){
+        const itemElement = buildItemElement(item);
+        checklistEl.appendChild(itemElement);
+    } 
+    const buttonItem = buildAddBtn();
+    checklistEl.appendChild(buttonItem);
+}
+
+function buildAddBtn(){
+    const container = document.createElement("div");
+    container.classList.add("checklist-item");
+
+    const addBtn = document.createElement("button");
+    addBtn.id = "checklist-add-btn";
+    addBtn.textContent = "+";
+
+    container.appendChild(addBtn);
+    return container;
+
+}
+
+checklistEl.addEventListener("click", function(e){
+  var row = e.target.closest(".checklist-item");
+
+  if (e.target.id === "checklist-add-btn" || e.target.closest("#checklist-add-btn")){
+    var newItem = { id: "item-" + Date.now(), text: "New item", done: false };
+    console.log(newItem);
+    checklistItems.push(newItem);
+    renderChecklist();
+    update();
+    return;
+  }
+
+  if (!row) return;
+  var id = row.dataset.id;
+  var item = checklistItems.find(function(i){ return i.id === id; });
+  if (!item) return;
+
+  if (e.target.classList.contains("checklist-checkbox")){
+    item.done = e.target.checked;
+    renderChecklist();
+    update();
+  } else if (e.target.closest(".checklist-item-del-btn")){
+    checklistItems = checklistItems.filter(function(i){ return i.id !== id; });
+    // if (index !== -1) checklistItems.splice(index, 1);
+    renderChecklist();
+    update();
+  }
 });

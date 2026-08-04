@@ -1,0 +1,156 @@
+<h2 class="sr-only" style="position:absolute;width:1px;height:1px;overflow:hidden;clip:rect(0,0,0,0);">Interactive checklist panel demo with progress bar, header that changes by tier, and click-to-toggle items</h2>
+
+<div id="checklist-drawer" style="max-width:420px;background:var(--surface-2);border:0.5px solid var(--border);border-radius:12px;padding:1.25rem;">
+
+  <header id="checklist-header" style="margin-bottom:1rem;">
+    <div class="header-content" style="display:flex;align-items:center;gap:10px;">
+      <i id="checklist-icon" class="ti ti-rocket" aria-hidden="true" style="font-size:22px;color:var(--text-accent);"></i>
+      <h2 id="header-text" style="margin:0;">Getting started</h2>
+    </div>
+  </header>
+
+  <div class="checklist-progress" style="margin-bottom:1rem;">
+    <div class="progress-bar" role="progressbar" aria-valuenow="0" aria-valuemin="0" aria-valuemax="100" style="height:8px;background:var(--surface-1);border-radius:4px;overflow:hidden;">
+      <div class="progress-fill" style="height:100%;width:0%;background:var(--fill-accent);border-radius:4px;transition:width 0.3s ease;"></div>
+    </div>
+  </div>
+
+  <div id="checklist" style="display:flex;flex-direction:column;gap:2px;"></div>
+
+</div>
+
+<script>
+(function(){
+
+var PROGRESS_TIERS = [
+  { min: 0, max: 0, icon: "ti-rocket", messages: ["Ready when you are"] },
+  { min: 1, max: 25, icon: "ti-rocket", messages: ["Getting started", "First steps", "Let's begin"] },
+  { min: 26, max: 50, icon: "ti-flame", messages: ["On a roll", "Building momentum", "Nice pace"] },
+  { min: 51, max: 75, icon: "ti-flame", messages: ["Halfway there", "Making great progress"] },
+  { min: 76, max: 99, icon: "ti-star", messages: ["You've got it", "Almost there", "So close", "Final push"] },
+  { min: 100, max: 100, icon: "ti-trophy", messages: ["All done", "Checklist complete"] }
+];
+
+function getTierForProgress(percent){
+  return PROGRESS_TIERS.find(function(t){ return percent >= t.min && percent <= t.max; }) || PROGRESS_TIERS[0];
+}
+
+function pickRandom(arr){
+  return arr[Math.floor(Math.random() * arr.length)];
+}
+
+var checklistItems = [
+  { id: "item-1", text: "Get a library card", done: false },
+  { id: "item-2", text: "Return the book", done: true },
+  { id: "item-3", text: "Explore the map", done: false }
+];
+
+var checklistEl = document.getElementById("checklist");
+var iconEl = document.getElementById("checklist-icon");
+var headerTextEl = document.getElementById("header-text");
+var progressBarEl = document.querySelector(".progress-bar");
+var progressFillEl = document.querySelector(".progress-fill");
+
+var currentTier = null;
+
+function calculatePercentComplete(){
+  if (checklistItems.length === 0) return 0;
+  var doneCount = checklistItems.filter(function(i){ return i.done; }).length;
+  return Math.round((doneCount / checklistItems.length) * 100);
+}
+
+function renderHeader(percent){
+  var tier = getTierForProgress(percent);
+  if (tier !== currentTier){
+    currentTier = tier;
+    iconEl.className = "ti " + tier.icon;
+    headerTextEl.textContent = pickRandom(tier.messages);
+  }
+}
+
+function renderProgressBar(percent){
+  progressFillEl.style.width = percent + "%";
+  progressBarEl.setAttribute("aria-valuenow", percent);
+}
+
+function update(){
+  var percent = calculatePercentComplete();
+  renderProgressBar(percent);
+  renderHeader(percent);
+}
+
+function buildItemElement(item){
+  var row = document.createElement("div");
+  row.className = "checklist-item";
+  row.dataset.id = item.id;
+  row.style.cssText = "display:flex;align-items:center;gap:10px;padding:8px 4px;border-radius:var(--radius);";
+
+  var checkbox = document.createElement("input");
+  checkbox.type = "checkbox";
+  checkbox.className = "checklist-checkbox";
+  checkbox.checked = item.done;
+  checkbox.setAttribute("aria-label", item.text);
+
+  var label = document.createElement("span");
+  label.className = "checklist-item-name";
+  label.textContent = item.text;
+  label.style.cssText = "flex:1;font-size:14px;color:var(--text-primary);" + (item.done ? "text-decoration:line-through;color:var(--text-muted);" : "");
+
+  var delBtn = document.createElement("button");
+  delBtn.className = "checklist-item-del-btn";
+  delBtn.setAttribute("aria-label", "Delete " + item.text);
+  delBtn.style.cssText = "border:none;background:none;padding:4px;display:flex;align-items:center;color:var(--text-muted);cursor:pointer;";
+  delBtn.innerHTML = '<i class="ti ti-x" aria-hidden="true" style="font-size:16px;"></i>';
+
+  row.appendChild(checkbox);
+  row.appendChild(label);
+  row.appendChild(delBtn);
+  return row;
+}
+
+function renderChecklist(){
+  checklistEl.innerHTML = "";
+  checklistItems.forEach(function(item){
+    checklistEl.appendChild(buildItemElement(item));
+  });
+
+  var addRow = document.createElement("div");
+  addRow.id = "checklist-add-btn";
+  addRow.style.cssText = "margin-top:6px;";
+  checklistEl.appendChild(addRow);
+}
+
+
+
+checklistEl.addEventListener("click", function(e){
+  var row = e.target.closest(".checklist-item");
+
+  if (e.target.id === "checklist-add-btn" || e.target.closest("#checklist-add-btn")){
+    var newItem = { id: "item-" + Date.now(), text: "New item", done: false };
+    checklistItems.push(newItem);
+    renderChecklist();
+    update();
+    return;
+  }
+
+  if (!row) return;
+  var id = row.dataset.id;
+  var item = checklistItems.find(function(i){ return i.id === id; });
+  if (!item) return;
+
+  if (e.target.classList.contains("checklist-checkbox")){
+    item.done = e.target.checked;
+    renderChecklist();
+    update();
+  } else if (e.target.closest(".checklist-item-del-btn")){
+    checklistItems = checklistItems.filter(function(i){ return i.id !== id; });
+    renderChecklist();
+    update();
+  }
+});
+
+renderChecklist();
+update();
+
+})();
+</script>

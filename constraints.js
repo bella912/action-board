@@ -5,8 +5,9 @@ const STATE = {
 
 const NO_TITLE = "enter title..."
 const NO_DESCRIPTION = "enter description"
-const TITLE_CHAR_MAX = 50;
-const DESCRIPTION_CHAR_MAX = 200;
+const TITLE_CHAR_MAX = 2; //50
+const DESCRIPTION_CHAR_MAX = 3; //200 
+const CHECKLIST_LABEL_CHAR_MAX = 3;
 
 const PROGRESS_TIERS = [
   { min: 0, max: 0, icon: "ti-rocket", messages: ["Ready when you are"] },

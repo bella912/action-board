@@ -5,8 +5,10 @@ const popupDescription = document.getElementById("popup-description");
 const popupHeader = document.getElementById("popup-checklist-header");
 const popupImgCard = document.getElementById("popup-img-card");
 const popupImg = document.getElementById("popup-img");
+const addBtn = document.getElementById("checklist-add-btn");
 
-const checklistEl = document.getElementById("checklist");
+const checklistItemsEl = document.getElementById("checklist-items");
+const checklistEl = document.getElementById("checklist")
 const iconEl = document.getElementById("checklist-icon");
 const headerTextEl = document.getElementById("header-text");
 const progressBarEl = document.querySelector(".progress-bar");
@@ -23,6 +25,21 @@ let currentTier = null;
 let currentImageCard;
 headerTextEl.textContent = "Getting Started";
 
+addBtn.addEventListener("click", function(e) {
+    var newItem = { id: "item-" + Date.now(), text: "New item", done: false };
+    console.log(newItem);
+    checklistItems.push(newItem);
+    renderChecklist();
+    update();
+
+    const newRow = checklistEl.querySelector(`.checklist-item[data-id="${newItem.id}"]`);
+    const newLabel = newRow?.querySelector(".checklist-item-name");
+    if (newLabel) newLabel.click(); // reuses the existing click->startEditing wiring
+    return;
+
+    return;
+})
+
 function openPopup(imageCard){
     currentImageCard = imageCard;
     imageCard.setState("titling");
@@ -30,13 +47,17 @@ function openPopup(imageCard){
     popupTitle.textContent = imageCard.getTitle() || "";
     popupDescription.textContent = imageCard.getDescription();
     popupBackdrop.classList.add("active");
-    enableLiveEditing(popupTitle, TITLE_CHAR_MAX);
-    enableLiveEditing(popupDescription, DESCRIPTION_CHAR_MAX);
+    //enableLiveEditing(popupTitle, TITLE_CHAR_MAX);
+    //enableLiveEditing(popupDescription, DESCRIPTION_CHAR_MAX);
+    enableLiveEditing(popupTitle, { maxLines: 2, emptyText: NO_TITLE, onSave: (val) => currentImageCard.setTitle(val) });
+    enableLiveEditing(popupDescription, { maxLines: 4, emptyText: NO_DESCRIPTION, onSave: (val) => currentImageCard.setDescription(val) });
     orienatePopupCard(imageCard);
     checklistItems = imageCard.checklist;
     currentTier = null;
     renderChecklist();
     update();
+    // const buttonItem = buildAddBtn();
+    // checklistEl.appendChild(buttonItem);
 }
 
 function closePopup(){
@@ -124,7 +145,7 @@ function buildItemElement(item){
     const label = document.createElement("span");
     label.classList.add("checklist-item-name");
     label.textContent = item.text;
-    enableLiveEditing(label);
+    enableLiveEditing(label,{maxLines:3, onSave:(val)=>{item.text = val;}});
 
     label.addEventListener("blur", () => { //saves edits made to checklist label
         item.text = label.textContent;
@@ -142,39 +163,24 @@ function buildItemElement(item){
 }
 
 function renderChecklist(){
-    checklistEl.innerHTML = "";
+    checklistItemsEl.innerHTML = "";
     for (const item of checklistItems){
         const itemElement = buildItemElement(item);
-        checklistEl.appendChild(itemElement);
+        checklistItemsEl.appendChild(itemElement);
     } 
-    const buttonItem = buildAddBtn();
-    checklistEl.appendChild(buttonItem);
 }
 
-function buildAddBtn(){
-    const container = document.createElement("div");
-    container.classList.add("checklist-item");
-
-    const addBtn = document.createElement("button");
-    addBtn.id = "checklist-add-btn";
-    addBtn.textContent = "+";
-
-    container.appendChild(addBtn);
-    return container;
-
-}
-
-checklistEl.addEventListener("click", function(e){
+checklistItemsEl.addEventListener("click", function(e){
   var row = e.target.closest(".checklist-item");
 
-  if (e.target.id === "checklist-add-btn" || e.target.closest("#checklist-add-btn")){
-    var newItem = { id: "item-" + Date.now(), text: "New item", done: false };
-    console.log(newItem);
-    checklistItems.push(newItem);
-    renderChecklist();
-    update();
-    return;
-  }
+//   if (e.target.id === "checklist-add-btn" || e.target.closest("#checklist-add-btn")){
+//     var newItem = { id: "item-" + Date.now(), text: "New item", done: false };
+//     console.log(newItem);
+//     checklistItems.push(newItem);
+//     renderChecklist();
+//     update();
+//     return;
+//   }
 
   if (!row) return;
   var id = row.dataset.id;

@@ -163,85 +163,196 @@ addButton.addEventListener("click", ()=> {
 
 // Claude.ai input text length + paste guards
 // FUNCTIONALITY : enables click & edit ability on text
-function enableLiveEditing(text, maxLength = 200, multiline = false){ //seperated img logic
-    const revert = text.textContent;
-    text.contentEditable = "true";
-    text.spellcheck = false;
-    text.dataset.original = revert; // ensure Escape has something to revert to
+// function enableLiveEditing(text, maxLength = 200, multiline = false){ //seperated img logic
+//     const revert = text.textContent;
+//     text.contentEditable = "true";
+//     text.spellcheck = false;
+//     text.dataset.original = revert; // ensure Escape has something to revert to
 
-    text.addEventListener("mousedown", (e) => e.stopPropagation());
+//     text.addEventListener("mousedown", (e) => e.stopPropagation());
 
-    text.addEventListener("keydown", (e) => {
-        if (e.key === "Enter" && !multiline){
-            e.preventDefault();
-            text.blur();
+//     text.addEventListener("keydown", (e) => {
+//         if (e.key === "Enter" && !multiline){
+//             e.preventDefault();
+//             text.blur();
+//         }
+//         if (e.key === "Escape"){
+//             text.textContent = text.dataset.original;
+//             text.blur();
+//         }
+//     });
+
+//     // Block typing past maxLength (allows backspace, arrows, etc.)
+//     text.addEventListener("beforeinput", (e) => {
+//         const isInserting = e.inputType && e.inputType.startsWith("insert");
+//         // if (isInserting && text.textContent.length >= maxLength) {
+//         if (isInserting && text.scrollHeight > text.clientHeight + 1){
+//             e.preventDefault();
+//         }
+//     });
+
+//     // Sanitize & truncate pasted content
+//     text.addEventListener("paste", (e) => {
+//         e.preventDefault();
+//         let clipboardText = (e.clipboardData || window.clipboardData).getData("text/plain");
+
+//         if (!multiline) {
+//             clipboardText = clipboardText.replace(/[\r\n]+/g, " "); // strip newlines, single-line field
+//         }
+
+//         const selection = window.getSelection();
+//         if (!selection.rangeCount) return;
+
+//           selection.deleteFromDocument();
+//         selection.getRangeAt(0).insertNode(document.createTextNode(clipboardText));
+//         selection.collapseToEnd();
+
+//         while (text.scrollHeight > text.clientHeight + 1 && text.textContent.length > 0) {
+//             text.textContent = text.textContent.slice(0, -1);
+//         }
+
+//         const range = document.createRange();
+//         range.selectNodeContents(text);
+//         range.collapse(false);
+//         selection.removeAllRanges();
+//         selection.addRange(range);
+
+//         // const remaining = maxLength - text.textContent.length;
+//         // if (remaining <= 0) return;
+
+//         // const toInsert = clipboardText.slice(0, remaining);
+
+//         // selection.deleteFromDocument();
+//         // selection.getRangeAt(0).insertNode(document.createTextNode(toInsert));
+//         // selection.collapseToEnd();
+//     });
+
+//     // Hard backstop in case something slips through (e.g. drag-and-drop text)
+//     text.addEventListener("input", () => {
+//         while (text.scrollHeight > text.clientHeight + 1 && text.textContent.length > 0) {
+//             text.textContent = text.textContent.slice(0, -1);
+//         }
+//         // if (text.textContent.length > maxLength) {
+//         //     text.textContent = text.textContent.slice(0, maxLength);
+//         //     // move cursor to end
+//         //     const range = document.createRange();
+//         //     range.selectNodeContents(text);
+//         //     range.collapse(false);
+//         //     const sel = window.getSelection();
+//         //     sel.removeAllRanges();
+//         //     sel.addRange(range);
+//         // }
+//     });
+
+//     text.addEventListener("focus", () => {
+//         if (text.textContent == NO_TITLE || text.textContent == NO_DESCRIPTION){
+//             text.textContent = "";
+//         } 
+//         text.style.opacity = '100%';
+//         text.classList.add("editing");
+//     });
+
+//     text.addEventListener("blur", () => {
+//         if (text.textContent.trim() == ""){
+//             text.textContent = revert;
+//             text.style.opacity = '50%';
+//         }
+//         text.classList.remove("editing");
+//     });
+// };
+/**
+ * Makes `displayEl` editable on click. Swaps in a real input/textarea,
+ * copies the display element's font/size so it looks seamless,
+ * and writes the result back to displayEl on blur.
+ *
+ * @param {HTMLElement} displayEl   - the element showing the text
+ * @param {Object} opts
+ * @param {number} opts.maxLength   - character limit
+ * @param {boolean} opts.multiline  - use <textarea> instead of <input>
+ * @param {string} opts.emptyText   - fallback text shown when empty (e.g. NO_TITLE)
+ * @param {function} opts.onSave    - called with the new value on blur/enter
+ */
+function enableLiveEditing(displayEl, { maxLines = 3, emptyText = "", onSave = () => {}} = {}) {
+    displayEl.style.cursor = "text";
+    displayEl.addEventListener("click", startEditing);
+
+    function startEditing(selectAll = false){
+        const textarea = document.createElement("textarea");
+        textarea.value = (displayEl.textContent === emptyText) ? "" : displayEl.textContent;
+        textarea.className = displayEl.className + " editing-input";
+        textarea.rows = 1;
+
+        const style = getComputedStyle(displayEl);
+        textarea.style.font = style.font;
+        textarea.style.letterSpacing = style.letterSpacing;
+        textarea.style.width = style.width;
+        textarea.style.lineHeight = style.lineHeight;
+        textarea.style.resize = "none";
+        textarea.style.padding = 0;
+        textarea.style.overflow = "hidden";
+        textarea.style.background = "transparent";
+        textarea.style.color = style.color;
+
+        const lineHeight = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.2;
+        const maxHeight = lineHeight * maxLines;
+
+        displayEl.replaceWith(textarea);
+        fitToContent(textarea, maxHeight); // size to current text right away
+        textarea.focus();
+
+        if (true){ //selectAll
+            textarea.select();
+        } else {
+            textarea.setSelectionRange(textarea.value.length, textarea.value.length);
         }
-        if (e.key === "Escape"){
-            text.textContent = text.dataset.original;
-            text.blur();
-        }
-    });
 
-    // Block typing past maxLength (allows backspace, arrows, etc.)
-    text.addEventListener("beforeinput", (e) => {
-        const isInserting = e.inputType && e.inputType.startsWith("insert");
-        if (isInserting && text.textContent.length >= maxLength) {
-            e.preventDefault();
-        }
-    });
+        let lastGoodValue = textarea.value;
+        let lastGoodCaret = textarea.value.length;
 
-    // Sanitize & truncate pasted content
-    text.addEventListener("paste", (e) => {
-        e.preventDefault();
-        let clipboardText = (e.clipboardData || window.clipboardData).getData("text/plain");
+        textarea.addEventListener("input", () => {
+            const caret = textarea.selectionStart;
+            fitToContent(textarea, maxHeight);
 
-        if (!multiline) {
-            clipboardText = clipboardText.replace(/[\r\n]+/g, " "); // strip newlines, single-line field
-        }
+            if (textarea.scrollHeight > maxHeight + 1){
+                textarea.value = lastGoodValue;
+                fitToContent(textarea, maxHeight);
+                textarea.setSelectionRange(lastGoodCaret, lastGoodCaret);
+                flashLimitHit(textarea);
+            } else {
+                lastGoodValue = textarea.value;
+                lastGoodCaret = caret;
+            }
+        });
 
-        const selection = window.getSelection();
-        if (!selection.rangeCount) return;
+        textarea.addEventListener("keydown", (e) => {
+            if (e.key === "Escape"){ textarea.value = displayEl.textContent; textarea.blur(); }
+        });
 
-        const remaining = maxLength - text.textContent.length;
-        if (remaining <= 0) return;
+        textarea.addEventListener("blur", () => finishEditing(textarea));
+    }
 
-        const toInsert = clipboardText.slice(0, remaining);
+    function finishEditing(textarea){
+        const value = textarea.value.trim() || emptyText;
+        displayEl.textContent = value;
+        textarea.replaceWith(displayEl);
+        onSave(value);
+    }
 
-        selection.deleteFromDocument();
-        selection.getRangeAt(0).insertNode(document.createTextNode(toInsert));
-        selection.collapseToEnd();
-    });
+    //expose so callers can trigger editing 
+    displayEl._startEditing = startEditing;
+}
+// grows the textarea to fit its content, capped at maxHeight
+function fitToContent(textarea, maxHeight){
+    textarea.style.height = "auto";              // reset so scrollHeight reflects real content
+    const target = Math.min(textarea.scrollHeight, maxHeight);
+    textarea.style.height = target + "px";
+}
 
-    // Hard backstop in case something slips through (e.g. drag-and-drop text)
-    text.addEventListener("input", () => {
-        if (text.textContent.length > maxLength) {
-            text.textContent = text.textContent.slice(0, maxLength);
-            // move cursor to end
-            const range = document.createRange();
-            range.selectNodeContents(text);
-            range.collapse(false);
-            const sel = window.getSelection();
-            sel.removeAllRanges();
-            sel.addRange(range);
-        }
-    });
-
-    text.addEventListener("focus", () => {
-        if (text.textContent == NO_TITLE || text.textContent == NO_DESCRIPTION){
-            text.textContent = "";
-        } 
-        text.style.opacity = '100%';
-        text.classList.add("editing");
-    });
-
-    text.addEventListener("blur", () => {
-        if (text.textContent.trim() == ""){
-            text.textContent = revert;
-            text.style.opacity = '50%';
-        }
-        text.classList.remove("editing");
-    });
-};
+function flashLimitHit(el){
+    el.classList.remove("limit-hit");
+    void el.offsetWidth; // force reflow so re-triggering the animation works
+    el.classList.add("limit-hit");
+}
 
 // FUNCTIONALITY : loading overlay helpers
 function showLoadingOverlay() {
@@ -251,3 +362,4 @@ function showLoadingOverlay() {
 function hideLoadingOverlay() {
     document.getElementById("loading-overlay").classList.remove("active");
 }
+

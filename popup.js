@@ -192,9 +192,16 @@ checklistItemsEl.addEventListener("click", function(e){
     renderChecklist();
     update();
   } else if (e.target.closest(".checklist-item-del-btn")){
+    const deletedItem = item;
+    const deletedIndex = checklistItems.findIndex(i => i.id === id);
     checklistItems = checklistItems.filter(function(i){ return i.id !== id; });
-    // if (index !== -1) checklistItems.splice(index, 1);
     renderChecklist();
     update();
+
+    pushUndo(() => {
+        checklistItems.splice(deletedIndex, 0, deletedItem);
+        renderChecklist();
+        update();
+    })
   }
 });

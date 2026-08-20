@@ -332,10 +332,19 @@ function enableLiveEditing(displayEl, { maxLines = 3, emptyText = "", onSave = (
     }
 
     function finishEditing(textarea){
+        const oldValue = displayEl.textContent;
         const value = textarea.value.trim() || emptyText;
         displayEl.textContent = value;
         textarea.replaceWith(displayEl);
         onSave(value);
+        if (value !== oldValue){
+            pushUndo(() => {
+                onSave(oldValue);
+                if (displayEl.isConnected){
+                    displayEl.textContent = oldValue;
+                }
+            })
+        }
     }
 
     //expose so callers can trigger editing 
@@ -363,3 +372,24 @@ function hideLoadingOverlay() {
     document.getElementById("loading-overlay").classList.remove("active");
 }
 
+// UNDO SYSTEM
+const undoStack = [];
+const UNDO_LIMIT = 50;
+
+function pushUndo(undoFunction){
+    undoStack.push(undoFunction);
+    if (undoStack.length > UNDO_LIMIT) undoStack.shift();
+}
+
+function undo(){
+    const undoFunction = undoStack.pop();
+    if (undoFunction) undoFunction();
+}
+
+document.addEventListener("keydown", (e) => {
+    const isUndoShortcut = (e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "z" && !e.shiftKey;
+    if (isUndoShortcut){
+        e.preventDefault();
+        undo();
+    }
+});

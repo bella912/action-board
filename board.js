@@ -124,7 +124,7 @@ class Board {
         if (!column) return false;
 
         card.remove();
-        this.removeColumnIfEmpty(column)
+        this.removeColumnIfEmpty(column);
 
         return true;
     }

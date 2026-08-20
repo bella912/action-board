@@ -77,13 +77,31 @@ class ImageCard {
         button.classList.add("overlay-delete-btn");
         button.addEventListener("mousedown", (e) => {
             e.stopPropagation();
-            if (this.element.parentElement.childElementCount === 1){
-                this.element.parentElement.remove();
-            } else {
-                this.element.remove();
-            }
+            this.deleteCard();
         });
         return button;
+    }
+
+    deleteCard(){
+        const column = this.element.parentElement;
+        const columnIndex = board.columns.indexOf(column);
+        const successor  = this.element.nextElementSibling;
+        const columnWillBeRemoved = column.childElementCount === 1;
+
+        board.removeCard(this.element);
+
+        pushUndo(()=>{
+            if (columnWillBeRemoved) {
+                const restoredColumn = document.createElement("div");
+                restoredColumn.classList.add("column");
+                board.columns.splice(columnIndex, 0, restoredColumn);
+                const nextColumn = board.columns[columnIndex + 1] || null;
+                board.board.insertBefore(restoredColumn, nextColumn);
+                restoredColumn.appendChild(this.element);
+            } else {
+                column.insertBefore(this.element, successor);
+            }
+        });
     }
 
     createExpandButton() {

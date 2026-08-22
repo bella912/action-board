@@ -205,3 +205,17 @@ checklistItemsEl.addEventListener("click", function(e){
     })
   }
 });
+
+
+//INFO POPUP
+const infoBtn = document.getElementById("info-btn");
+const infoBackdrop = document.getElementById("info-backdrop");
+const infoCloseBtn = document.getElementById("info-close-btn");
+
+infoBtn.addEventListener("click", () => infoBackdrop.classList.add("active"));
+infoCloseBtn.addEventListener("click", () => infoBackdrop.classList.remove("active"));
+// infoBackdrop.addEventListener("blur", () => infoBackdrop.classList.remove("active"));
+
+infoBackdrop.addEventListener("click", (e) => {
+    if (e.target === infoBackdrop) infoBackdrop.classList.remove("active");
+});

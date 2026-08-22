@@ -375,15 +375,29 @@ function hideLoadingOverlay() {
 // UNDO SYSTEM
 const undoStack = [];
 const UNDO_LIMIT = 50;
+let undoIdCounter = 0;
 
-function pushUndo(undoFunction){
-    undoStack.push(undoFunction);
+function pushUndo(undoFn, message = null){
+    const entry = {id: ++undoIdCounter, undoFn};
+    undoStack.push(entry);
     if (undoStack.length > UNDO_LIMIT) undoStack.shift();
+
+    if (message) showNotification(message, entry.id);
+    return entry.id
 }
 
 function undo(){
-    const undoFunction = undoStack.pop();
-    if (undoFunction) undoFunction();
+    const entry = undoStack.pop();
+    if (!entry) return;
+    entry.undoFn();
+    removeNotification(entry.id);
+}
+
+function undoById(id){
+    const index = undoStack.findIndex(e => e.id === id);
+    if (index === -1) return; // already undone (e.g. via ctrl-z) — ignore stale click
+    const [entry] = undoStack.splice(index, 1);
+    entry.undoFn();
 }
 
 document.addEventListener("keydown", (e) => {

@@ -173,15 +173,6 @@ function renderChecklist(){
 checklistItemsEl.addEventListener("click", function(e){
   var row = e.target.closest(".checklist-item");
 
-//   if (e.target.id === "checklist-add-btn" || e.target.closest("#checklist-add-btn")){
-//     var newItem = { id: "item-" + Date.now(), text: "New item", done: false };
-//     console.log(newItem);
-//     checklistItems.push(newItem);
-//     renderChecklist();
-//     update();
-//     return;
-//   }
-
   if (!row) return;
   var id = row.dataset.id;
   var item = checklistItems.find(function(i){ return i.id === id; });
@@ -202,7 +193,7 @@ checklistItemsEl.addEventListener("click", function(e){
         checklistItems.splice(deletedIndex, 0, deletedItem);
         renderChecklist();
         update();
-    })
+    }, "Checklist item deleted");
   }
 });
 

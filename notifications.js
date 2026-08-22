@@ -1,0 +1,41 @@
+
+// NOTIFICATION CENTER
+
+const notificationCenter = document.getElementById("notification-center");
+const NOTIFICATION_DURATION = 6000;
+const activeNotifications = new Map(); //undo ID -> toast element
+
+function showNotification(message, undoId = null){
+    const toast = document.createElement("div");
+    toast.classList.add("notification");
+    
+    const text =  document.createElement("span");
+    text.classList.add("notification-text");
+    text.textContent = message;
+    toast.appendChild(text);
+
+    if (undoId !== null){
+        const undoBtn = document.createElement("button");
+        undoBtn.classList.add("notification-undo-btn");
+        undoBtn.textContent = "Undo";
+
+        undoBtn.addEventListener( "click", ()=> {
+            undoById(undoId);
+            removeNotification(undoId);
+        });
+        toast.appendChild(undoBtn);
+        activeNotifications.set(undoId, toast);
+    }
+    notificationCenter.appendChild(toast);
+    requestAnimationFrame(() => toast.classList.add("visible")); // triggers CSS transition-in
+
+    setTimeout(() => removeNotification(undoId, toast), NOTIFICATION_DURATION);
+}
+
+function removeNotification(undoId, toastOverride = null){
+    const toast = toastOverride || activeNotifications.get(undoId);
+    if (!toast || !toast.isConnected) return;
+    toast.classList.remove("visible");
+    toast.addEventListener("transitionend", () => toast.remove(), { once: true });
+    if (undoId !== null) activeNotifications.delete(undoId);
+}

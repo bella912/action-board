@@ -101,7 +101,7 @@ class ImageCard {
             } else {
                 column.insertBefore(this.element, successor);
             }
-        });
+        }, "Image deleted" );
     }
 
     createExpandButton() {

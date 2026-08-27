@@ -4,6 +4,9 @@
     --light-bevel: 10px;
     --medium-bevel: 20px;
     --overlay-text-lines: 3;
+    --tooltip-bg: rgba(0, 0, 0, 0.85);
+    --tooltip-color: #fff;
+
 }
 
 /* ---- BODY ------- */
@@ -654,4 +657,119 @@ h1 {
 
 .notification-undo-btn:hover {
     text-decoration: underline;
+}
+
+/* TOOLTIPS */
+.tooltip {
+    position: relative;
+    display: inline-block;
+    cursor: pointer;
+}
+
+/* tooltip bubble */
+.tooltip::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    background: var(--tooltip-bg);
+    color: var(--tooltip-color);
+    padding: 6px 10px;
+    border-radius: 6px;
+    font-size: 13px;
+    line-height: 1.4;
+    max-width: 220px;
+    width: max-content;
+    white-space: normal;
+    text-align: center;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease, transform 0.2s ease;
+    z-index: 10;
+}
+
+/* tooltip arrow */
+.tooltip::before {
+    content: "";
+    position: absolute;
+    border: 6px solid transparent;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.2s ease;
+    z-index: 10;
+}
+
+.tooltip:hover::after,
+.tooltip:hover::before,
+.tooltip:focus-visible::after,
+.tooltip:focus-visible::before {
+    opacity: 1;
+}
+
+.tooltip::after,
+.tooltip::before {
+  transition: opacity 0.15s ease; /* fast fade-out, no delay, by default */
+  transition-delay: 0s;
+}
+
+.tooltip:hover::after,
+.tooltip:hover::before,
+.tooltip:focus-visible::after,
+.tooltip:focus-visible::before {
+  transition: opacity 0.3s ease;
+  transition-delay: 0.4s; /* only delay when appearing */
+}
+
+/* position variants */
+
+/* TOP (default) */
+.tooltip[data-tooltip-pos="top"]::after,
+.tooltip:not([data-tooltip-pos])::after {
+    bottom: 105%;
+    left: 50%;
+    transform: translateX(-50%);
+}
+.tooltip[data-tooltip-pos="top"]::before,
+.tooltip:not([data-tooltip-pos])::before {
+    bottom: 105%;
+    left: 50%;
+    transform: translate(-50%, 100%);
+    border-top-color: var(--tooltip-bg);
+}
+
+/* BOTTOM */
+.tooltip[data-tooltip-pos="bottom"]::after {
+    top: 105%;
+    left: 50%;
+    transform: translateX(-50%);
+}
+.tooltip[data-tooltip-pos="bottom"]::before {
+    top: 105%;
+    left: 50%;
+    transform: translate(-50%, -100%);
+    border-bottom-color: var(--tooltip-bg);
+}
+
+/* LEFT */
+.tooltip[data-tooltip-pos="left"]::after {
+    right: 105%;
+    top: 50%;
+    transform: translateY(-50%);
+}
+.tooltip[data-tooltip-pos="left"]::before {
+    right: 105%;
+    top: 50%;
+    transform: translate(100%, -50%);
+    border-left-color: var(--tooltip-bg);
+}
+
+/* RIGHT */
+.tooltip[data-tooltip-pos="right"]::after {
+    left: 120%;
+    top: 50%;
+    transform: translateY(-50%);
+}
+.tooltip[data-tooltip-pos="right"]::before {
+    left: 120%;
+    top: 50%;
+    transform: translate(-100%, -50%);
+    border-right-color: var(--tooltip-bg);
 }

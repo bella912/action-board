@@ -1,40 +1,96 @@
 
 function makeDraggable(imageCard, board){
     const element = imageCard.element;
-    let isDragging = false;
+    const SCALE_FACTOR = 1.3; // for dragging state
+    const HOLD_DELAY = 200; // ms hold before it counts as drag
+    const MOVE_THRESHOLD = 5; // px movement before it counts as drag
+
+    // let isDragging = false;
+    let state = "idle"; // idle | pending | dragging
+    let holdTimer = null;
+    let startX, startY; 
+    let downEvent = null;
+
     let originalImageState;
     let originalParent;
     let orginalNextSibling;
-    let offsetX; 
-    let offsetY; 
-    const SCALE_FACTOR = 1.3;
+    let offsetX, offsetY; 
+    
 
     // Handle MOUSE-DOWN
     element.addEventListener("mousedown", (e) => {  
-        if (e.target.tagName === "BUTTON") return;
-        beginDrag(e);
+        if (e.target.tagName === "BUTTON") return; //ignore button pressdowns
+        if (state !== "idle") return; //ignore re-entrant mousedown
+        
+        state = "pending"; //update state
+        startX = e.clientX; 
+        startY = e.clientY 
+        downEvent = e;
+
+        // begin drag after holding for HOLD_DELAY
+        holdTimer = setTimeout(() => {
+            holdTimer = null;
+            if (state === "pending") beginDrag(downEvent);
+        }, HOLD_DELAY) ;
     });
 
     // Handle MOUSE-MOVE
     document.addEventListener("mousemove", (e) => {
-        if (!isDragging) return;
-        dragELement(e);
+        // begin drag if mouse moves beyond threshold while holding
+        if (state === "dragging"){
+            dragELement(e);
+            return;
+        }
+        if (state == "pending"){
+            const dx = e.clientX - startX;
+            const dy = e.clientY - startY;
+            if (Math.hypot(dx, dy) > MOVE_THRESHOLD) {
+                clearHoldTimer();
+                beginDrag(downEvent);
+            }
+        };
     });
 
     // Handle MOUSE-UP
     document.addEventListener("mouseup", (e)=> {
-        if (!isDragging) return;
-        isDragging = false;
-        const dropped = board.dropCard(element, e.clientX, e.clientY, originalParent);
-
-        resetDragStyles();
-        if (!dropped){
-            restoreOriginalPosition();
+        // drag + drop 
+        if (state === "dragging"){
+            endDrag(e);
+            return;
         }
-
-        imageCard.setState(originalImageState);
+        // image click
+        if (state === "pending"){
+            clearHoldTimer();
+            state = "idle";
+            openPopup(imageCard);
+        }
     });
 
+
+    // Safety net: if the mouse leaves the window while pending (e.g. dragged
+    // off-screen fast, or released outside the document), don't get stuck.
+    window.addEventListener("blur", () => {
+        if (state === "pending") {
+            clearHoldTimer();
+            state = "idle";
+        }
+    });
+
+    function clearHoldTimer() {
+        if (holdTimer) {
+            clearTimeout(holdTimer);
+            holdTimer = null;
+        }
+    }
+
+
+    function endDrag(e){
+        state = "idle";
+        const dropped = board.dropCard(element, e.clientX, e.clientY, originalParent);
+        resetDragStyles();
+        if (!dropped) restoreOriginalPosition();
+        imageCard.setState(originalImageState);
+    }
 
     function resetDragStyles() {
         element.style.position = "";
@@ -64,7 +120,7 @@ function makeDraggable(imageCard, board){
 
     function beginDrag(e){
         e.preventDefault();
-        isDragging = true;
+        state = "dragging";
 
         originalImageState = element.dataset.state;
         originalParent = element.parentElement;
@@ -91,60 +147,3 @@ function makeDraggable(imageCard, board){
         element.style.zIndex = 1000;
     }
 }
-
-    //moved to board findnearestcol
-    //  function findDropColumn(mouseX) {
-    //     const columns = board.columns;
-    //     const firstRect =
-    //         columns[0].getBoundingClientRect();
-
-    //     const lastRect =
-    //         columns[columns.length - 1].getBoundingClientRect();
-
-    //     // new left column
-    //     if (mouseX < firstRect.left) {
-    //         return board.addLeftColumn();
-    //     }
-
-    //     // existing column
-    //     for (const col of columns) {
-    //         const rect = col.getBoundingClientRect();
-
-    //         if (
-    //             mouseX >= rect.left &&
-    //             mouseX <= rect.right
-    //         ) {
-    //             return col;
-    //         }
-    //     }
-
-    //     // new right column
-    //     if (mouseX > lastRect.right) {
-    //         return board.addRightColumn();
-    //     }
-
-    //     return null;
-    // }
-
-    // function insertIntoColumn(column, card, mouseY) {
-    //     if (!column) return false;
-
-    //     const children = Array.from(column.children);
-
-    //     for (const child of children) {
-    //         if (child === card) continue;
-
-    //         const rect = child.getBoundingClientRect();
-
-    //         const childCenter =
-    //             rect.top + rect.height / 2;
-
-    //         if (mouseY < childCenter) {
-    //             column.insertBefore(card, child);
-    //             return true;
-    //         }
-    //     }
-
-    //     column.appendChild(card);
-    //     return true;
-    // }

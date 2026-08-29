@@ -81,10 +81,13 @@ h1 {
     "titling"   - titling popup is open
 */
 .img-wrapper {
-    cursor: grab;
+    cursor: pointer;
     position: relative;
     overflow: hidden;
     transition: transform 0.3s ease;
+    -webkit-user-select: none;
+    user-select: none;
+    -webkit-user-drag: none; /* stops the native image drag-ghost too */
 }
 
 .img-horizontal { aspect-ratio: 7 / 5; }
@@ -118,6 +121,10 @@ h1 {
 /* show overlay upon hover */
 .img-wrapper:hover .overlay{
     opacity: 1;
+}
+
+.img-wrapper[data-state="dragging"] {
+    cursor: grabbing;
 }
 
 /*element has .img-wrapper class dragging state, upon hover, target .overlay*/

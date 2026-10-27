@@ -1,31 +1,50 @@
 // IMAGE CARD
 //  - Owns its own HTML, overlay, & state
+//  - this.data is the serializable model; everything else (this.title,
+//    this.overlay, this.element) is a *view* of that data.
 
 class ImageCard {
     constructor(image){
+        this.data = {
+            id: "card-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8),
+            src: image.src,
+            title: NO_TITLE,
+            description: NO_DESCRIPTION,
+            checklist: [],
+            state: undefined,
+            aspect: null,
+        };
+
         this.title = document.createElement("p");
         this.title.classList.add("overlay-title-text");
-        this.title.textContent = NO_TITLE;
-        this.description = NO_DESCRIPTION;
+        this.title.textContent = this.data.title;
+
         this.element = document.createElement("div");
         this.element.classList.add("img-wrapper");
         this.overlay = document.createElement("div");
         this.image = image;
-        this.checklist = [];
 
-        //image
         this.image.classList.add("board-image");
         this.formatImage(this.image);
-        
+
         this.element.appendChild(image);
 
-        //overlay
         this.overlay.classList.add("overlay");
         this.element.appendChild(this.overlay);
 
-        this.renderOverlay();
+        // Wired ONCE here (previously this was re-attached on every setTitle()
+        // call, leaking a new click listener each time). onSave just keeps
+        // this.data in sync so it can be serialized at any moment.
+        enableLiveEditing(this.title, {
+            maxLines: 2,
+            emptyText: NO_TITLE,
+            onSave: (val) => {
+                this.data.title = val;
+                saveBoard();
+            }
+        });
 
-  
+        this.renderOverlay();
     }
 
     setState(newState){
@@ -83,26 +102,26 @@ class ImageCard {
     }
 
     deleteCard(){
-        const column = this.element.parentElement;
+        const column = board.getColumnOf(this);
+        if (!column) return;
+
         const columnIndex = board.columns.indexOf(column);
-        const successor  = this.element.nextElementSibling;
-        const columnWillBeRemoved = column.childElementCount === 1;
+        const successorCard = column.cards[column.cards.indexOf(this) + 1] || null;
+        const columnWillBeRemoved = column.cards.length === 1;
 
-        board.removeCard(this.element);
+        board.removeCard(this);
 
-        pushUndo(()=>{
+        pushUndo(() => {
             if (columnWillBeRemoved) {
-                const restoredColumn = document.createElement("div");
-                restoredColumn.classList.add("column");
-                board.columns.splice(columnIndex, 0, restoredColumn);
-                const nextColumn = board.columns[columnIndex + 1] || null;
-                board.board.insertBefore(restoredColumn, nextColumn);
-                restoredColumn.appendChild(this.element);
+                const restoredColumn = board.insertRestoredColumn(columnIndex);
+                board.insertCard(restoredColumn, this);
             } else {
-                column.insertBefore(this.element, successor);
+                board.insertCard(column, this, successorCard);
             }
-        }, "Image deleted" );
+            saveBoard();
+        }, "Image deleted");
     }
+
 
     createExpandButton() {
         const button = document.createElement("button");
@@ -117,39 +136,73 @@ class ImageCard {
         return button;
     }
 
-    setTitle(titleText){ 
+    setTitle(titleText){
+        this.data.title = titleText;
         this.title.textContent = titleText;
-        enableLiveEditing(this.title, TITLE_CHAR_MAX);
     }
 
     getTitle(){
-        return this.title.textContent;
+        return this.data.title;
     }
 
     setDescription(descriptionText){
-        this.description = descriptionText;
+        this.data.description = descriptionText;
     }
 
     getDescription(){
-        return this.description;
+        return this.data.description;
     }
 
     formatImage(image){
         const w = image.naturalWidth;
         const h = image.naturalHeight;
-        const ratio = w/h;
+        const ratio = w / h;
 
-        if (ratio >= 1.5){
-            this.element.classList.add("img-horizontal");
-
-        } else if (ratio <= 0.8){
-            this.element.classList.add("img-vertical");
-
+        let aspect;
+        if (ratio >= 1.5) {
+            aspect = "img-horizontal";
+        } else if (ratio <= 0.8) {
+            aspect = "img-vertical";
         } else {
-            this.element.classList.add("img-square");
+            aspect = "img-square";
+        }
 
+        this.data.aspect = aspect;
+        this.element.classList.add(aspect);
+    }
+
+    toData(){
+        return {
+            id: this.data.id,
+            src: this.image.src,
+            title: this.data.title,
+            description: this.data.description,
+            checklist: this.data.checklist,
+            state: this.data.state,
+            aspect: this.data.aspect,
+        };
+    }
+     applyData(saved){
+        if (!saved) return;
+
+        this.data.id = saved.id || this.data.id;
+        this.data.checklist = saved.checklist || [];
+        this.setTitle(saved.title || NO_TITLE);
+        this.setDescription(saved.description || NO_DESCRIPTION);
+
+        if (saved.aspect){
+            this.element.classList.remove("img-horizontal", "img-long", "img-vertical", "img-square");
+            this.element.classList.add(saved.aspect);
+            this.data.aspect = saved.aspect;
+        }
+
+        if (saved.state) {
+            this.setState(saved.state);
+        } else {
+            this.renderOverlay();
         }
     }
+
 }
 
 

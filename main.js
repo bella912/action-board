@@ -1,16 +1,13 @@
 const boardElement = document.getElementById("board");
-const column1 = document.getElementById("column-1");
 let columns = [];
 const addButton = document.getElementById("add-button");
 const board = new Board(boardElement, columns);
 
-// GLOBAL DATA : access point
 const appData = {
     board: board,
     columns: columns,
 };
 
-// FUNCTIONALITY : try to add image to board
 async function tryAddImage(imageUrl){
     showLoadingOverlay();
     try {
@@ -18,7 +15,7 @@ async function tryAddImage(imageUrl){
         console.log("loaded image:", img);
         board.addImage(img);
     } catch (err) {
-        console.error(err); 
+        console.error(err);
         alert("Failed to load image.")
     } finally {
         hideLoadingOverlay();
@@ -31,9 +28,9 @@ async function tryDropImage(imageUrl, mouseX, mouseY){
         const img = await loadImage(imageUrl)
         console.log("loaded image:", img);
         const card = board.createImageCard(img);
-        board.dropCard(card.element, mouseX, mouseY);
+        board.dropCard(card, mouseX, mouseY);
     } catch (err) {
-        console.error(err); 
+        console.error(err);
         alert("Failed to load image.")
     } finally {
         hideLoadingOverlay()
@@ -49,22 +46,17 @@ document.addEventListener("drop", (e) => {
     boardElement.classList.remove("drag-over")
 });
 
-// FUNCTIONALITY : try to load image from url
 function loadImage(url){
     return new Promise((resolve, reject) => {
         const img = new Image();
-
         img.onload = () => resolve(img);
         img.onerror = () => reject(new Error("failed to load image"));
-
         img.src = url;
     });
 };
 
-// DOCUMENT LISTENERS
-// FUNCTIONALITY : paste to upload images onto board
 document.addEventListener("paste", (e) => {
-    if (document.activeElement?.isContentEditable) return; //allows paste in title
+    if (document.activeElement?.isContentEditable) return;
     const items = e.clipboardData.items;
     for (const item of items){
       if (item.type.startsWith("image/")) {
@@ -72,18 +64,17 @@ document.addEventListener("paste", (e) => {
         const reader = new FileReader();
         reader.onload = (event) => tryAddImage(event.target.result);
         reader.readAsDataURL(file);
-        return; //found an image
-      }  
+        return;
+      }
     }
 
     const text = e.clipboardData.getData("text/plain")?.trim();
     if (text && isImageUrl(text)) {
-        e.preventDefault(); // stop it being pasted as raw text somewhere
+        e.preventDefault();
         tryAddImage(text);
     }
 });
 
-// FUNCTIONALITY : check if pasted text looks like an image URL
 function isImageUrl(text) {
     try {
         const url = new URL(text);
@@ -93,14 +84,11 @@ function isImageUrl(text) {
     }
 }
 
-
-// +FUNCTIONALITY : drop to upload images onto board --Claude.ai 
 boardElement.addEventListener("dragover", (e) => {
     e.preventDefault();
     boardElement.classList.add("drag-over");
 })
 boardElement.addEventListener("dragleave", (e) => {
-    // only remove if leaving the board entirely (not just crossing child elements)
     if (!boardElement.contains(e.relatedTarget)) {
         boardElement.classList.remove("drag-over");
     }
@@ -112,14 +100,15 @@ boardElement.addEventListener("drop", (e) => {
     const mouseX = e.clientX;
     const mouseY = e.clientY;
 
-    //DESKTOP IMGS
+    // DESKTOP IMGS — read as base64 (not URL.createObjectURL) so the
+    // resulting src is durable and can actually be persisted/reloaded.
     const files = e.dataTransfer.files
     if (files.length > 0){
         for (const file of files){
             if (!file.type.startsWith("image/")) continue;
-            const imageUrl = URL.createObjectURL(file);
-            
-            tryDropImage(imageUrl, mouseX, mouseY);
+            const reader = new FileReader();
+            reader.onload = (event) => tryDropImage(event.target.result, mouseX, mouseY);
+            reader.readAsDataURL(file);
         }
         return;
     }
@@ -136,12 +125,10 @@ boardElement.addEventListener("drop", (e) => {
         }
     }
 
-    // FALLBACK — uri-list (usually a page URL for Pinterest, less reliable)
     const imageUrl = e.dataTransfer.getData("text/uri-list");
     tryAddImage(upgradePinterestUrl(imageUrl), mouseX, mouseY);
 });
 
-// FUNCTIONALITY : upgrade Pinterest thumbnail URLs to original resolution
 function upgradePinterestUrl(url) {
     try {
         const u = new URL(url);
@@ -152,126 +139,13 @@ function upgradePinterestUrl(url) {
     return url;
 }
 
-// FUNCTIONALITY : add image to board using plus button and link
 addButton.addEventListener("click", ()=> {
-    console.log("add button pressed")
-    let url = prompt("Enter image URL: ", 
-        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRRUcux_QhsmbgtdjMe3q2djMPS2oKtPYUAEw&s"); //TODO: handle invalid image URLs
+    let url = prompt("Enter image URL: ",
+        "https://encrypted-tbn0.gstatic.com/images?q=tbn:ANd9GcRRUcux_QhsmbgtdjMe3q2djMPS2oKtPYUAEw&s");
     if (!url) return;
     tryAddImage(url);
 });
 
-// Claude.ai input text length + paste guards
-// FUNCTIONALITY : enables click & edit ability on text
-// function enableLiveEditing(text, maxLength = 200, multiline = false){ //seperated img logic
-//     const revert = text.textContent;
-//     text.contentEditable = "true";
-//     text.spellcheck = false;
-//     text.dataset.original = revert; // ensure Escape has something to revert to
-
-//     text.addEventListener("mousedown", (e) => e.stopPropagation());
-
-//     text.addEventListener("keydown", (e) => {
-//         if (e.key === "Enter" && !multiline){
-//             e.preventDefault();
-//             text.blur();
-//         }
-//         if (e.key === "Escape"){
-//             text.textContent = text.dataset.original;
-//             text.blur();
-//         }
-//     });
-
-//     // Block typing past maxLength (allows backspace, arrows, etc.)
-//     text.addEventListener("beforeinput", (e) => {
-//         const isInserting = e.inputType && e.inputType.startsWith("insert");
-//         // if (isInserting && text.textContent.length >= maxLength) {
-//         if (isInserting && text.scrollHeight > text.clientHeight + 1){
-//             e.preventDefault();
-//         }
-//     });
-
-//     // Sanitize & truncate pasted content
-//     text.addEventListener("paste", (e) => {
-//         e.preventDefault();
-//         let clipboardText = (e.clipboardData || window.clipboardData).getData("text/plain");
-
-//         if (!multiline) {
-//             clipboardText = clipboardText.replace(/[\r\n]+/g, " "); // strip newlines, single-line field
-//         }
-
-//         const selection = window.getSelection();
-//         if (!selection.rangeCount) return;
-
-//           selection.deleteFromDocument();
-//         selection.getRangeAt(0).insertNode(document.createTextNode(clipboardText));
-//         selection.collapseToEnd();
-
-//         while (text.scrollHeight > text.clientHeight + 1 && text.textContent.length > 0) {
-//             text.textContent = text.textContent.slice(0, -1);
-//         }
-
-//         const range = document.createRange();
-//         range.selectNodeContents(text);
-//         range.collapse(false);
-//         selection.removeAllRanges();
-//         selection.addRange(range);
-
-//         // const remaining = maxLength - text.textContent.length;
-//         // if (remaining <= 0) return;
-
-//         // const toInsert = clipboardText.slice(0, remaining);
-
-//         // selection.deleteFromDocument();
-//         // selection.getRangeAt(0).insertNode(document.createTextNode(toInsert));
-//         // selection.collapseToEnd();
-//     });
-
-//     // Hard backstop in case something slips through (e.g. drag-and-drop text)
-//     text.addEventListener("input", () => {
-//         while (text.scrollHeight > text.clientHeight + 1 && text.textContent.length > 0) {
-//             text.textContent = text.textContent.slice(0, -1);
-//         }
-//         // if (text.textContent.length > maxLength) {
-//         //     text.textContent = text.textContent.slice(0, maxLength);
-//         //     // move cursor to end
-//         //     const range = document.createRange();
-//         //     range.selectNodeContents(text);
-//         //     range.collapse(false);
-//         //     const sel = window.getSelection();
-//         //     sel.removeAllRanges();
-//         //     sel.addRange(range);
-//         // }
-//     });
-
-//     text.addEventListener("focus", () => {
-//         if (text.textContent == NO_TITLE || text.textContent == NO_DESCRIPTION){
-//             text.textContent = "";
-//         } 
-//         text.style.opacity = '100%';
-//         text.classList.add("editing");
-//     });
-
-//     text.addEventListener("blur", () => {
-//         if (text.textContent.trim() == ""){
-//             text.textContent = revert;
-//             text.style.opacity = '50%';
-//         }
-//         text.classList.remove("editing");
-//     });
-// };
-/**
- * Makes `displayEl` editable on click. Swaps in a real input/textarea,
- * copies the display element's font/size so it looks seamless,
- * and writes the result back to displayEl on blur.
- *
- * @param {HTMLElement} displayEl   - the element showing the text
- * @param {Object} opts
- * @param {number} opts.maxLength   - character limit
- * @param {boolean} opts.multiline  - use <textarea> instead of <input>
- * @param {string} opts.emptyText   - fallback text shown when empty (e.g. NO_TITLE)
- * @param {function} opts.onSave    - called with the new value on blur/enter
- */
 function enableLiveEditing(displayEl, { maxLines = 3, emptyText = "", onSave = () => {}} = {}) {
     displayEl.style.cursor = "text";
     displayEl.addEventListener("click", startEditing);
@@ -297,10 +171,10 @@ function enableLiveEditing(displayEl, { maxLines = 3, emptyText = "", onSave = (
         const maxHeight = lineHeight * maxLines;
 
         displayEl.replaceWith(textarea);
-        fitToContent(textarea, maxHeight); // size to current text right away
+        fitToContent(textarea, maxHeight);
         textarea.focus();
 
-        if (true){ //selectAll
+        if (true){
             textarea.select();
         } else {
             textarea.setSelectionRange(textarea.value.length, textarea.value.length);
@@ -347,23 +221,21 @@ function enableLiveEditing(displayEl, { maxLines = 3, emptyText = "", onSave = (
         }
     }
 
-    //expose so callers can trigger editing 
     displayEl._startEditing = startEditing;
 }
-// grows the textarea to fit its content, capped at maxHeight
+
 function fitToContent(textarea, maxHeight){
-    textarea.style.height = "auto";              // reset so scrollHeight reflects real content
+    textarea.style.height = "auto";
     const target = Math.min(textarea.scrollHeight, maxHeight);
     textarea.style.height = target + "px";
 }
 
 function flashLimitHit(el){
     el.classList.remove("limit-hit");
-    void el.offsetWidth; // force reflow so re-triggering the animation works
+    void el.offsetWidth;
     el.classList.add("limit-hit");
 }
 
-// FUNCTIONALITY : loading overlay helpers
 function showLoadingOverlay() {
     document.getElementById("loading-overlay").classList.add("active");
 }
@@ -391,13 +263,15 @@ function undo(){
     if (!entry) return;
     entry.undoFn();
     removeNotification(entry.id);
+    saveBoard();
 }
 
 function undoById(id){
     const index = undoStack.findIndex(e => e.id === id);
-    if (index === -1) return; // already undone (e.g. via ctrl-z) — ignore stale click
+    if (index === -1) return;
     const [entry] = undoStack.splice(index, 1);
     entry.undoFn();
+    saveBoard();
 }
 
 document.addEventListener("keydown", (e) => {
@@ -407,3 +281,8 @@ document.addEventListener("keydown", (e) => {
         undo();
     }
 });
+
+// Restore from localStorage on startup, if anything was saved.
+(async () => {
+    await loadBoard(board);
+})();

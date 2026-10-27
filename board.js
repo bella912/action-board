@@ -3,6 +3,13 @@
     - Image placement system
     - Column layout management
     - Drag/drop insertion logic
+    
+    Each column is now plain model object: { id, element, cards }.
+    `element` is the DOM node (used only for layout queries like
+    offsetHeight/getBoundingClientRect). `cards` is the ordered array of
+    ImageCard instances — the authoritative source of truth for order and
+    membership. DOM structure is kept in sync as a side effect of mutating
+    `cards`, never the other way around.
 */
 const MAX_COLUMN_HEIGHT = 750;
 const MAX_COLUMNS = 4;
@@ -17,22 +24,43 @@ class Board {
     // ----------------------------
     // COLUMN MANAGEMENT
     // ----------------------------
-    // Creates a new column and adds it to DOM + internal list
     addNewColumn() {
         if (this.columns.length === MAX_COLUMNS){ return false; }
-        let newCol = document.createElement("div");
-        newCol.classList.add("column"); 
+
+        const element = document.createElement("div");
+        element.classList.add("column");
+        const column = { id: this._makeColumnId(), element, cards: [] };
+
         if (this.insertAtBack){
-            this.board.appendChild(newCol);
-            this.columns.push(newCol);
+            this.board.appendChild(element);
+            this.columns.push(column);
         } else {
-            this.board.prepend(newCol);
-            this.columns.unshift(newCol);
+            this.board.prepend(element);
+            this.columns.unshift(column);
         }
 
         this.insertAtBack = !this.insertAtBack;
-        return newCol;
+        return column;
     }
+
+        // Recreates an empty column at a specific index — used when undoing a
+    // delete that removed the card's last-remaining column.
+    insertRestoredColumn(index){
+        const element = document.createElement("div");
+        element.classList.add("column");
+        const column = { id: this._makeColumnId(), element, cards: [] };
+
+        this.columns.splice(index, 0, column);
+        const nextColumn = this.columns[index + 1] || null;
+        this.board.insertBefore(element, nextColumn ? nextColumn.element : null);
+
+        return column;
+    }
+
+    _makeColumnId(){
+        return "col-" + Date.now() + "-" + Math.random().toString(36).slice(2, 7);
+    }
+
     
     addRightColumn(){
         this.insertAtBack = true;
@@ -50,14 +78,20 @@ class Board {
         if (index !== -1) {
             this.columns.splice(index, 1);
         }
-        column.remove();
+        column.element.remove();
     }
 
     removeColumnIfEmpty(column){
-        if (column && column.childElementCount === 0){
+        if (column && column.cards.length === 0){
             this.removeColumn(column);
         }
     }
+
+        // Finds which column model currently owns a given ImageCard.
+    getColumnOf(card){
+        return this.columns.find(col => col.cards.includes(card));
+    }
+
 
     // ---------------------------
     // CARD OPERATIONS
@@ -65,11 +99,12 @@ class Board {
     // Adds a brand new image card into the board
     addImage(img){
         const card = this.createImageCard(img);
-        let targetColumn = this.getShortestColumn()
+        let targetColumn = this.getShortestColumn();
         if (!targetColumn || this.isColumnFull(targetColumn)){
             targetColumn = this.addNewColumn();
         }
-        this.insertCard(targetColumn, card.element);
+        this.insertCard(targetColumn, card);
+        saveBoard();
     }
 
     createImageCard(img){
@@ -78,54 +113,62 @@ class Board {
         makeDraggable(card, this);
         return card;
     }
-
-     // Core insertion logic 
-    insertCard(column, cardElement, successor = null) {
+    // Core insertion logic — keeps column.cards and the DOM in lockstep.
+    insertCard(column, card, successorCard = null) {
         if (!column) return false;
         if (this.isColumnFull(column)) {
             const backupColumn = this.getShortestColumn();
             if (backupColumn){
-                backupColumn.appendChild(cardElement);
+                backupColumn.cards.push(card);
+                backupColumn.element.appendChild(card.element);
                 return true;
             }
             return false;
         }
 
-        if (successor) {
-            column.insertBefore(cardElement, successor);
+        if (successorCard) {
+            const idx = column.cards.indexOf(successorCard);
+            column.cards.splice(idx === -1 ? column.cards.length : idx, 0, card);
+            column.element.insertBefore(card.element, successorCard.element);
         } else {
-            column.appendChild(cardElement);
+            column.cards.push(card);
+            column.element.appendChild(card.element);
         }
         return true;
     }
 
-     // Handles drag/drop placement
-    dropCard(cardElement, mouseX, mouseY, originalColumn) {
-        console.log("Original:", originalColumn);
+    // Handles drag/drop placement
+    dropCard(card, mouseX, mouseY, originalColumn) {
         const targetColumn = this.getDropColumn(mouseX);
-        const successor = this.getInsertionPointAtY(targetColumn, mouseY);
+        const successorCard = this.getInsertionPointAtY(targetColumn, mouseY, card);
 
-        const result = this.insertCard(targetColumn, cardElement, successor);
+        if (originalColumn) {
+            const idx = originalColumn.cards.indexOf(card);
+            if (idx !== -1) originalColumn.cards.splice(idx, 1);
+        }
 
-        //console.log("Original children:", originalColumn.childElementCount); 
-        //console.log("New children:", originalColumn.childElementCount);
+        const result = this.insertCard(targetColumn, card, successorCard);
 
         if (originalColumn && originalColumn !== targetColumn) {
             this.removeColumnIfEmpty(originalColumn);
         }
 
+        saveBoard();
         return result;
-
     }
 
+  
     // Removes a card and cleans up empty columns
     removeCard(card) {
-        const column = card.parentElement;
+        const column = this.getColumnOf(card);
         if (!column) return false;
 
-        card.remove();
+        const idx = column.cards.indexOf(card);
+        column.cards.splice(idx, 1);
+        card.element.remove();
         this.removeColumnIfEmpty(column);
 
+        saveBoard();
         return true;
     }
 
@@ -140,11 +183,11 @@ class Board {
         const middle = (n - 1) / 2; // works for both even and odd counts
 
         let shortestColumn = this.columns[0];
-        let shortestHeight = shortestColumn.offsetHeight;
+        let shortestHeight = shortestColumn.element.offsetHeight;
         let shortestDist = Math.abs(0 - middle);
 
         for (let i = 1; i < n; i++) {
-            const height = this.columns[i].offsetHeight;
+            const height = this.columns[i].element.offsetHeight;
             const dist = Math.abs(i - middle);
 
             if (
@@ -161,29 +204,38 @@ class Board {
     }
 
     getColumnAtX(mouseX){
+        let closestColumn = null;
+        let closestDistance = Infinity;
+
         for (const col of this.columns) {
-            const rect = col.getBoundingClientRect();
+            const rect = col.element.getBoundingClientRect();
             if (
                 mouseX >= rect.left &&
                 mouseX <= rect.right
             ) {
                 return col;
             }
+
+            const distance = Math.min(
+                Math.abs(mouseX - rect.left),
+                Math.abs(mouseX - rect.right)
+            );
+            if (distance < closestDistance) {
+                closestColumn = col;
+                closestDistance = distance;
+            }
         }
+        return closestColumn;
     }
     
-    getInsertionPointAtY(column, mouseY){
-        if (!column) return false;
-        const children = Array.from(column.children);
-        console.log("mouseY:", mouseY);
-        console.log(column.children.length);
-        for (const child of children) {
-            const rect = child.getBoundingClientRect();
+    getInsertionPointAtY(column, mouseY, excludedCard = null){
+        if (!column) return null;
+        for (const card of column.cards) {
+            if (card === excludedCard) continue;
+            const rect = card.element.getBoundingClientRect();
             const childCenter = rect.top + rect.height / 2;
-            console.log(childCenter);
             if (mouseY < childCenter) {
-                console.log("Insert before", child);
-                return child;
+                return card;
             }
         }
         return null;
@@ -191,8 +243,8 @@ class Board {
 
     getDropColumn(mouseX){
         if (this.columns.length === 0){ return this.addNewColumn(); }
-        const firstRect = this.columns[0].getBoundingClientRect();
-        const lastRect = this.columns[this.columns.length - 1].getBoundingClientRect();
+        const firstRect = this.columns[0].element.getBoundingClientRect();
+        const lastRect = this.columns[this.columns.length - 1].element.getBoundingClientRect();
 
         if (mouseX < firstRect.left) {
             return this.addLeftColumn();
@@ -205,6 +257,6 @@ class Board {
     }
 
     isColumnFull(column){
-        return column.offsetHeight >= MAX_COLUMN_HEIGHT;
+        return column.element.offsetHeight >= MAX_COLUMN_HEIGHT;
     }
 }

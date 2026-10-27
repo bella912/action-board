@@ -14,31 +14,46 @@ const headerTextEl = document.getElementById("header-text");
 const progressBarEl = document.querySelector(".progress-bar");
 const progressFillEl = document.querySelector(".progress-fill");
 
-let checklistItems = [
-  { id: "item-1", text: "Get a library card", done: false },
-  { id: "item-2", text: "Return the book", done: true },
-  { id: "item-3", text: "Explore the map", done: false }
-];
 let currentTier = null;
+let currentImageCard = null;
 
-
-let currentImageCard;
 headerTextEl.textContent = "Getting Started";
 
+enableLiveEditing(popupTitle, {
+    maxLines: 2,
+    emptyText: NO_TITLE,
+    onSave: (val) => {
+        if (!currentImageCard) return;
+        currentImageCard.setTitle(val);
+        if (val !== NO_TITLE) currentImageCard.setState("titled");
+        saveBoard();
+    }
+});
+
+enableLiveEditing(popupDescription, {
+    maxLines: 4,
+    emptyText: NO_DESCRIPTION,
+    onSave: (val) => {
+        if (!currentImageCard) return;
+        currentImageCard.setDescription(val);
+        saveBoard();
+    }
+});
+
 addBtn.addEventListener("click", function(e) {
-    var newItem = { id: "item-" + Date.now(), text: "New item", done: false };
-    console.log(newItem);
-    checklistItems.push(newItem);
+    if (!currentImageCard) return;
+
+    const newItem = { id: "item-" + Date.now(), text: "New item", done: false };
+    currentImageCard.data.checklist.push(newItem);
     renderChecklist();
     update();
+    saveBoard();
 
     const newRow = checklistEl.querySelector(`.checklist-item[data-id="${newItem.id}"]`);
     const newLabel = newRow?.querySelector(".checklist-item-name");
-    if (newLabel) newLabel.click(); // reuses the existing click->startEditing wiring
-    return;
+    if (newLabel) newLabel.click();
+});
 
-    return;
-})
 
 function openPopup(imageCard){
     currentImageCard = imageCard;
@@ -47,31 +62,22 @@ function openPopup(imageCard){
     popupTitle.textContent = imageCard.getTitle() || "";
     popupDescription.textContent = imageCard.getDescription();
     popupBackdrop.classList.add("active");
-    //enableLiveEditing(popupTitle, TITLE_CHAR_MAX);
-    //enableLiveEditing(popupDescription, DESCRIPTION_CHAR_MAX);
-    enableLiveEditing(popupTitle, { maxLines: 2, emptyText: NO_TITLE, onSave: (val) => currentImageCard.setTitle(val) });
-    enableLiveEditing(popupDescription, { maxLines: 4, emptyText: NO_DESCRIPTION, onSave: (val) => currentImageCard.setDescription(val) });
     orienatePopupCard(imageCard);
-    checklistItems = imageCard.checklist;
     currentTier = null;
     renderChecklist();
     update();
-    // const buttonItem = buildAddBtn();
-    // checklistEl.appendChild(buttonItem);
 }
 
 function closePopup(){
-    if (!currentImageCard) return; //?
-    if (popupTitle.textContent != NO_TITLE) {
-        const newTitle = popupTitle.textContent;
-        currentImageCard.setState("titled");
-        currentImageCard.setTitle(popupTitle.textContent);
-    }
-    currentImageCard.setDescription(popupDescription.textContent);
-    currentImageCard.checklist = checklistItems;
+    if (!currentImageCard) return;
+    currentImageCard.setState(
+        currentImageCard.getTitle() === NO_TITLE ? undefined : "titled"
+    );
     popupBackdrop.classList.remove("active");
     popupTitle.textContent = "";
+    popupDescription.textContent = "";
     currentImageCard = null;
+    saveBoard();
 }
 
 
@@ -108,9 +114,10 @@ function pickRandom(arr){
 }
 
 function calculatePercentComplete(){
-  if (checklistItems.length === 0) return 0;
-  var doneCount = checklistItems.filter(function(i){ return i.done; }).length;
-  return Math.round((doneCount / checklistItems.length) * 100);
+    const checklistItems = currentImageCard?.data.checklist || [];
+    if (checklistItems.length === 0) return 0;
+    const doneCount = checklistItems.filter(item => item.done).length;
+    return Math.round((doneCount / checklistItems.length) * 100);
 }
 
 function renderHeader(percent){
@@ -145,11 +152,7 @@ function buildItemElement(item){
     const label = document.createElement("span");
     label.classList.add("checklist-item-name");
     label.textContent = item.text;
-    enableLiveEditing(label,{maxLines:3, onSave:(val)=>{item.text = val;}});
-
-    label.addEventListener("blur", () => { //saves edits made to checklist label
-        item.text = label.textContent;
-    });
+    enableLiveEditing(label, { maxLines: 3, onSave: (val) => { item.text = val; saveBoard(); } });
 
     const deleteBtn = document.createElement("button");
     deleteBtn.classList.add("checklist-item-del-btn");
@@ -164,39 +167,45 @@ function buildItemElement(item){
 
 function renderChecklist(){
     checklistItemsEl.innerHTML = "";
-    for (const item of checklistItems){
-        const itemElement = buildItemElement(item);
-        checklistItemsEl.appendChild(itemElement);
-    } 
+    const items = currentImageCard ? currentImageCard.data.checklist : [];
+    for (const item of items){
+        checklistItemsEl.appendChild(buildItemElement(item));
+    }
 }
 
 checklistItemsEl.addEventListener("click", function(e){
-  var row = e.target.closest(".checklist-item");
+    const row = e.target.closest(".checklist-item");
+    if (!row || !currentImageCard) return;
 
-  if (!row) return;
-  var id = row.dataset.id;
-  var item = checklistItems.find(function(i){ return i.id === id; });
-  if (!item) return;
+    const id = row.dataset.id;
+    const items = currentImageCard.data.checklist;
+    const item = items.find(i => i.id === id);
+    if (!item) return;
 
-  if (e.target.classList.contains("checklist-checkbox")){
-    item.done = e.target.checked;
-    renderChecklist();
-    update();
-  } else if (e.target.closest(".checklist-item-del-btn")){
-    const deletedItem = item;
-    const deletedIndex = checklistItems.findIndex(i => i.id === id);
-    checklistItems = checklistItems.filter(function(i){ return i.id !== id; });
-    renderChecklist();
-    update();
-
-    pushUndo(() => {
-        checklistItems.splice(deletedIndex, 0, deletedItem);
+    if (e.target.classList.contains("checklist-checkbox")){
+        item.done = e.target.checked;
         renderChecklist();
         update();
-    }, "Checklist item deleted");
-  }
-});
+        saveBoard();
+    } else if (e.target.closest(".checklist-item-del-btn")){
+        const deletedItem = item;
+        const deletedIndex = items.findIndex(i => i.id === id);
+        const card = currentImageCard;
+        card.data.checklist = items.filter(i => i.id !== id);
+        renderChecklist();
+        update();
+        saveBoard();
 
+        pushUndo(() => {
+            card.data.checklist.splice(deletedIndex, 0, deletedItem);
+            if (currentImageCard === card) {
+                renderChecklist();
+                update();
+            }
+            saveBoard();
+        }, "Checklist item deleted");
+    }
+});
 
 //INFO POPUP
 const infoBtn = document.getElementById("info-btn");

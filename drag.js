@@ -12,7 +12,8 @@ function makeDraggable(imageCard, board){
     let downEvent = null;
 
     let originalImageState;
-    let originalParent;
+    let originalColumn; 
+    let originalParent; //DOM fallback
     let orginalNextSibling;
     let offsetX, offsetY; 
     
@@ -86,7 +87,7 @@ function makeDraggable(imageCard, board){
 
     function endDrag(e){
         state = "idle";
-        const dropped = board.dropCard(element, e.clientX, e.clientY, originalParent);
+        const dropped = board.dropCard(imageCard, e.clientX, e.clientY, originalColumn);
         resetDragStyles();
         if (!dropped) restoreOriginalPosition();
         imageCard.setState(originalImageState);
@@ -123,22 +124,21 @@ function makeDraggable(imageCard, board){
         state = "dragging";
 
         originalImageState = element.dataset.state;
+        originalColumn = board.getColumnOf(imageCard);
         originalParent = element.parentElement;
         orginalNextSibling = element.nextSibling;
         element.dataset.prevState = element.dataset.state;
-       
+
         const elementRect = element.getBoundingClientRect();
         const boardRect = board.board.getBoundingClientRect();
         element.dataset.state = "dragging";
-        
-        offsetX = (e.clientX - elementRect.left) * SCALE_FACTOR; //user grabbbed x px from left edge of element
-        offsetY = (e.clientY - elementRect.top) * SCALE_FACTOR; //user grabbbed y px from top edge of element
 
-        //scale up element when being dragged
+        offsetX = (e.clientX - elementRect.left) * SCALE_FACTOR;
+        offsetY = (e.clientY - elementRect.top) * SCALE_FACTOR;
+
         element.style.width = (elementRect.width * SCALE_FACTOR) + 'px';
         element.style.height = (elementRect.height * SCALE_FACTOR) + 'px';
-   
-        //move element to board so absolute positioning is relative to board
+
         board.board.appendChild(element);
         element.style.position = "absolute";
 

@@ -5,13 +5,26 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Vision-Board</title>
     <link rel = "stylesheet" href="styles.css">
-    <link rel = "stylesheet" href="https://fonts.googleapis.com/css?family=Nunito">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600&family=Plus+Jakarta+Sans:wght@500;600&family=Space+Mono&display=swap">
     <link rel="stylesheet" href="https://unpkg.com/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
 </head>
 <body>
-    <button id="info-btn" class ="tooltip" data-tooltip="Info" data-tooltip-pos="right"> 
-        <i class="ti ti-info-circle"></i>
-    </button>
+    <header id="app-header">
+        <div class="header-left">
+            <button id="info-btn" class="tooltip" data-tooltip="Info" data-tooltip-pos="bottom" aria-label="How to use">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
+            </button>
+            <span class="header-version">v1.5 • actionboard</span>
+        </div>
+        <h1 class="header-title">Action Board</h1>
+        <div class="header-right">
+            <button class="curate-btn" type="button">
+                <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21.174 6.812a1 1 0 0 0-3.986-3.987L3.842 16.174a2 2 0 0 0-.5.83l-1.321 4.352a.5.5 0 0 0 .623.622l4.353-1.32a2 2 0 0 0 .83-.497z"/><path d="m15 5 4 4"/></svg>
+                <span>Curate</span>
+            </button>
+            <button class="avatar-btn" type="button" aria-label="Profile">VN</button>
+        </div>
+    </header>
     <div id="info-backdrop">   
         <div id="info-content"> 
             <button id="info-close-btn">    
@@ -28,10 +41,8 @@
         </div>
     </div>
 
-    <h1>Vision Board</h1>
-    <div id="board">
+    <div id="board"></div>
     <div id="notification-center"></div>
-    </div>
     <div id="popup-backdrop">
         <div id ="popup-content">
             <div id ="popup-img-card">
@@ -65,7 +76,7 @@
     <script src="constraints.js"></script>
     <script src="drag.js"></script>
     <script src="notifications.js"></script>
-    <script src="ImageCard.js"></script>
+    <script src="imageCard.js"></script>
     <script src="board.js"></script>
     <script src="persistence.js"></script>
     <script src="main.js"></script>

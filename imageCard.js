@@ -13,6 +13,7 @@ class ImageCard {
             checklist: [],
             state: undefined,
             aspect: null,
+            aura: null,
         };
 
         this.title = document.createElement("p");
@@ -31,6 +32,9 @@ class ImageCard {
 
         this.overlay.classList.add("overlay");
         this.element.appendChild(this.overlay);
+                
+        this.applyAura(); //default glow
+        this.loadAura(); //fills in real colors async
 
         // Wired ONCE here (previously this was re-attached on every setTitle()
         // call, leaking a new click listener each time). onSave just keeps
@@ -59,6 +63,37 @@ class ImageCard {
             this.element.dataset.state = this.state;
         }
         return this.state
+    }
+
+    async loadAura(){
+        let colors = extractPalette(this.image); // works for data: URLs and CORS-friendly hosts
+        if (!colors && /^https?:/i.test(this.image.src)) {
+            try {
+                const proxied = await loadImage(
+                    "https://wsrv.nl/?url=" + encodeURIComponent(this.image.src) + "&w=64"
+                );
+                colors = extractPalette(proxied);
+            } catch (err) {
+                console.warn("Proxy color extraction failed:", err);
+            }
+        }
+
+        if (colors) {
+            this.data.aura = colors;
+            this.applyAura();
+            saveBoard();
+        }
+    }
+
+    applyAura(){
+    const colors = this.data.aura;
+        if (colors) {
+            this.element.style.setProperty("--aura-a", colors[0]);
+            this.element.style.setProperty("--aura-b", colors[1]);
+        } else {
+            this.element.style.removeProperty("--aura-a");
+            this.element.style.removeProperty("--aura-b");
+        }
     }
 
     renderOverlay(){
@@ -180,6 +215,7 @@ class ImageCard {
             checklist: this.data.checklist,
             state: this.data.state,
             aspect: this.data.aspect,
+            aura: this.data.aura,
         };
     }
      applyData(saved){
@@ -194,6 +230,11 @@ class ImageCard {
             this.element.classList.remove("img-horizontal", "img-long", "img-vertical", "img-square");
             this.element.classList.add(saved.aspect);
             this.data.aspect = saved.aspect;
+        }
+
+        if (saved.aura) {
+            this.data.aura = saved.aura;
+            this.applyAura();
         }
 
         if (saved.state) {

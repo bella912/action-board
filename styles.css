@@ -112,11 +112,11 @@
     --modal-height: calc(450 * var(--u));
     --modal-pane-width: calc(350 * var(--u));  /* checklist pane; image pane width comes from the card's aspect */
     --modal-radius: calc(24 * var(--u));
-    --modal-glass: rgba(255, 255, 255, 0.453);  /* frosted base behind both panes */
+    --modal-glass: rgba(255, 255, 255, 0.548);  /* frosted base behind both panes */
     --modal-edge: rgba(255, 255, 255, 0.70);   /* white rim around the whole modal */
     --modal-shadow: 0 calc(25 * var(--u)) calc(50 * var(--u)) calc(-12 * var(--u)) rgba(30, 27, 75, 0.25);
     --pane-glass: linear-gradient(148deg, rgba(255, 255, 255, 0.18) 3%, rgba(255, 238, 247, 0.10) 100%); /* checklist pane */
-    --popup-img-blur: calc(6 * var(--u));      /* blur strength at the bottom of the image */
+    --popup-img-blur: calc(7 * var(--u));      /* blur strength at the bottom of the image */
 
     /* Popup image glow: inner (over the photo) + outer (spills outside the pane) */
     --popup-aura-inner: inset 0 0 calc(100 * var(--u)) calc(30 * var(--u)) rgba(235, 151, 208, 0.34),
@@ -578,14 +578,31 @@ body {
 }
 
 #popup-img-card img {
+    position: relative;
+    z-index: 0;
     display: block;
     width: 100%;
     height: 100%;
     object-fit: cover;
+    /* transform: scale(1); */ /*  zoom */
+    transform: scale(1.1);  /* inverse zoom */
+    transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);  
+    will-change: transform;
+}
+
+#popup-img-card:hover img {
+    transform: scale(.99); /* inverse zoom */
+    /* transform: scale(1.08); /* zoom */
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #popup-img-card img { transition: none; }
+    #popup-img-card:hover img { transform: none; }
 }
 
 /* layer 1: background blur that fades out going up, so only the text area is softened */
 #popup-img-card::before {
+    z-index: 1;
     content: "";
     position: absolute;
     inset: 0;
@@ -597,6 +614,7 @@ body {
 
 /* layer 2: bottom-to-top gradient + the inner blue/pink aura */
 #popup-img-card::after {
+    z-index: 2;
     content: "";
     position: absolute;
     inset: 0;
@@ -610,7 +628,7 @@ body {
     left: 0;
     right: 0;
     bottom: 0;
-    z-index: 1; /* above the blur and gradient layers */
+    z-index: 3; /* above the blur and gradient layers */
     box-sizing: border-box;
     padding: calc(24 * var(--u));
     display: flex;
@@ -703,7 +721,7 @@ body {
     gap: calc(12 * var(--u));
     min-width: 0;
     padding-left: calc(5 * var(--u));
-    
+
     perspective: 800px;
     transform-style: preserve-3d;
     transform-origin: center center;
@@ -1283,4 +1301,55 @@ body {
     top: 50%;
     transform: translate(-100%, -50%);
     border-right-color: var(--tooltip-bg);
+}
+
+
+/* AURA */
+/* Per-card aura: --aura-a / --aura-b are set inline by JS from the image.
+   Fallbacks are the original pink + amber. */
+.img-wrapper {
+    /* --_a: var(--aura-a, var(--tint-pink));
+    --_b: var(--aura-b, var(--tint-amber));
+    --glow-rest: 0 0 40px 2px color-mix(in srgb, var(--_a) 22%, transparent),
+                 0 0 60px -10px color-mix(in srgb, var(--_b) 38%, transparent);
+    --glow-outer: 0 0 100px 7px color-mix(in srgb, var(--_a) 40%, transparent),
+                  0 0 86.5px -21px color-mix(in srgb, var(--_b) 80%, transparent);
+    --glow-inner: inset 0 0 100px 30px color-mix(in srgb, var(--_b) 30%, transparent),
+                  inset 0 0 60px 5px color-mix(in srgb, var(--_a) 35%, transparent); */
+
+    --_a: var(--aura-a, var(--tint-pink));
+    --_b: var(--aura-b, var(--tint-amber));
+
+    --glow-rest: 0 0 24px 0 color-mix(in srgb, var(--_a) 14%, transparent),
+                 0 0 36px -10px color-mix(in srgb, var(--_b) 22%, transparent);
+    --glow-outer: 0 0 50px 2px color-mix(in srgb, var(--_a) 28%, transparent),
+                  0 0 44px -14px color-mix(in srgb, var(--_b) 55%, transparent);
+    --glow-inner: inset 0 0 50px 10px color-mix(in srgb, var(--_b) 20%, transparent),
+                  inset 0 0 30px 0 color-mix(in srgb, var(--_a) 25%, transparent);
+}
+
+/* Popup image pane: same idea, replacing the hard-coded pink/blue */
+#popup-img-card {
+    /* --_a: var(--aura-a, rgb(235, 151, 208));
+    --_b: var(--aura-b, rgb(138, 198, 254));
+    --popup-aura-inner: inset 0 0 calc(100 * var(--u)) calc(30 * var(--u)) color-mix(in srgb, var(--_a) 34%, transparent),
+                        inset 0 0 calc(60 * var(--u)) calc(27 * var(--u)) color-mix(in srgb, var(--_b) 55%, transparent);
+    --popup-aura-outer: 0 0 calc(60 * var(--u)) calc(5 * var(--u)) color-mix(in srgb, var(--_a) 80%, transparent),
+                        0 0 calc(100 * var(--u)) color-mix(in srgb, var(--_b) 70%, transparent); */
+
+    --_a: var(--aura-a, rgb(235, 151, 208));
+    --_b: var(--aura-b, rgb(138, 198, 254));
+
+    --popup-aura-inner: inset 0 0 calc(55 * var(--u)) calc(12 * var(--u)) color-mix(in srgb, var(--_a) 28%, transparent),
+                        inset 0 0 calc(35 * var(--u)) calc(10 * var(--u)) color-mix(in srgb, var(--_b) 42%, transparent);
+    --popup-aura-outer: 0 0 calc(35 * var(--u)) 0 color-mix(in srgb, var(--_a) 35%, transparent),
+                        0 0 calc(60 * var(--u)) color-mix(in srgb, var(--_b) 35%, transparent);
+}
+
+#popup-img-card {
+    transition: box-shadow 0.4s ease;
+}
+#popup-img-card:hover {
+    box-shadow: 0 0 calc(45 * var(--u)) calc(3 * var(--u)) color-mix(in srgb, var(--_a) 65%, transparent),
+                0 0 calc(75 * var(--u)) color-mix(in srgb, var(--_b) 55%, transparent);
 }

@@ -47,13 +47,19 @@ document.addEventListener("drop", (e) => {
 });
 
 function loadImage(url){
-    return new Promise((resolve, reject) => {
+    const attempt = (useCors) => new Promise((resolve, reject) => {
         const img = new Image();
+        if (useCors) img.crossOrigin = "anonymous";
         img.onload = () => resolve(img);
         img.onerror = () => reject(new Error("failed to load image"));
         img.src = url;
     });
-};
+
+    const isRemote = /^https?:/i.test(url);
+    if (!isRemote) return attempt(false); // data: URLs are never tainted
+
+    return attempt(true).catch(() => attempt(false));
+}
 
 document.addEventListener("paste", (e) => {
     if (document.activeElement?.isContentEditable) return;

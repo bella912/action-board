@@ -65,6 +65,16 @@ function openPopup(imageCard){
     currentImageCard = imageCard;
     imageCard.setState("titling");
     popupImg.src = imageCard.element.querySelector("img").src;
+
+    const aura = imageCard.data.aura;
+    if (aura) {
+        popupImgCard.style.setProperty("--aura-a", aura[0]);
+        popupImgCard.style.setProperty("--aura-b", aura[1]);
+    } else {
+        popupImgCard.style.removeProperty("--aura-a");
+        popupImgCard.style.removeProperty("--aura-b");
+    }
+
     popupTitle.textContent = imageCard.getTitle() || "";
     popupDescription.textContent = imageCard.getDescription();
     // empty title/description get a dimmer "fill me in" style (see styles.css)
@@ -248,3 +258,14 @@ infoCloseBtn.addEventListener("click", () => infoBackdrop.classList.remove("acti
 infoBackdrop.addEventListener("click", (e) => {
     if (e.target === infoBackdrop) infoBackdrop.classList.remove("active");
 });
+
+
+// popupImgCard.addEventListener("mousemove", (e) => {
+//     const r = popupImgCard.getBoundingClientRect();
+//     const x = ((e.clientX - r.left) / r.width) * 100;
+//     const y = ((e.clientY - r.top) / r.height) * 100;
+//     popupImg.style.transformOrigin = `${x}% ${y}%`;
+// });
+// popupImgCard.addEventListener("mouseleave", () => {
+//     popupImg.style.transformOrigin = "center";
+// });

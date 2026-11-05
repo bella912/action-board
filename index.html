@@ -5,7 +5,11 @@
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Vision-Board</title>
     <link rel = "stylesheet" href="styles.css">
-    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600&family=Plus+Jakarta+Sans:wght@500;600&family=Space+Mono&display=swap">
+    <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600&family=Plus+Jakarta+Sans:wght@500;600&family=Space+Mono:wght@400;700&display=swap">
+    <link href="https://fonts.googleapis.com/css2?family=Playwrite+IT+Trad:wght@100..400&display=swap" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=ABeeZee:ital@0;1&family=Geologica:wght,CRSV@100..900,0&family=Playwrite+IT+Trad:wght@100..400&family=Single+Day&family=Ubuntu+Sans+Mono:ital,wght@0,400..700;1,400..700&family=Varela+Round&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="https://unpkg.com/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
 </head>
 <body>
@@ -14,7 +18,7 @@
             <button id="info-btn" class="tooltip" data-tooltip="Info" data-tooltip-pos="bottom" aria-label="How to use">
                 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/></svg>
             </button>
-            <span class="header-version">v1.5 • actionboard</span>
+            <span class="header-version">v2.4 • moodboard</span>
         </div>
         <h1 class="header-title">Action Board</h1>
         <div class="header-right">
@@ -44,30 +48,33 @@
     <div id="board"></div>
     <div id="notification-center"></div>
     <div id="popup-backdrop">
-        <div id ="popup-content">
-            <div id ="popup-img-card">
-                <img id="popup-img">
-                <div id = "popup-text">  
-                    <p id="popup-title"></p>
-                    <p id="popup-description"></p>
-                </div> 
+        <div id="popup-content">
+            <div id="popup-img-card">
+                <img id="popup-img" alt="">
+                <div id="popup-text">
+                    <p id="popup-title" title="Click to edit"></p>
+                    <p id="popup-description" title="Click to edit"></p>
+                </div>
             </div>
-            <div id ="popup-checklist-card">
+            <div id="popup-checklist-card">
                 <header id="checklist-header">
-                    <div class= "header-content">
+                    <div class="header-content">
                         <i id="checklist-icon" class="ti"></i>
                         <h2 id="header-text"></h2>
                     </div>
+                    <span id="checklist-percent">0%</span>
                 </header>
                 <div class="checklist-progress">
-                    <div class="progress-bar" role="progressbar">
-                    <div class="progress-fill" style="width: 50%;"></div>
+                    <div class="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="100" aria-valuenow="0">
+                        <div class="progress-fill"></div>
                     </div>
                 </div>
                 <div id="checklist">
                     <div id="checklist-items"></div>
-                    <button id="checklist-add-btn">+</button>
-	            </div>     
+                    <div class="checklist-footer">
+                        <button id="checklist-add-btn" type="button"><span class="add-plus">+</span><span>Add new step</span></button>
+                    </div>
+                </div>
             </div>
         </div>
     </div>
@@ -76,6 +83,7 @@
     <script src="constraints.js"></script>
     <script src="drag.js"></script>
     <script src="notifications.js"></script>
+    <script src="aura.js"></script>
     <script src="imageCard.js"></script>
     <script src="board.js"></script>
     <script src="persistence.js"></script>

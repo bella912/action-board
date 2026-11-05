@@ -1,19 +1,29 @@
 /* ---- VARIABLES -------
    Tweak the look of the board and page from here.
-   (Popup / checklist / info-modal still use the older variables at the bottom
-   of this block until they get their own restyle.)
 */
 :root {
-    /* Fonts */
-    --font-body: "Nunito", sans-serif;                 /* card titles, popup */
-    --font-ui: "Plus Jakarta Sans", sans-serif;        /* header, buttons, toasts */
-    --font-mono: "Space Mono", monospace;              /* version label */
+    /* Fonts: two families only. Swap these two lines to change the whole look.
+       (Future presets can override them, e.g.
+        :root[data-font-preset="soft"] { --font-heading: "..."; --font-body: "..."; } ) */
+    --font-heading: "Varela Round", sans-serif;   /* header, buttons, toasts, popup title + checklist heading */
+    --font-body: "Geologica", sans-serif;         /* card titles, descriptions, checklist items, small labels */
+
+    --font-size-sm: 0.875rem; /* 14px */
+    --font-size-base: 1rem;   /* 16px */
+    --font-size-lg: 1.25rem;  /* 20px */
+    --font-size-xl: 1.5rem;   /* 24px */
+
 
     /* Text colors */
     --text-strong: #334155;
     --text-medium: #475569;
     --text-soft: #64748B;
     --text-faint: #94A3B8;
+
+    /* Core palette (popup + progress bar) */
+    --palette-blue: #76C3EB;
+    --palette-pink: #E9A0C6;
+    --palette-amber: #F8D492;
 
     /* Brand tints used for the page wash and the "aura" glows */
     --tint-indigo: #E0E7FF;
@@ -54,9 +64,9 @@
     --card-radius: 16px;
     --card-hover-scale: 1.05;
     --card-shadow: 0 8px 14px -8px rgba(120, 80, 140, 0.16),
-                0 10px 28px -8px rgba(120, 80, 140, 0.12);   /* tinted, not black */
+                   0 10px 28px -8px rgba(120, 80, 140, 0.12);   /* tinted, not black */
     --glow-rest: 0 0 40px 2px color-mix(in srgb, var(--tint-pink) 14%, transparent),
-             0 0 60px -10px color-mix(in srgb, var(--tint-amber) 30%, transparent);
+                 0 0 60px -10px color-mix(in srgb, var(--tint-amber) 30%, transparent);
     --glow-outer: 0 0 100px 7px var(--aura-pink),
                   0 0 86.5px -21px var(--aura-amber-strong);
     --glow-inner: inset 0 0 100px 30px var(--aura-amber-soft),
@@ -78,13 +88,64 @@
     --toast-text: #065F46;
     --toast-accent: #10B981;
 
-    /* Older variables still used by the popup, info modal and tooltips */
-    --popup-height: 550px;
-    --light-bevel: 10px;
-    --medium-bevel: 20px;
+    /* Accent family (checklist + popup). */
+    --accent: #E9A0C6;        /* pink: checked checkbox, hover ring, focus ring */
+    --accent-soft: #B5BFDA;   /* frosty blue: percent badge, scrollbar */
+    --accent-deep: #6869A1;   /* dusty indigo: delete x, add-step button */
+    --cornflower: #87A5DC;    /* unchecked checkbox border */
+    --ink: #1E293B;           /* darkest text: popup heading, percent, shadows */
+    --navy: #0F172A;          /* image gradient base */
+    --tint-lilac: #D8B4FE;
+    --tint-cream: #FEF3C7;
+    --surface-add: #F8F7FA;   /* add-step button surface */
+    --divider: rgba(213, 196, 232, 0.80);      /* above the add-step button */
+    --divider-header: #CFC6D8;                 /* under the checklist header + progress bar */
+    --scrim: rgba(103, 103, 103, 0.26);        /* grey dim behind the popup */
+
+    /* Popup modal
+       Everything in the popup is sized as  calc(N * var(--u))  so the whole modal
+       scales with the window. 1 unit = 1px on a 1280x799 screen; the clamp keeps it
+       from getting tiny or huge. Make the modal bigger or smaller by changing
+       --modal-height and --modal-pane-width (design pixels), or scale everything
+       at once by raising --u. */
+    --u: clamp(0.6px, min(0.078125vw, 0.12516vh), 1.6px);
+    --modal-height: calc(450 * var(--u));
+    --modal-pane-width: calc(350 * var(--u));  /* checklist pane; image pane width comes from the card's aspect */
+    --modal-radius: calc(24 * var(--u));
+    --modal-glass: rgba(255, 255, 255, 0.453);  /* frosted base behind both panes */
+    --modal-edge: rgba(255, 255, 255, 0.70);   /* white rim around the whole modal */
+    --modal-shadow: 0 calc(25 * var(--u)) calc(50 * var(--u)) calc(-12 * var(--u)) rgba(30, 27, 75, 0.25);
+    --pane-glass: linear-gradient(148deg, rgba(255, 255, 255, 0.18) 3%, rgba(255, 238, 247, 0.10) 100%); /* checklist pane */
+    --popup-img-blur: calc(6 * var(--u));      /* blur strength at the bottom of the image */
+
+    /* Popup image glow: inner (over the photo) + outer (spills outside the pane) */
+    --popup-aura-inner: inset 0 0 calc(100 * var(--u)) calc(30 * var(--u)) rgba(235, 151, 208, 0.34),
+                        inset 0 0 calc(60 * var(--u)) calc(27 * var(--u)) rgba(138, 198, 254, 0.55);
+    --popup-aura-outer: 0 0 calc(60 * var(--u)) calc(5 * var(--u)) rgba(253, 138, 196, 0.80),
+                        0 0 calc(100 * var(--u)) rgba(180, 216, 254, 0.70);
+
+    /* Popup image gradient (bottom -> top), keeps the title + description readable */
+    --popup-img-gradient: linear-gradient(0deg,
+                            rgba(8, 14, 41, 0.56) 0%,
+                            rgba(15, 23, 42, 0.23) 36%,
+                            rgba(242, 210, 233, 0.40) 100%);
+
+    /* Checklist rows */
+    --item-hover-bg: rgba(255, 255, 255, 0.40);
+    --checkbox-border: color-mix(in srgb, var(--cornflower) 20%, transparent);
+    --checkbox-glow: rgba(233, 160, 198, 0.74);
+
+    /* Info modal + tooltips (not restyled yet) */
     --tooltip-bg: rgba(0, 0, 0, 0.85);
     --tooltip-color: #fff;
 }
+
+/* Change the text selection color globally */
+::selection {
+  background-color: var(--tint-indigo);
+  color: #000000;
+}
+
 
 /* ---- BODY ------- */
 body {
@@ -107,11 +168,6 @@ body {
         radial-gradient(ellipse 70.71% 70.71% at 50% 50%,
             rgba(255, 255, 255, 0.60) 0%, transparent 80%),
         linear-gradient(rgba(237, 237, 240, 0.54), rgba(237, 237, 240, 0.54));
-}
-
-/* The popup is not restyled yet, so it keeps the old text shadow. */
-#popup-img-card {
-    text-shadow: 1px 1px 1px #aaa;
 }
 
 /* ---- HEADER ------- */
@@ -138,7 +194,7 @@ body {
 .header-title {
     margin: 0;
     padding-left: var(--title-tracking); /* balances the trailing letter-spacing */
-    font: 500 14px/20px var(--font-ui);
+    font: 500 14px/20px var(--font-heading);
     letter-spacing: var(--title-tracking);
     word-spacing: var(--title-word-gap);
     text-transform: uppercase;
@@ -147,7 +203,7 @@ body {
 }
 
 .header-version {
-    font: 400 12px/16px var(--font-mono);
+    font: 400 12px/16px var(--font-body);
     letter-spacing: 0.6px;
     color: var(--text-faint);
 }
@@ -184,7 +240,7 @@ body {
     outline: 1px solid rgba(0, 0, 0, 0.05);
     outline-offset: -1px;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-    font: 500 12px/16px var(--font-ui);
+    font: 500 12px/16px var(--font-heading);
     color: var(--text-medium);
     cursor: pointer;
     transition: background 0.15s ease;
@@ -206,7 +262,7 @@ body {
     outline: 1px solid white;
     outline-offset: -1px;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
-    font: 600 10px/15px var(--font-ui);
+    font: 600 10px/15px var(--font-heading);
     color: var(--avatar-text);
     display: flex;
     align-items: center;
@@ -271,7 +327,7 @@ body {
     outline-offset: -1px;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 0 30px var(--aura-pink);
     backdrop-filter: blur(var(--glass-blur));
-    font: 500 12px/16px var(--font-ui);
+    font: 500 12px/16px var(--font-heading);
     color: var(--text-medium);
     opacity: 0;
     pointer-events: none;
@@ -358,15 +414,6 @@ body {
     opacity: 1;
 }
 
-.img-wrapper::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    border-radius: inherit;
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.45);
-    pointer-events: none;
-}
-
 /* ---- OVERLAY ELEMENTS ------- */
 .overlay-btn {
     position: absolute;
@@ -415,7 +462,7 @@ body {
     margin: 0;
     padding: 0;
 
-    cursor: text;
+    cursor: pointer; /* removed so clicking card, opens popup */
     text-align: center;
     color: white;
     font: 400 var(--card-title-size)/1 var(--font-body);
@@ -452,217 +499,484 @@ body {
     opacity: 85%;
 }
 
-/* ---- POPUP ------- */
-#popup-backdrop{
+/* ---- POPUP -------
+   Dimmed backdrop + one glass modal with two panes:
+   - left:  the image, sized to the card's aspect (set by .img-horizontal etc.)
+   - right: the checklist, always the same size
+   Click the backdrop to close (handled in popup.js).
+
+   SCALE: every size in the popup is written as  calc(N * var(--u))  where N is
+   a "design pixel" (1 design px = 1px on a 1280x799 screen). --u grows and
+   shrinks with the window, so the whole modal scales together.
+*/
+#popup-backdrop {
     position: fixed;
-    z-index: 100; /* above the header (z-index 20) */
     inset: 0;
-
-    background: rgba(0,0,0,.7);
-
+    z-index: 100; /* above the header (z-index 20) */
+    box-sizing: border-box;
+    padding: 16px;
     display: none;
-
     justify-content: center;
     align-items: center;
-    backdrop-filter: blur(2px);
-    transition: opacity 1.0s ease; 
-
+    background: var(--scrim);
+    backdrop-filter: blur(6.6px);
 }
-#popup-backdrop.active{
+#popup-backdrop.active {
     display: flex;
+    animation: popup-fade 0.2s ease;
 }
 
 #popup-content {
-    justify-content: center;
-    align-items: center;
     position: relative;
     display: flex;
     flex-direction: row;
-    gap: 0px;
-    margin-bottom: 100px;
+    align-items: stretch;
+    max-width: 100%;
+    background: var(--modal-glass);
+    border-radius: var(--modal-radius);
+    box-shadow: var(--modal-shadow);
+    backdrop-filter: blur(20px);            /* frosts the page behind both panes */
+    animation: popup-rise 0.25s ease;
 }
 
-/* ---- POPUP IMAGE CARD ------- */
+/* White rim around the whole modal.
+   This used to be an `outline` on #popup-content, but the image pane is
+   position:relative, so it painted on top of the outline and hid it (the
+   checklist pane isn't positioned, so the rim showed there only). A pseudo-element
+   with a z-index sits above BOTH panes, so the rim is continuous. */
+#popup-content::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 5;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--modal-edge);
+    pointer-events: none;
+}
+
+@keyframes popup-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes popup-rise {
+    from { opacity: 0; transform: translateY(8px) scale(0.98); }
+    to   { opacity: 1; transform: none; }
+}
+@media (prefers-reduced-motion: reduce) {
+    #popup-backdrop.active, #popup-content { animation: none; }
+}
+
+/* ---- POPUP IMAGE PANE -------
+   Height is fixed; width comes from the aspect-ratio class JS puts on this
+   element, so a vertical image gives a narrow pane and a horizontal one a wide pane.
+*/
 #popup-img-card {
     position: relative;
+    flex: 0 1 auto;
+    min-width: 0;
+    height: var(--modal-height);
     overflow: hidden;
-    height: var(--popup-height);
-    max-width: 600px;
+    border-radius: var(--modal-radius) 0 0 var(--modal-radius);
+    box-shadow: var(--popup-aura-outer);
 }
 
 #popup-img-card img {
+    display: block;
     width: 100%;
     height: 100%;
-    border-radius: var(--light-bevel);
-    display: block;
     object-fit: cover;
 }
 
-#popup-text {
-    /* background-color: rgba(0, 255, 255, 0.33); */
+/* layer 1: background blur that fades out going up, so only the text area is softened */
+#popup-img-card::before {
+    content: "";
     position: absolute;
-    flex-direction: column;
-    gap: 2px; 
-    bottom: 20px;
-    left: 20px;
-    right: 25px;
-    margin-left: 5px;
-    margin-bottom: 5px;
-    overflow: hidden;
+    inset: 0;
+    backdrop-filter: blur(var(--popup-img-blur));
+    -webkit-mask-image: linear-gradient(to top, #000 0%, #000 25%, transparent 70%);
+    mask-image: linear-gradient(to top, #000 0%, #000 25%, transparent 70%);
+    pointer-events: none;
+}
 
+/* layer 2: bottom-to-top gradient + the inner blue/pink aura */
+#popup-img-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    background: var(--popup-img-gradient);
+    box-shadow: var(--popup-aura-inner);
+    pointer-events: none;
+}
+
+#popup-text {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    z-index: 1; /* above the blur and gradient layers */
+    box-sizing: border-box;
+    padding: calc(24 * var(--u));
+    display: flex;
+    flex-direction: column;
+    gap: calc(8 * var(--u));
+}
+
+/* Title + description are click-to-edit. Their padding is cancelled by the
+   negative margin so the text stays aligned; the highlight on hover is the hint. */
+#popup-title,
+#popup-description {
+    margin: 0 calc(-10 * var(--u));
+    padding: calc(3 * var(--u)) calc(10 * var(--u));
+    border-radius: calc(10 * var(--u));
+    cursor: text;
+    overflow-wrap: break-word;
+    word-break: break-word;
+    white-space: normal;
+    transition: background 0.15s ease, box-shadow 0.15s ease;
+}
+#popup-title:hover,
+#popup-description:hover {
+    background: rgba(255, 255, 255, 0.14);
+    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
 }
 
 #popup-title {
-    position: relative;
-    cursor: text;
-    letter-spacing: 2px;
+    font: 400 calc(36 * var(--u))/calc(30 * var(--u)) var(--font-heading);
+    letter-spacing: calc(1 * var(--u));
     color: white;
-    opacity: .6;
-    font-size: 45px;
-    padding: 0;
-    margin: 0;
-
-    overflow-wrap: break-word;
-    word-break: break-word;
-    white-space: normal;
-
 }
 
 #popup-description {
-    color: white;
-    opacity: .5;
-    font-size: 20px;
-    position: relative;
-    cursor: text;
-    letter-spacing: 2px;
-    line-height: 1;
-    margin: 5px;
-
-    overflow-wrap: break-word;
-    word-break: break-word;
-    white-space: normal;
+    font: 400 calc(20 * var(--u))/calc(19 * var(--u)) var(--font-body);
+    color: rgba(255, 255, 255, 0.85);
 }
 
-/* ---- POPUP DETAILS CARD ------- */
+/* empty title / description: dimmer with a dashed underline, so it reads as "fill me in" */
+#popup-title.is-placeholder,
+#popup-description.is-placeholder {
+    opacity: 0.7;
+    text-decoration: underline dashed rgba(255, 255, 255, 0.6);
+    text-underline-offset: calc(7 * var(--u));
+}
+
+/* live-edit textareas for the title / description */
+#popup-text .editing-input {
+    margin: 0;
+    border: none;
+    border-bottom: 1px solid rgba(255, 255, 255, 0.6);
+    outline: none;
+}
+
+/* ---- POPUP CHECKLIST PANE (same size for every image) -------
+   Sits above the image pane's outer glow (z-index 1) so its own blur softens
+   the glow where the two panes meet, like frosted glass. */
 #popup-checklist-card {
-    text-shadow: none;
-    border-radius: var(--light-bevel);
+    position: relative;
+    z-index: 1;
+    flex: none;
+    box-sizing: border-box;
+    width: var(--modal-pane-width);
+    height: var(--modal-height);
+    padding: calc(24 * var(--u));
     display: flex;
     flex-direction: column;
+    gap: calc(10 * var(--u));
+    background: var(--pane-glass);
+    border-left: 1px solid rgba(255, 255, 255, 0.60);
+    border-radius: 0 var(--modal-radius) var(--modal-radius) 0;
+    backdrop-filter: blur(6px);
+}
+
+/* header: tier icon + message read as one heading, percent badge on the right */
+#checklist-header {
+    height: calc(40 * var(--u));
+    min-height: (40 * var(--u));
+    flex: none;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: calc(10 * var(--u));
+}
+
+/* Header */
+.header-content {
+    display: flex;
+    align-items: center;
+    gap: calc(12 * var(--u));
+    min-width: 0;
+    padding-left: calc(5 * var(--u));
+    
+    perspective: 800px;
+    transform-style: preserve-3d;
+    transform-origin: center center;
+}
+/* Triggered when a flip animation starts */
+.header-content.flipping {
+    animation: calendarFlip 0.4s ease-in-out forwards;
+}
+
+@keyframes calendarFlip {
+    0% {
+        transform: rotateX(0deg);
+        opacity: 1;
+    }
+    49% {
+        transform: rotateX(-90deg);
+        opacity: 0;
+    }
+    50% {
+        transform: rotateX(90deg);
+        opacity: 0;
+    }
+    100% {
+        transform: rotateX(0deg);
+        opacity: 1;
+    }
+}
+
+#checklist-icon {
+    flex: none;
+    font-size: calc(26 * var(--u));
+    line-height: 1;
+    color: var(--ink); /* same color as the heading so they read as one unit */
+}
+
+#header-text {
+    margin: 0;
+    line-height: 1.8;
+    font: 400 calc(18 * var(--u))/calc(16 * var(--u)) var(--font-heading);
+    letter-spacing: calc(4 * var(--u));
+    color: var(--ink);
+}
+
+#checklist-percent {
+    flex: none;
+    padding: calc(2 * var(--u)) calc(8 * var(--u));
+    border-radius: 9999px;
+    background: color-mix(in srgb, var(--accent-soft) 20%, transparent);
+    outline: 1px solid rgba(154, 167, 201, 0.46);
+    outline-offset: -1px;
+    font: 400 calc(10 * var(--u))/calc(15 * var(--u)) var(--font-heading);
+    color: #171A20;
+}
+
+/* ---- PROGRESS BAR -------
+   The wrapper carries the divider that sits under the header + bar. */
+.checklist-progress {
+    flex: none;
+    padding-bottom: calc(17 * var(--u));
+    border-bottom: 0.5px solid var(--divider-header);
+}
+
+/* frosted track */
+.progress-bar {
     position: relative;
-    width: 370px;
-    height: var(--popup-height);
-    background-color: aliceblue;
-    margin: 45px;
+    box-sizing: border-box;
+    display: flex;
+    align-items: center;
+    height: calc(12 * var(--u));
+    padding: calc(1 * var(--u));
+    border-radius: 9999px;
+    background: rgba(224, 231, 255, 0.45);
+    outline: 1.5px solid rgba(255, 255, 255, 0.70);
+    outline-offset: -0.75px;
+    backdrop-filter: blur(2px);
+    /* no overflow:hidden here, the fill's glow needs to spill past the track */
+}
+
+/* glowing blue -> pink -> amber fill */
+.progress-fill {
+    height: calc(6 * var(--u));
+    width: 0%;
+    border-radius: 9999px;
+    background: linear-gradient(90deg,
+        var(--palette-blue) 0%,
+        var(--palette-pink) 49%,
+        var(--palette-amber) 100%);
+    outline: 3px solid rgba(255, 255, 255, 0.82);
+    outline-offset: -1px;
+    box-shadow: 0 0 calc(8 * var(--u)) color-mix(in srgb, var(--palette-pink) 70%, transparent),
+                0 0 calc(16 * var(--u)) color-mix(in srgb, var(--palette-blue) 55%, transparent),
+                0 calc(2 * var(--u)) calc(10 * var(--u)) color-mix(in srgb, var(--palette-amber) 45%, transparent);
+    filter: blur(calc(1.35 * var(--u)));
+    transition: width 0.4s ease, opacity 0.2s ease;
+}
+
+/* at 0% don't draw a stray glow dot */
+.progress-fill[style*="width: 0%"],
+.progress-fill[style*="width:0%"] {
+    opacity: 0;
 }
 
 /* ---- CHECKLIST ------- */
-#checklist-header {
-    /* position: absolute; */
-    display: flex;
-    /* top: 0px;
-    left: 0%; */
-    height: 45px;
-    padding: 0 0;
-
-    background-color: rgb(225, 241, 253);
-    color: black;
-    box-shadow: none;
-    font-size: 18px;
-    width: 100%;
-    align-items: center;
-    justify-content: center;
-    flex-shrink: 0;
-
-    border-top-left-radius: var(--light-bevel);
-    border-top-right-radius: var(--light-bevel);
-}
-.header-content{
-    display: flex;
-    width: 100%;
-    height: 100%;
-    flex-direction: row;
-    justify-content: left;
-    gap: 10px;
-    margin-left: 10px;
-}
-
-#header-text{
-    margin: 0;
-    position: relative;
-    height: 100%;
-    margin-top: 5px;
-}
-
 #checklist {
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    height: 100%;
-    min-height: 0;
-    margin-bottom: 10px;
-}
-
-#checklist-items{
-    padding-left: 10px;
-    padding-top: 10px;
     flex: 1;
     min-height: 0;
+    display: flex;
+    flex-direction: column;
+}
+
+#checklist-items {
+    flex: 1;
+    min-height: 0;
+    padding: calc(4 * var(--u)) calc(10 * var(--u)) calc(8 * var(--u)) 0;
+    display: flex;
+    flex-direction: column;
+    gap: calc(12 * var(--u));
     overflow-y: auto;
 
     /* Firefox */
     scrollbar-width: thin;
-    scrollbar-color: #b8d4ea transparent;
+    scrollbar-color: var(--accent-soft) transparent;
 }
 
-.checklist-item{
+.checklist-item {
+    flex: none;
     display: flex;
-    flex:none;
-    width: 100%;
-    gap: 10px;
-    align-items: flex-start;
-    padding-bottom: 7px;
-
+    align-items: center;
+    gap: calc(11 * var(--u));
+    padding: calc(7 * var(--u)) calc(8 * var(--u)) calc(7 * var(--u)) calc(11 * var(--u));
+    border-radius: calc(12 * var(--u));
+    transition: background 0.15s ease, box-shadow 0.15s ease;
 }
 
-.checklist-checkbox{
-    margin-top: 5px;
-    flex-shrink: 0;
+/* hover / keyboard focus: the row gets whiter... */
+.checklist-item:hover,
+.checklist-item:focus-within {
+    background: var(--item-hover-bg);
+    box-shadow: 0 1px 4px rgba(117, 119, 202, 0.04);
 }
 
-.checklist-item-name{
-    flex:1;
+/* round checkbox: plain native input, restyled. Default = soft empty circle */
+.checklist-checkbox {
+    -webkit-appearance: none;
+    appearance: none;
+    flex: none;
+    box-sizing: border-box;
+    width: calc(18 * var(--u));
+    height: calc(18 * var(--u));
+    margin: 0;
+    border: 1px solid var(--checkbox-border);
+    border-radius: 50%;
+    background: white center / 62% no-repeat;
+    cursor: pointer;
+    transition: border-color 0.15s ease, box-shadow 0.15s ease, background-color 0.15s ease;
+}
+
+/* ...the checkbox gets a soft pink ring + glow (no harsh outline) */
+.checklist-item:hover .checklist-checkbox,
+.checklist-item:focus-within .checklist-checkbox {
+    border: calc(3 * var(--u)) solid var(--accent);
+    box-shadow: 0 calc(3 * var(--u)) calc(6 * var(--u)) var(--checkbox-glow)
+    /* , inset 0 0 0 calc(2 * var(--u)) rgba(180, 221, 254, 0.40); */
+}
+
+/* clicked: filled pink with a soft glow and a white check */
+.checklist-checkbox:checked,
+.checklist-item:hover .checklist-checkbox:checked,
+.checklist-item:focus-within .checklist-checkbox:checked {
+    border: 1px solid var(--accent);
+    background-color: var(--accent);
+    background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='3.5' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M20 6 9 17l-5-5'/%3E%3C/svg%3E");
+    box-shadow: calc(-1 * var(--u)) calc(2 * var(--u)) calc(6 * var(--u)) var(--accent);
+}
+
+/* keyboard focus keeps the soft ring from the row; no hard outline needed */
+.checklist-checkbox:focus-visible {
+    outline: none;
+}
+
+.checklist-item-name {
+    flex: 1;
     min-width: 0;
     display: block;
-    min-height: 1.3em;   
-    line-height: 1.3em;
-    /* max-height: calc(1.3em * 3); */
-    
-    padding-left: 5px;
-    padding-right: 5px;
-    
-    background-color: aliceblue ;
-    overflow: hidden;
-    overflow-wrap: break-word; 
+    padding: 0;
+    font: 400 calc(14 * var(--u))/calc(16 * var(--u)) var(--font-body);
+    color: var(--text-strong);
+    cursor: text;
+    overflow-wrap: break-word;
     word-break: break-word;
+    transition: color 0.15s ease;
 }
 
-.checklist-item-del-btn{
-    height: 20px;
-    width: 20px;
-    margin-left: auto;
-    margin-right: 20px;
-    margin-top: 2px;
-    flex-shrink: 0;
+.checklist-item:hover .checklist-item-name:not(.editing-input) {
+    color: var(--ink);
 }
 
-#checklist-add-btn{
-    width: 95%;
-    height: 40px;
-    position: relative;
-    bottom: 0;
-    flex-shrink: 0;
-    align-self: center;
+/* ...completed text goes soft grey (the strike-through was removed to match the design) */
+.checklist-checkbox:checked + .checklist-item-name:not(.editing-input) {
+    color: var(--text-soft);
+    text-decoration: none;
+}
+
+/* live-edit textarea reuses .checklist-item-name */
+.checklist-item-name.editing-input {
+    border: none;
+    border-bottom: 1px solid var(--accent);
+    outline: none;
+}
+
+/* delete button: appears when the row is hovered or focused */
+.checklist-item-del-btn {
+    flex: none;
+    width: calc(22 * var(--u));
+    height: calc(22 * var(--u));
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: none;
+    color: var(--accent-deep);
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    opacity: 0;
+    transition: opacity 0.15s ease, background 0.15s ease;
+}
+.checklist-item:hover .checklist-item-del-btn,
+.checklist-item-del-btn:focus-visible {
+    opacity: 1;
+}
+.checklist-item-del-btn:hover {
+    background: color-mix(in srgb, var(--accent-soft) 18%, transparent);
+}
+.checklist-item-del-btn svg {
+    width: calc(14 * var(--u));
+    height: calc(14 * var(--u));
+}
+@media (hover: none) {
+    .checklist-item-del-btn { opacity: 1; } /* no hover on touch screens */
+}
+
+/* footer with the add button */
+.checklist-footer {
+    flex: none;
+    margin-top: calc(8 * var(--u));
+    padding-top: calc(16 * var(--u));
+    border-top: 1px solid var(--divider);
+}
+
+#checklist-add-btn {
+    width: 100%;
+    padding: calc(8 * var(--u)) 0;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: calc(6 * var(--u));
+    border: 1px solid rgba(104, 105, 161, 0.42);
+    border-radius: calc(12 * var(--u));
+    background: var(--surface-add);
+    font: 400 calc(12 * var(--u))/calc(16 * var(--u)) var(--font-heading);
+    letter-spacing: calc(2 * var(--u));
+    color: var(--accent-deep);
+    cursor: pointer;
+    transition: background 0.15s ease, border-color 0.15s ease;
+}
+#checklist-add-btn:hover {
+    background: rgba(255, 255, 255, 0.745);
+    border-color: var(--accent-deep);
+}
+#checklist-add-btn .add-plus {
+    font-size: calc(14 * var(--u));
+    line-height: 20px;
 }
 
 /* ---- ADD BUTTON (testing helper, bottom right) ------- */
@@ -681,7 +995,7 @@ body {
     outline-offset: -1px;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 8px 20px -6px rgba(0, 0, 0, 0.10);
     backdrop-filter: blur(var(--glass-blur));
-    font: 500 22px/1 var(--font-ui);
+    font: 500 22px/1 var(--font-heading);
     color: var(--text-medium);
     cursor: pointer;
     display: flex;
@@ -708,42 +1022,6 @@ body {
     0%, 100% { background-color: transparent; }
     50% { background-color: rgba(255, 0, 0, 0.25); }
 }
-
-
-/* ---- PROGRESS BAR ------- */
-.checklist-progress {
-    margin: 10px 10px 5px 10px;
-    /* padding: 4px 0 12px; */
-}
-
-.progress-bar {
-    position: relative;
-    width: 100%;
-    height: 10px;
-    background: #eef0ee;
-    border-radius: 999px;
-    overflow: hidden;
-    box-shadow: inset 0 1px 2px rgba(0, 0, 0, 0.08);
-}
-
-.progress-fill {
-    height: 100%;
-    width: 0%;
-    border-radius: 999px;
-    background: linear-gradient(90deg, #9ecef7, #77acdb);
-    transition: width 0.4s ease;
-    position: relative;
-}
-
-#checklist-icon {
-    font-size: 35px;
-    color: #77acdb; 
-    line-height: 1;
-    margin: 0;
-    position: relative;
-    margin-top: 5px;
-}
-
 
 
 
@@ -846,7 +1124,7 @@ body {
     outline-offset: -1px;
     box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
     backdrop-filter: blur(var(--glass-blur));
-    font: 500 12px/16px var(--font-ui);
+    font: 500 12px/16px var(--font-heading);
     color: var(--toast-text);
     white-space: nowrap;
 
@@ -883,7 +1161,7 @@ body {
     border: none;
     border-left: 1px solid var(--toast-border);
     background: none;
-    font: 600 12px/16px var(--font-ui);
+    font: 600 12px/16px var(--font-heading);
     color: var(--toast-text);
     cursor: pointer;
 }

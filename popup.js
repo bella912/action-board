@@ -13,6 +13,10 @@ const iconEl = document.getElementById("checklist-icon");
 const headerTextEl = document.getElementById("header-text");
 const progressBarEl = document.querySelector(".progress-bar");
 const progressFillEl = document.querySelector(".progress-fill");
+const percentEl = document.getElementById("checklist-percent");
+const headerContentEl = document.querySelector(".header-content");
+
+const DELETE_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
 
 let currentTier = null;
 let currentImageCard = null;
@@ -20,22 +24,24 @@ let currentImageCard = null;
 headerTextEl.textContent = "Getting Started";
 
 enableLiveEditing(popupTitle, {
-    maxLines: 2,
+    maxLines: 10, /*glicthing out */
     emptyText: NO_TITLE,
     onSave: (val) => {
         if (!currentImageCard) return;
         currentImageCard.setTitle(val);
+        popupTitle.classList.toggle("is-placeholder", val === NO_TITLE);
         if (val !== NO_TITLE) currentImageCard.setState("titled");
         saveBoard();
     }
 });
 
 enableLiveEditing(popupDescription, {
-    maxLines: 4,
+    maxLines: 30,
     emptyText: NO_DESCRIPTION,
     onSave: (val) => {
         if (!currentImageCard) return;
         currentImageCard.setDescription(val);
+        popupDescription.classList.toggle("is-placeholder", val === NO_DESCRIPTION);
         saveBoard();
     }
 });
@@ -61,6 +67,9 @@ function openPopup(imageCard){
     popupImg.src = imageCard.element.querySelector("img").src;
     popupTitle.textContent = imageCard.getTitle() || "";
     popupDescription.textContent = imageCard.getDescription();
+    // empty title/description get a dimmer "fill me in" style (see styles.css)
+    popupTitle.classList.toggle("is-placeholder", popupTitle.textContent === NO_TITLE);
+    popupDescription.classList.toggle("is-placeholder", popupDescription.textContent === NO_DESCRIPTION);
     popupBackdrop.classList.add("active");
     orienatePopupCard(imageCard);
     currentTier = null;
@@ -120,17 +129,36 @@ function calculatePercentComplete(){
     return Math.round((doneCount / checklistItems.length) * 100);
 }
 
-function renderHeader(percent){
+function renderHeader(percent) {
     const tier = getTierForProgress(percent);
-    if (tier !== currentTier){
-        currentTier = tier;
-        headerTextEl.textContent = pickRandom(tier.messages)
-        iconEl.className = "ti " + tier.icon;
+    if (tier !== currentTier) {
+        if (currentTier === null) {
+            currentTier = tier;
+            headerTextEl.textContent = pickRandom(tier.messages);
+            iconEl.className = "ti " + tier.icon;
+            return;
+        }
+
+        headerContentEl.classList.add('flipping'); //flipping class starts animation 
+
+        // Swap text and icon halfway through the rotation (at 200ms)
+        setTimeout(() => {
+            currentTier = tier;
+            headerTextEl.textContent = pickRandom(tier.messages);
+            iconEl.className = "ti " + tier.icon;
+        }, 200);
+
+        // Remove the flipping class after the animation completes (400ms)
+        setTimeout(() => {
+            headerContentEl.classList.remove('flipping');
+        }, 400);
     }
 }
 
 function renderProgressBar(percent){
     progressFillEl.style.width = percent + "%";
+    progressBarEl.setAttribute("aria-valuenow", percent);
+    percentEl.textContent = percent + "%";
 }
 
 function update(){
@@ -148,6 +176,7 @@ function buildItemElement(item){
     checkbox.type = "checkbox";
     checkbox.classList.add("checklist-checkbox");
     checkbox.checked = item.done;
+    checkbox.setAttribute("aria-label", "Mark step done");
 
     const label = document.createElement("span");
     label.classList.add("checklist-item-name");
@@ -156,7 +185,8 @@ function buildItemElement(item){
 
     const deleteBtn = document.createElement("button");
     deleteBtn.classList.add("checklist-item-del-btn");
-    deleteBtn.textContent = "x";
+    deleteBtn.innerHTML = DELETE_ICON;
+    deleteBtn.setAttribute("aria-label", "Delete step");
 
     itemElement.appendChild(checkbox);
     itemElement.appendChild(label);
@@ -183,8 +213,7 @@ checklistItemsEl.addEventListener("click", function(e){
     if (!item) return;
 
     if (e.target.classList.contains("checklist-checkbox")){
-        item.done = e.target.checked;
-        renderChecklist();
+        item.done = e.target.checked; // row stays in the DOM so the CSS transition can play
         update();
         saveBoard();
     } else if (e.target.closest(".checklist-item-del-btn")){

@@ -73,6 +73,9 @@
     --column-gap: 16px;            /* space between columns */
     --card-gap: 14px;              /* space between cards in a column */
 
+    /* Drop zone: dashed outline shown while a file / browser image is dragged over the board */
+    --drop-border: color-mix(in srgb, var(--accent-deep) 55%, transparent);
+
     /* Image cards (per-card glows are defined on .img-wrapper in section 5) */
     --card-radius: 16px;
     --card-hover-scale: 1.05;
@@ -83,7 +86,10 @@
     --overlay-tint: rgba(0, 0, 0, 0.30);
     --overlay-blur: 2px;
     --card-title-size: 20px;
-    --overlay-text-lines: 3;
+    --overlay-text-lines: 3;      /* the three *-lines vars here are overwritten from constraints.js */
+    --title-max-lines: 3;
+    --description-max-lines: 4;
+    --checklist-max-lines: 3;
     --aspect-horizontal: 7 / 5;
     --aspect-vertical: 5 / 6.5;
     --aspect-square: 1 / 1;
@@ -131,7 +137,11 @@
 /* =====================================================================
    2. BASE
    ===================================================================== */
-::selection {
+/* html {
+    zoom: 0.9;
+} */
+
+   ::selection {
     background-color: var(--tint-indigo);
     color: #000000;
 }
@@ -163,10 +173,11 @@ body {
    3. HEADER
    ===================================================================== */
 #app-header {
-    position: relative;
+    position: sticky;   /* was: relative */
+    top: 0;
     z-index: 20;
     display: grid;
-    grid-template-columns: 1fr auto 1fr; /* keeps the title truly centered */
+    grid-template-columns: 1fr auto 1fr;
     align-items: center;
     padding: 14px 24px;
     background: var(--glass-soft);
@@ -297,15 +308,14 @@ body {
 }
 
 /* Drag-over indicator: shown while a file / browser image is dragged over the
-   board. A soft glow around the screen edges plus a small hint pill. */
+   board. A dashed border around the screen edges plus a small hint pill. */
 #board::before {
     content: "";
     position: fixed; /* tied to the screen so it's visible even if the board is taller than the window */
     inset: calc(var(--header-height) + 12px) 12px 12px 12px;
+    border: 2px dashed var(--drop-border);
     border-radius: 32px;
     background: rgba(255, 255, 255, 0.25);
-    box-shadow: inset 0 0 90px 8px var(--aura-pink),
-                inset 0 0 140px 20px var(--aura-amber-soft);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.25s ease;
@@ -322,7 +332,7 @@ body {
     background: var(--glass-medium);
     outline: 1px solid color-mix(in srgb, var(--tint-pink) 35%, transparent);
     outline-offset: -1px;
-    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05), 0 0 30px var(--aura-pink);
+    box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
     backdrop-filter: blur(var(--glass-blur));
     font: 500 12px/16px var(--font-heading);
     color: var(--text-medium);
@@ -481,6 +491,10 @@ body {
 
 .overlay-view-btn   { right: 10px; }
 .overlay-delete-btn { left: 10px; }
+.overlay-title-btn  { right: 44px; } /* 10px edge + 28px expand button + 6px gap */
+
+/* keep the overlay up while its title is being typed, even if the mouse drifts off the card */
+.img-wrapper.is-editing-title .overlay { opacity: 1; }
 
 /* ---- overlay title ---- */
 .overlay-title-text {
@@ -497,7 +511,8 @@ body {
     margin: 0;
     padding: 0;
 
-    cursor: pointer;
+    cursor: inherit; /* same pointer as the rest of the card */
+    pointer-events: none; /* clicks fall through to the card, which opens the popup */
     text-align: center;
     color: white;
     font: 400 var(--card-title-size)/1 var(--font-body);
@@ -510,11 +525,16 @@ body {
 
 /* the live-edit textarea reuses the title's classes, so style it to match */
 .overlay-title-text.editing-input {
-    display: block;
+    pointer-events: auto;
+    cursor: text;
+    display: block;          /* drop the display clamp while typing */
+    -webkit-line-clamp: none;
+    line-clamp: none;
     border: none;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.6);
     outline: none;
+    background: transparent;
     text-align: center;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6); /* underline that doesn't change the box height */
 }
 
 
@@ -688,6 +708,22 @@ body {
     color: rgba(255, 255, 255, 0.85);
 }
 
+/* display clamps: same limits the editors enforce (set from constraints.js) */
+#popup-title,
+#popup-description {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    overflow: hidden;
+}
+#popup-title {
+    -webkit-line-clamp: var(--title-max-lines);
+    line-clamp: var(--title-max-lines);
+}
+#popup-description {
+    -webkit-line-clamp: var(--description-max-lines);
+    line-clamp: var(--description-max-lines);
+}
+
 /* empty title / description: dimmer with a dashed underline, so it reads as "fill me in" */
 #popup-title.is-placeholder,
 #popup-description.is-placeholder {
@@ -699,9 +735,12 @@ body {
 /* live-edit textareas for the title / description */
 #popup-text .editing-input {
     margin: 0;
+    display: block;          /* drop the display clamp while typing */
+    -webkit-line-clamp: none;
+    line-clamp: none;
     border: none;
-    border-bottom: 1px solid rgba(255, 255, 255, 0.6);
     outline: none;
+    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
 }
 
 /* ---- popup checklist pane (same size for every image) ----
@@ -922,11 +961,26 @@ body {
     text-decoration: none;
 }
 
+/* an emptied step keeps a clickable height */
+.checklist-item-name:empty { min-height: calc(16 * var(--u)); }
+
+/* steps show at most CHECKLIST_MAX_LINES lines (constraints.js) */
+.checklist-item-name:not(.editing-input) {
+    display: -webkit-box;
+    -webkit-box-orient: vertical;
+    -webkit-line-clamp: var(--checklist-max-lines);
+    line-clamp: var(--checklist-max-lines);
+    overflow: hidden;
+}
+
 /* live-edit textarea reuses .checklist-item-name */
 .checklist-item-name.editing-input {
+    display: block;          /* drop the display clamp while typing */
+    -webkit-line-clamp: none;
+    line-clamp: none;
     border: none;
-    border-bottom: 1px solid var(--accent);
     outline: none;
+    box-shadow: 0 1px 0 var(--accent);
 }
 
 /* delete button: appears when the row is hovered or focused */
@@ -995,65 +1049,184 @@ body {
 
 /* =====================================================================
    7. INFO MODAL
+   Frosted glass card with a slide carousel: one tip per slide, arrows and
+   dots underneath. Slides sit side by side in #info-track; popup.js slides
+   the track with translateX.
    ===================================================================== */
 #info-backdrop {
     position: fixed;
     inset: 0;
+    z-index: 950;
+    box-sizing: border-box;
+    padding: 16px;
     display: none;
     justify-content: center;
     align-items: center;
-    backdrop-filter: blur(2px);
-    z-index: 950;
+    background: var(--scrim);
+    backdrop-filter: blur(6.6px);
 }
-#info-backdrop.active { display: flex; }
+#info-backdrop.active {
+    display: flex;
+    animation: popup-fade 0.2s ease;
+}
 
 #info-content {
     position: relative;
-    background: #fff;
-    border-radius: 30px;
-    padding: 32px;
-    max-width: 480px;
-    width: 90%;
-    max-height: 80vh;
-    overflow-y: auto;
-    box-shadow: 0 10px 40px rgba(0, 0, 0, 0.25);
-    margin-bottom: 200px; /* nudges the modal up; might not work later */
-    text-shadow: none;
+    box-sizing: border-box;
+    width: min(400px, 100%);
+    padding: 24px 32px 24px;
+    border-radius: 24px;
+    background: rgba(255, 255, 255, 0.904);
+    box-shadow: 0 25px 50px -12px rgba(30, 27, 75, 0.25);
+    backdrop-filter: blur(20px);
+    animation: popup-rise 0.25s ease;
 }
 
-#info-content h2 {
-    margin-top: 0;
-    margin-bottom: 16px;
-    font-size: 1.7rem;
+/* white rim, same as the popup */
+#info-content::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: inset 0 0 0 1px var(--modal-edge);
+    pointer-events: none;
 }
-
-#info-content ul {
-    margin: 0;
-    padding-left: 20px;
-    line-height: 1.6;
-}
-
-#info-content li { margin-bottom: 10px; }
-#info-content li:last-child { margin-bottom: 0; }
 
 #info-close-btn {
     position: absolute;
-    top: 20px;
-    right: 16px;
+    top: 14px;
+    right: 14px;
+    z-index: 1;
     width: 32px;
     height: 32px;
+    padding: 0;
     border: none;
     border-radius: 50%;
     background: transparent;
-    color: #666;
-    font-size: 25px;
+    color: var(--text-soft);
+    font-size: 20px;
     display: flex;
     align-items: center;
     justify-content: center;
     cursor: pointer;
     transition: background 0.15s ease;
 }
-#info-close-btn:hover { background: #f0f0f0; }
+#info-close-btn:hover { background: var(--glass-medium); }
+
+/* ---- slides ---- */
+#info-viewport { 
+    overflow: hidden; 
+}
+
+#info-track {
+    display: flex;
+    transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1);
+}
+
+.info-slide {
+    flex: 0 0 100%;
+    box-sizing: border-box;
+    min-height: 210px; /* the tallest slide sets the height, so the card never jumps */
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    gap: 10px;
+    text-align: center;
+}
+
+.info-slide-icon {
+    width: 64px;
+    height: 64px;
+    margin-bottom: 6px;
+    border-radius: 50%;
+    background: var(--avatar-gradient);
+    outline: 1px solid white;
+    outline-offset: -1px;
+    /* box-shadow: 0 0 28px color-mix(in srgb, var(--tint-pink) 35%, transparent); */
+    color: rgba(0, 0, 0, 0.259);
+    font-size: 30px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+.info-slide h2 {
+    margin: 0;
+    font: 400 20px/24px var(--font-heading);
+    letter-spacing: 2px;
+    color: var(--ink);
+}
+
+.info-slide p {
+    margin: 0;
+    max-width: 300px;
+    font: 400 15px/22px var(--font-body);
+    color: var(--text-medium);
+}
+
+.info-slide kbd {
+    padding: 1px 6px;
+    border-radius: 6px;
+    background: var(--glass-medium);
+    outline: 1px solid var(--hairline-strong);
+    outline-offset: -1px;
+    font: 500 13px/18px var(--font-body);
+    color: var(--text-strong);
+}
+
+/* ---- arrows + dots ---- */
+#info-footer {
+    margin-top: 0px;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+}
+
+.info-arrow {
+    width: 32px;
+    height: 32px;
+    padding: 0;
+    border: none;
+    border-radius: 50%;
+    background: var(--glass-medium);
+    outline: 1px solid var(--hairline-strong);
+    outline-offset: -1px;
+    color: var(--text-medium);
+    font-size: 18px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    cursor: pointer;
+    transition: background 0.15s ease, opacity 0.15s ease;
+}
+.info-arrow:hover:not(:disabled) { background: white; }
+.info-arrow:disabled { opacity: 0.35; cursor: default; }
+
+#info-dots {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+}
+
+.info-dot {
+    width: 8px;
+    height: 8px;
+    padding: 0;
+    border: none;
+    border-radius: 9999px;
+    background: color-mix(in srgb, var(--accent-soft) 50%, transparent);
+    cursor: pointer;
+    transition: width 0.3s ease, background 0.3s ease;
+}
+.info-dot.active {
+    width: 22px;
+    background: var(--palette-pink);
+}
+
+@media (prefers-reduced-motion: reduce) {
+    #info-backdrop.active, #info-content { animation: none; }
+    #info-track, .info-dot { transition: none; }
+}
 
 
 /* =====================================================================

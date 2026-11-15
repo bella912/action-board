@@ -12,7 +12,7 @@
     `cards`, never the other way around.
 */
 const MAX_COLUMN_HEIGHT = 750;
-const MAX_COLUMNS = 4;
+const MAX_COLUMNS = 8;
 
 class Board {
     constructor(BoardElement, initalColumns) {
@@ -99,11 +99,13 @@ class Board {
     // Adds a brand new image card into the board
     addImage(img){
         const card = this.createImageCard(img);
-        let targetColumn = this.getShortestColumn();
-        if (!targetColumn || this.isColumnFull(targetColumn)){
-            targetColumn = this.addNewColumn();
-        }
-        this.insertCard(targetColumn, card);
+        withLayoutAnimation(() => {
+            let targetColumn = this.getShortestColumn();
+            if (!targetColumn || this.isColumnFull(targetColumn)){
+                targetColumn = this.addNewColumn();
+            }
+            this.insertCard(targetColumn, card);
+        });
         saveBoard();
     }
 
@@ -139,19 +141,21 @@ class Board {
 
     // Handles drag/drop placement
     dropCard(card, mouseX, mouseY, originalColumn) {
-        const targetColumn = this.getDropColumn(mouseX);
-        const successorCard = this.getInsertionPointAtY(targetColumn, mouseY, card);
+        const result = withLayoutAnimation(() => {
+            const targetColumn = this.getDropColumn(mouseX);
+            const successorCard = this.getInsertionPointAtY(targetColumn, mouseY, card);
 
-        if (originalColumn) {
-            const idx = originalColumn.cards.indexOf(card);
-            if (idx !== -1) originalColumn.cards.splice(idx, 1);
-        }
+            if (originalColumn) {
+                const idx = originalColumn.cards.indexOf(card);
+                if (idx !== -1) originalColumn.cards.splice(idx, 1);
+            }
+            const inserted = this.insertCard(targetColumn, card, successorCard);
 
-        const result = this.insertCard(targetColumn, card, successorCard);
-
-        if (originalColumn && originalColumn !== targetColumn) {
-            this.removeColumnIfEmpty(originalColumn);
-        }
+            if (originalColumn && originalColumn !== targetColumn) {
+                this.removeColumnIfEmpty(originalColumn);
+            }
+            return inserted;
+        }, { morph: card.element });
 
         saveBoard();
         return result;
@@ -163,10 +167,13 @@ class Board {
         const column = this.getColumnOf(card);
         if (!column) return false;
 
-        const idx = column.cards.indexOf(card);
-        column.cards.splice(idx, 1);
-        card.element.remove();
-        this.removeColumnIfEmpty(column);
+        animateRemoval(card.element);
+        withLayoutAnimation(() => {
+            const idx = column.cards.indexOf(card);
+            column.cards.splice(idx, 1);
+            card.element.remove();
+            this.removeColumnIfEmpty(column);
+        });
 
         saveBoard();
         return true;

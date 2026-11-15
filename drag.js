@@ -1,4 +1,3 @@
-
 function makeDraggable(imageCard, board){
     const element = imageCard.element;
     const SCALE_FACTOR = 1.3; // for dragging state
@@ -20,7 +19,7 @@ function makeDraggable(imageCard, board){
 
     // Handle MOUSE-DOWN
     element.addEventListener("mousedown", (e) => {  
-        if (e.target.tagName === "BUTTON") return; //ignore button pressdowns
+        if (e.target.closest("button, textarea")) return; // ignore buttons + the title input
         if (state !== "idle") return; //ignore re-entrant mousedown
         
         state = "pending"; //update state
@@ -87,10 +86,12 @@ function makeDraggable(imageCard, board){
 
     function endDrag(e){
         state = "idle";
-        const dropped = board.dropCard(imageCard, e.clientX, e.clientY, originalColumn);
-        resetDragStyles();
-        if (!dropped) restoreOriginalPosition();
-        imageCard.setState(originalImageState);
+        withLayoutAnimation(() => {
+            const dropped = board.dropCard(imageCard, e.clientX, e.clientY, originalColumn);
+            resetDragStyles();
+            if (!dropped) restoreOriginalPosition();
+            imageCard.setState(originalImageState);
+        }, { morph: element });
     }
 
     function resetDragStyles() {
@@ -122,28 +123,29 @@ function makeDraggable(imageCard, board){
     function beginDrag(e){
         e.preventDefault();
         state = "dragging";
+        withLayoutAnimation(() => {
+            originalImageState = element.dataset.state;
+            originalColumn = board.getColumnOf(imageCard);
+            originalParent = element.parentElement;
+            orginalNextSibling = element.nextSibling;
+            element.dataset.prevState = element.dataset.state;
 
-        originalImageState = element.dataset.state;
-        originalColumn = board.getColumnOf(imageCard);
-        originalParent = element.parentElement;
-        orginalNextSibling = element.nextSibling;
-        element.dataset.prevState = element.dataset.state;
+            const elementRect = element.getBoundingClientRect();
+            const boardRect = board.board.getBoundingClientRect();
+            element.dataset.state = "dragging";
 
-        const elementRect = element.getBoundingClientRect();
-        const boardRect = board.board.getBoundingClientRect();
-        element.dataset.state = "dragging";
+            offsetX = (e.clientX - elementRect.left) * SCALE_FACTOR;
+            offsetY = (e.clientY - elementRect.top) * SCALE_FACTOR;
 
-        offsetX = (e.clientX - elementRect.left) * SCALE_FACTOR;
-        offsetY = (e.clientY - elementRect.top) * SCALE_FACTOR;
+            element.style.width = (elementRect.width * SCALE_FACTOR) + 'px';
+            element.style.height = (elementRect.height * SCALE_FACTOR) + 'px';
 
-        element.style.width = (elementRect.width * SCALE_FACTOR) + 'px';
-        element.style.height = (elementRect.height * SCALE_FACTOR) + 'px';
+            board.board.appendChild(element);
+            element.style.position = "absolute";
 
-        board.board.appendChild(element);
-        element.style.position = "absolute";
-
-        element.style.left = (e.clientX - boardRect.left - offsetX) + 'px';
-        element.style.top = (e.clientY - boardRect.top - offsetY) + 'px';
-        element.style.zIndex = 1000;
+            element.style.left = (e.clientX - boardRect.left - offsetX) + 'px';
+            element.style.top = (e.clientY - boardRect.top - offsetY) + 'px';
+            element.style.zIndex = 1000;
+        }, { exclude: element });
     }
 }

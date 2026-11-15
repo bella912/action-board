@@ -3,11 +3,19 @@ const STATE = {
     DRAGGING: "dragging",
 };
 
-const NO_TITLE = "enter title..."
-const NO_DESCRIPTION = "enter description"
-const TITLE_CHAR_MAX = 2; //50
-const DESCRIPTION_CHAR_MAX = 3; //200 
-const CHECKLIST_LABEL_CHAR_MAX = 3;
+const NO_TITLE = "add a tittle"
+const NO_DESCRIPTION = "what's this about?"
+// TEXT LIMITS (in lines). Every editor and every display clamp reads these.
+const TITLE_MAX_LINES = 3;          // card overlay title + popup title
+const DESCRIPTION_MAX_LINES = 4;    // popup description
+const CHECKLIST_MAX_LINES = 3;      // one checklist step
+
+// Hand the same numbers to the CSS line clamps (see styles.css)
+const rootStyle = document.documentElement.style;
+rootStyle.setProperty("--overlay-text-lines", TITLE_MAX_LINES);
+rootStyle.setProperty("--title-max-lines", TITLE_MAX_LINES);
+rootStyle.setProperty("--description-max-lines", DESCRIPTION_MAX_LINES);
+rootStyle.setProperty("--checklist-max-lines", CHECKLIST_MAX_LINES);
 
 const PROGRESS_TIERS = [
   { min: 0, max: 0, icon: "ti-rocket", messages: ["Ready when you are"] },

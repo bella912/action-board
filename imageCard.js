@@ -36,14 +36,18 @@ class ImageCard {
         this.applyAura(); //default glow
         this.loadAura(); //fills in real colors async
 
-        // Wired ONCE here (previously this was re-attached on every setTitle()
-        // call, leaking a new click listener each time). onSave just keeps
-        // this.data in sync so it can be serialized at any moment.
+        // The overlay title is NOT click-to-edit: clicking anywhere on the card
+        // opens the popup. It is only edited through the title button
+        // (see editTitle). Wired ONCE here.
         enableLiveEditing(this.title, {
-            maxLines: 2,
+            maxLines: TITLE_MAX_LINES,
             emptyText: NO_TITLE,
+            clickToEdit: false,
+            saveOnEnter: true,
             onSave: (val) => {
                 this.data.title = val;
+                this.element.classList.remove("is-editing-title");
+                this.renderOverlay(); // shows the title, or hides it if it was cleared
                 saveBoard();
             }
         });
@@ -98,16 +102,44 @@ class ImageCard {
 
     renderOverlay(){
         this.overlay.innerHTML = "";
-        const expandButton = this.createExpandButton();
-        const deleteButton = this.createDeleteButton();
 
-        if (this.state === "titled") {
-            this.overlay.appendChild(this.title);
-        }
+        // The title shows whenever the card has a real one. It's derived from
+        // the data (not from state) so it also survives a reload.
+        this.title.textContent = this.data.title;
+        const hasTitle = !!this.data.title && this.data.title !== NO_TITLE;
+        if (hasTitle) this.overlay.appendChild(this.title);
 
-        this.overlay.appendChild(expandButton);
-        this.overlay.appendChild(deleteButton);
+        this.overlay.appendChild(this.createTitleButton(hasTitle));
+        this.overlay.appendChild(this.createExpandButton());
+        this.overlay.appendChild(this.createDeleteButton());
+    }
 
+    // Adds the title to the overlay (if it has none yet) and drops the user
+    // straight into the input. Clicking the button again edits the title.
+    editTitle(){
+        if (this.overlay.querySelector("textarea")) return; // already editing
+        if (!this.title.isConnected) this.overlay.prepend(this.title);
+        this.element.classList.add("is-editing-title"); // keeps overlay visible while typing
+        this.title._startEditing();
+    }
+
+    createTitleButton(hasTitle) {
+        const button = document.createElement("button");
+        button.innerHTML =
+            '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-type-icon lucide-type"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" x2="15" y1="20" y2="20"/><line x1="12" x2="12" y1="4" y2="20"/></svg>';
+        button.classList.add("overlay-btn");
+        button.classList.add("overlay-title-btn");
+        const label = hasTitle ? "Edit title" : "Add title";
+        button.title = label;
+        button.setAttribute("aria-label", label);
+        // mousedown must not start a card drag / popup click. The action runs on
+        // click so the input keeps focus (a mousedown would hand focus to the button).
+        button.addEventListener("mousedown", (e) => e.stopPropagation());
+        button.addEventListener("click", (e) => {
+            e.stopPropagation();
+            this.editTitle();
+        });
+        return button;
     }
 
     // createEditButton() {
@@ -174,6 +206,7 @@ class ImageCard {
     setTitle(titleText){
         this.data.title = titleText;
         this.title.textContent = titleText;
+        this.renderOverlay();
     }
 
     getTitle(){
@@ -245,6 +278,3 @@ class ImageCard {
     }
 
 }
-
-
-

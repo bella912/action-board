@@ -24,7 +24,7 @@ let currentImageCard = null;
 headerTextEl.textContent = "Getting Started";
 
 enableLiveEditing(popupTitle, {
-    maxLines: 10, /*glicthing out */
+    maxLines: TITLE_MAX_LINES,
     emptyText: NO_TITLE,
     onSave: (val) => {
         if (!currentImageCard) return;
@@ -36,7 +36,7 @@ enableLiveEditing(popupTitle, {
 });
 
 enableLiveEditing(popupDescription, {
-    maxLines: 30,
+    maxLines: DESCRIPTION_MAX_LINES,
     emptyText: NO_DESCRIPTION,
     onSave: (val) => {
         if (!currentImageCard) return;
@@ -46,35 +46,34 @@ enableLiveEditing(popupDescription, {
     }
 });
 
-addBtn.addEventListener("click", function(e) {
-    if (!currentImageCard) return;
+addBtn.addEventListener("click", () => addChecklistItem());
 
-    const newItem = { id: "item-" + Date.now(), text: "New item", done: false };
-    currentImageCard.data.checklist.push(newItem);
-    renderChecklist();
+// Adds a step to the current card. With afterItem it goes right below that step
+// (used by Enter); otherwise it goes at the end. Then drops into its input.
+function addChecklistItem(afterItem = null){
+    if (!currentImageCard) return;
+    const items = currentImageCard.data.checklist;
+    const newItem = { id: "item-" + Date.now() + "-" + Math.random().toString(36).slice(2, 6), text: "New item", done: false };
+
+    const index = afterItem ? items.indexOf(afterItem) : -1;
+    if (index === -1) items.push(newItem);
+    else items.splice(index + 1, 0, newItem);
+
+    // Insert just the new row (no full re-render) so the row we just saved keeps its DOM.
+    const row = buildItemElement(newItem);
+    const afterRow = afterItem ? checklistItemsEl.querySelector(`.checklist-item[data-id="${afterItem.id}"]`) : null;
+    checklistItemsEl.insertBefore(row, afterRow ? afterRow.nextSibling : null);
+
     update();
     saveBoard();
-
-    const newRow = checklistEl.querySelector(`.checklist-item[data-id="${newItem.id}"]`);
-    const newLabel = newRow?.querySelector(".checklist-item-name");
-    if (newLabel) newLabel.click();
-});
+    row.querySelector(".checklist-item-name")._startEditing();
+}
 
 
 function openPopup(imageCard){
     currentImageCard = imageCard;
     imageCard.setState("titling");
     popupImg.src = imageCard.element.querySelector("img").src;
-
-    const aura = imageCard.data.aura;
-    if (aura) {
-        popupImgCard.style.setProperty("--aura-a", aura[0]);
-        popupImgCard.style.setProperty("--aura-b", aura[1]);
-    } else {
-        popupImgCard.style.removeProperty("--aura-a");
-        popupImgCard.style.removeProperty("--aura-b");
-    }
-
     popupTitle.textContent = imageCard.getTitle() || "";
     popupDescription.textContent = imageCard.getDescription();
     // empty title/description get a dimmer "fill me in" style (see styles.css)
@@ -191,7 +190,12 @@ function buildItemElement(item){
     const label = document.createElement("span");
     label.classList.add("checklist-item-name");
     label.textContent = item.text;
-    enableLiveEditing(label, { maxLines: 3, onSave: (val) => { item.text = val; saveBoard(); } });
+    enableLiveEditing(label, {
+        maxLines: CHECKLIST_MAX_LINES,
+        saveOnEnter: true, // Enter saves this step...
+        onEnter: () => { if (item.text.trim()) addChecklistItem(item); }, // ...and starts the next one
+        onSave: (val) => { item.text = val; saveBoard(); }
+    });
 
     const deleteBtn = document.createElement("button");
     deleteBtn.classList.add("checklist-item-del-btn");
@@ -246,26 +250,58 @@ checklistItemsEl.addEventListener("click", function(e){
     }
 });
 
-//INFO POPUP
+//INFO POPUP (slide carousel)
 const infoBtn = document.getElementById("info-btn");
 const infoBackdrop = document.getElementById("info-backdrop");
 const infoCloseBtn = document.getElementById("info-close-btn");
+const infoTrack = document.getElementById("info-track");
+const infoSlides = infoTrack.querySelectorAll(".info-slide");
+const infoDotsEl = document.getElementById("info-dots");
+const infoPrevBtn = document.getElementById("info-prev");
+const infoNextBtn = document.getElementById("info-next");
+let infoIndex = 0;
 
-infoBtn.addEventListener("click", () => infoBackdrop.classList.add("active"));
-infoCloseBtn.addEventListener("click", () => infoBackdrop.classList.remove("active"));
-// infoBackdrop.addEventListener("blur", () => infoBackdrop.classList.remove("active"));
-
-infoBackdrop.addEventListener("click", (e) => {
-    if (e.target === infoBackdrop) infoBackdrop.classList.remove("active");
+infoSlides.forEach((_, i) => {
+    const dot = document.createElement("button");
+    dot.type = "button";
+    dot.className = "info-dot";
+    dot.setAttribute("aria-label", "Go to tip " + (i + 1));
+    dot.addEventListener("click", () => goToInfoSlide(i));
+    infoDotsEl.appendChild(dot);
 });
 
+function goToInfoSlide(i){
+    infoIndex = Math.max(0, Math.min(infoSlides.length - 1, i));
+    infoTrack.style.transform = "translateX(" + (-infoIndex * 100) + "%)";
+    infoPrevBtn.disabled = infoIndex === 0;
+    infoNextBtn.disabled = infoIndex === infoSlides.length - 1;
+    Array.from(infoDotsEl.children).forEach((dot, n) => dot.classList.toggle("active", n === infoIndex));
+    infoSlides.forEach((slide, n) => slide.setAttribute("aria-hidden", n !== infoIndex));
+}
 
-// popupImgCard.addEventListener("mousemove", (e) => {
-//     const r = popupImgCard.getBoundingClientRect();
-//     const x = ((e.clientX - r.left) / r.width) * 100;
-//     const y = ((e.clientY - r.top) / r.height) * 100;
-//     popupImg.style.transformOrigin = `${x}% ${y}%`;
-// });
-// popupImgCard.addEventListener("mouseleave", () => {
-//     popupImg.style.transformOrigin = "center";
-// });
+function openInfo(){
+    goToInfoSlide(0); // reset while hidden so it doesn't visibly slide back
+    infoBackdrop.classList.add("active");
+}
+
+function closeInfo(){
+    infoBackdrop.classList.remove("active");
+}
+
+infoBtn.addEventListener("click", openInfo);
+infoCloseBtn.addEventListener("click", closeInfo);
+infoPrevBtn.addEventListener("click", () => goToInfoSlide(infoIndex - 1));
+infoNextBtn.addEventListener("click", () => goToInfoSlide(infoIndex + 1));
+
+infoBackdrop.addEventListener("click", (e) => {
+    if (e.target === infoBackdrop) closeInfo();
+});
+
+document.addEventListener("keydown", (e) => {
+    if (!infoBackdrop.classList.contains("active")) return;
+    if (e.key === "ArrowRight") goToInfoSlide(infoIndex + 1);
+    else if (e.key === "ArrowLeft") goToInfoSlide(infoIndex - 1);
+    else if (e.key === "Escape") closeInfo();
+});
+
+goToInfoSlide(0);

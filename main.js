@@ -47,19 +47,13 @@ document.addEventListener("drop", (e) => {
 });
 
 function loadImage(url){
-    const attempt = (useCors) => new Promise((resolve, reject) => {
+    return new Promise((resolve, reject) => {
         const img = new Image();
-        if (useCors) img.crossOrigin = "anonymous";
         img.onload = () => resolve(img);
         img.onerror = () => reject(new Error("failed to load image"));
         img.src = url;
     });
-
-    const isRemote = /^https?:/i.test(url);
-    if (!isRemote) return attempt(false); // data: URLs are never tainted
-
-    return attempt(true).catch(() => attempt(false));
-}
+};
 
 document.addEventListener("paste", (e) => {
     if (document.activeElement?.isContentEditable) return;
@@ -152,60 +146,83 @@ addButton.addEventListener("click", ()=> {
     tryAddImage(url);
 });
 
-function enableLiveEditing(displayEl, { maxLines = 3, emptyText = "", onSave = () => {}} = {}) {
-    displayEl.style.cursor = "text";
-    displayEl.addEventListener("click", startEditing);
+// Options:
+//   maxLines     - hard limit on lines of text (see constraints.js)
+//   clickToEdit  - clicking the element starts editing (default true). Set false
+//                  when something else (a button) calls displayEl._startEditing().
+//   saveOnEnter  - Enter saves instead of adding a new line (Shift+Enter still does).
+//   onEnter      - runs right after an Enter-save (e.g. to create the next checklist item).
+function enableLiveEditing(displayEl, { maxLines = 3, emptyText = "", onSave = () => {}, clickToEdit = true, saveOnEnter = false, onEnter = null } = {}) {
+    if (clickToEdit) {
+        displayEl.style.cursor = "text";
+        displayEl.addEventListener("click", startEditing);
+    }
 
-    function startEditing(selectAll = false){
+    function startEditing(){
         const textarea = document.createElement("textarea");
         textarea.value = (displayEl.textContent === emptyText) ? "" : displayEl.textContent;
         textarea.className = displayEl.className + " editing-input";
         textarea.rows = 1;
 
+        // Copy the look of the text being edited. Read everything from the
+        // computed style BEFORE displayEl leaves the DOM (a detached element
+        // reports empty values). Longhands, not the `font` shorthand.
         const style = getComputedStyle(displayEl);
-        textarea.style.font = style.font;
+        const lineHeight = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.2;
+        textarea.style.fontFamily = style.fontFamily;
+        textarea.style.fontSize = style.fontSize;
+        textarea.style.fontWeight = style.fontWeight;
+        textarea.style.fontStyle = style.fontStyle;
         textarea.style.letterSpacing = style.letterSpacing;
+        textarea.style.lineHeight = lineHeight + "px";
+        textarea.style.textAlign = style.textAlign;
+        textarea.style.color = style.color;
         textarea.style.width = style.width;
-        textarea.style.lineHeight = style.lineHeight;
+
+        // No padding / border / min-height, so the box is exactly N lines tall
+        // and line counting is exact (underlines are box-shadows in the CSS).
+        textarea.style.boxSizing = "content-box";
+        textarea.style.padding = "0";
+        textarea.style.border = "0";
+        textarea.style.minHeight = "0";
+        textarea.style.maxHeight = "none";
         textarea.style.resize = "none";
-        textarea.style.padding = 0;
         textarea.style.overflow = "hidden";
         textarea.style.background = "transparent";
-        textarea.style.color = style.color;
-
-        const lineHeight = parseFloat(style.lineHeight) || parseFloat(style.fontSize) * 1.2;
-        const maxHeight = lineHeight * maxLines;
 
         displayEl.replaceWith(textarea);
-        fitToContent(textarea, maxHeight);
-        textarea.focus();
 
-        if (true){
-            textarea.select();
-        } else {
-            textarea.setSelectionRange(textarea.value.length, textarea.value.length);
-        }
+        // Text saved under an older/looser limit: trim it so it fits.
+        if (countLines(textarea, lineHeight) > maxLines) trimToFit(textarea, lineHeight, maxLines);
+        fitToContent(textarea, lineHeight, maxLines);
+        textarea.focus();
+        textarea.select();
 
         let lastGoodValue = textarea.value;
         let lastGoodCaret = textarea.value.length;
 
         textarea.addEventListener("input", () => {
             const caret = textarea.selectionStart;
-            fitToContent(textarea, maxHeight);
 
-            if (textarea.scrollHeight > maxHeight + 1){
+            if (countLines(textarea, lineHeight) > maxLines){
+                // over the limit: undo this keystroke / paste
                 textarea.value = lastGoodValue;
-                fitToContent(textarea, maxHeight);
                 textarea.setSelectionRange(lastGoodCaret, lastGoodCaret);
                 flashLimitHit(textarea);
             } else {
                 lastGoodValue = textarea.value;
                 lastGoodCaret = caret;
             }
+            fitToContent(textarea, lineHeight, maxLines);
         });
 
         textarea.addEventListener("keydown", (e) => {
             if (e.key === "Escape"){ textarea.value = displayEl.textContent; textarea.blur(); }
+            else if (e.key === "Enter" && saveOnEnter && !e.shiftKey && !e.isComposing){
+                e.preventDefault();
+                textarea.blur(); // blur -> finishEditing -> onSave (synchronous)
+                if (onEnter) onEnter();
+            }
         });
 
         textarea.addEventListener("blur", () => finishEditing(textarea));
@@ -230,10 +247,28 @@ function enableLiveEditing(displayEl, { maxLines = 3, emptyText = "", onSave = (
     displayEl._startEditing = startEditing;
 }
 
-function fitToContent(textarea, maxHeight){
-    textarea.style.height = "auto";
-    const target = Math.min(textarea.scrollHeight, maxHeight);
-    textarea.style.height = target + "px";
+// How many lines the textarea's text currently wraps to.
+function countLines(textarea, lineHeight){
+    textarea.style.height = "auto"; // rows=1, so never shorter than one line
+    return Math.max(1, Math.round(textarea.scrollHeight / lineHeight));
+}
+
+// Sizes the textarea to its text (never taller than maxLines).
+function fitToContent(textarea, lineHeight, maxLines){
+    const lines = Math.min(countLines(textarea, lineHeight), maxLines);
+    textarea.style.height = (lines * lineHeight) + "px";
+}
+
+// Cuts the text down to the longest start that fits in maxLines.
+function trimToFit(textarea, lineHeight, maxLines){
+    const full = textarea.value;
+    let lo = 0, hi = full.length;
+    while (lo < hi){
+        const mid = Math.ceil((lo + hi) / 2);
+        textarea.value = full.slice(0, mid);
+        if (countLines(textarea, lineHeight) <= maxLines) lo = mid; else hi = mid - 1;
+    }
+    textarea.value = full.slice(0, lo).trimEnd();
 }
 
 function flashLimitHit(el){
@@ -267,7 +302,7 @@ function pushUndo(undoFn, message = null){
 function undo(){
     const entry = undoStack.pop();
     if (!entry) return;
-    entry.undoFn();
+    withLayoutAnimation(() => entry.undoFn());
     removeNotification(entry.id);
     saveBoard();
 }
@@ -276,7 +311,7 @@ function undoById(id){
     const index = undoStack.findIndex(e => e.id === id);
     if (index === -1) return;
     const [entry] = undoStack.splice(index, 1);
-    entry.undoFn();
+    withLayoutAnimation(() => entry.undoFn());
     saveBoard();
 }
 

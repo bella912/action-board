@@ -16,10 +16,7 @@ function withLayoutAnimation(mutate, { exclude = null, morph = null } = {}) {
     // Keep the viewport centered on the board's center as it grows/shrinks.
     const boardEl = document.getElementById("board");
     const heightBefore = boardEl.offsetHeight;
-    const recenter = () => {
-        const delta = boardEl.offsetHeight - heightBefore;
-        if (delta) window.scrollBy(0, delta / 2);
-    };
+    const recenter = () => keepBoardCentered(heightBefore);
 
     if (prefersReducedMotion()) {
         const result = mutate();
@@ -58,8 +55,9 @@ function withLayoutAnimation(mutate, { exclude = null, morph = null } = {}) {
         }
 
         const last = el.getBoundingClientRect();
-        const dx = before.left - last.left;
-        const dy = before.top - last.top;
+        const z = viewZoom();
+        const dx = (before.left - last.left) / z;
+        const dy = (before.top - last.top) / z;
         const sx = el === morph ? before.width / last.width : 1;
         const sy = el === morph ? before.height / last.height : 1;
 
@@ -78,21 +76,23 @@ function withLayoutAnimation(mutate, { exclude = null, morph = null } = {}) {
 // Removed cards vanish from the DOM instantly, so fade out a visual copy instead.
 function animateRemoval(el) {
     if (prefersReducedMotion()) return;
+    const z = viewZoom();
     const rect = el.getBoundingClientRect();
     const ghost = el.cloneNode(true);
     Object.assign(ghost.style, {
         position: "fixed",
         left: rect.left + "px",
         top: rect.top + "px",
-        width: rect.width + "px",
-        height: rect.height + "px",
+        width: rect.width / z + "px",
+        height: rect.height / z + "px",
+        transformOrigin: "top left",
         margin: 0,
         pointerEvents: "none",
         zIndex: 3,
     });
     document.body.appendChild(ghost);
     ghost.animate(
-        [{ opacity: 1, transform: "scale(1)" }, { opacity: 0, transform: "scale(0.85)" }],
+        [{ opacity: 1, transform: `scale(${z})` }, { opacity: 0, transform: `scale(${z * 0.85})` }],
         { duration: 200, easing: "ease-out" }
     ).onfinish = () => ghost.remove();
 }

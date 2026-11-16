@@ -19,6 +19,8 @@ function makeDraggable(imageCard, board){
 
     // Handle MOUSE-DOWN
     element.addEventListener("mousedown", (e) => {  
+        if (e.button !== 0) return; // left button only; right button pans the board
+        if (e.target.tagName === "BUTTON") return;
         if (e.target.closest("button, textarea")) return; // ignore buttons + the title input
         if (state !== "idle") return; //ignore re-entrant mousedown
         
@@ -116,8 +118,9 @@ function makeDraggable(imageCard, board){
 
     function dragELement(e){
         const boardRect = board.board.getBoundingClientRect();
-        element.style.left = (e.clientX - boardRect.left - offsetX) + "px";
-        element.style.top = (e.clientY - boardRect.top - offsetY) + "px";
+        const z = viewZoom();
+        element.style.left = ((e.clientX - boardRect.left) / z - offsetX) + "px";
+        element.style.top  = ((e.clientY - boardRect.top)  / z - offsetY) + "px";
     }
 
     function beginDrag(e){
@@ -134,17 +137,18 @@ function makeDraggable(imageCard, board){
             const boardRect = board.board.getBoundingClientRect();
             element.dataset.state = "dragging";
 
-            offsetX = (e.clientX - elementRect.left) * SCALE_FACTOR;
-            offsetY = (e.clientY - elementRect.top) * SCALE_FACTOR;
+            const z = viewZoom();
+            offsetX = (e.clientX - elementRect.left) * SCALE_FACTOR / z;
+            offsetY = (e.clientY - elementRect.top) * SCALE_FACTOR / z;
 
-            element.style.width = (elementRect.width * SCALE_FACTOR) + 'px';
-            element.style.height = (elementRect.height * SCALE_FACTOR) + 'px';
+            element.style.width = (elementRect.width * SCALE_FACTOR / z) + 'px';
+            element.style.height = (elementRect.height * SCALE_FACTOR / z) + 'px';
 
             board.board.appendChild(element);
             element.style.position = "absolute";
 
-            element.style.left = (e.clientX - boardRect.left - offsetX) + 'px';
-            element.style.top = (e.clientY - boardRect.top - offsetY) + 'px';
+            element.style.left = ((e.clientX - boardRect.left) / z - offsetX) + 'px';
+            element.style.top  = ((e.clientY - boardRect.top)  / z - offsetY) + 'px';
             element.style.zIndex = 1000;
         }, { exclude: element });
     }

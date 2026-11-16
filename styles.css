@@ -68,7 +68,7 @@
 
     /* Board + columns */
     --board-min-height: 700px;
-    --board-pad: 32px 32px 73px;   /* top / sides / bottom (extra bottom keeps cards optically centered) */
+    --board-pad: 80px 80px 110px;   /* top / sides / bottom (extra bottom keeps cards optically centered) */
     --column-width: 186px;
     --column-gap: 16px;            /* space between columns */
     --card-gap: 14px;              /* space between cards in a column */
@@ -141,7 +141,7 @@
     zoom: 0.9;
 } */
 
-   ::selection {
+::selection {
     background-color: var(--tint-indigo);
     color: #000000;
 }
@@ -284,10 +284,27 @@ body {
    Open canvas: no box or background, columns float on the page wash.
    It fills the space under the header so a dropped file can land anywhere.
    ===================================================================== */
+#board-viewport {
+    position: relative;
+    flex: 1;
+    min-height: 0;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+}
+
+#board-viewport.panning,
+#board-viewport.panning * { cursor: grabbing !important; }
+
 #board {
+    transform-origin: 0 0;
+    width: max-content;   /* grow with the columns */
+    min-width: 100%;      /* but stay centered when they're narrower than the viewport */
     position: relative; /* drag.js positions the dragged card against this */
     flex: 1 0 auto;
-    min-height: var(--board-min-height);
+    height: 100vh;
+    height: 100dvh;
+    overflow: hidden;
     box-sizing: border-box;
     display: flex;
     flex-direction: row;
@@ -309,7 +326,7 @@ body {
 
 /* Drag-over indicator: shown while a file / browser image is dragged over the
    board. A dashed border around the screen edges plus a small hint pill. */
-#board::before {
+#board-viewport::before {
     content: "";
     position: fixed; /* tied to the screen so it's visible even if the board is taller than the window */
     inset: calc(var(--header-height) + 12px) 12px 12px 12px;
@@ -321,7 +338,7 @@ body {
     transition: opacity 0.25s ease;
 }
 
-#board::after {
+#board-viewport::after {
     content: "Drop image to add it";
     position: fixed;
     left: 50%;
@@ -341,8 +358,8 @@ body {
     transition: opacity 0.25s ease, transform 0.25s ease;
 }
 
-#board.drag-over::before { opacity: 1; }
-#board.drag-over::after {
+#board-viewport:has(#board.drag-over)::before { opacity: 1; }
+#board-viewport:has(#board.drag-over)::after {
     opacity: 1;
     transform: translate(-50%, 0);
 }

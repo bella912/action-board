@@ -2,6 +2,7 @@ const boardElement = document.getElementById("board");
 let columns = [];
 const addButton = document.getElementById("add-button");
 const board = new Board(boardElement, columns);
+const dropZone = document.getElementById("board-viewport");
 
 const appData = {
     board: board,
@@ -36,16 +37,6 @@ async function tryDropImage(imageUrl, mouseX, mouseY){
         hideLoadingOverlay()
     }
 }
-
-document.addEventListener("dragover", (e) => {
-    e.preventDefault();
-});
-
-document.addEventListener("drop", (e) => {
-    e.preventDefault();
-    boardElement.classList.remove("drag-over")
-});
-
 function loadImage(url){
     return new Promise((resolve, reject) => {
         const img = new Image();
@@ -84,17 +75,25 @@ function isImageUrl(text) {
     }
 }
 
-boardElement.addEventListener("dragover", (e) => {
+// Page-wide: stop the browser from navigating to a dropped file if you miss the board
+document.addEventListener("dragover", (e) => e.preventDefault());
+document.addEventListener("drop", (e) => {
+    e.preventDefault();
+    boardElement.classList.remove("drag-over");
+});
+
+// Board area: the whole viewport is the drop target (it stays full-size when zoomed out)
+dropZone.addEventListener("dragover", (e) => {
     e.preventDefault();
     boardElement.classList.add("drag-over");
-})
-boardElement.addEventListener("dragleave", (e) => {
-    if (!boardElement.contains(e.relatedTarget)) {
+});
+dropZone.addEventListener("dragleave", (e) => {
+    if (!dropZone.contains(e.relatedTarget)) {
         boardElement.classList.remove("drag-over");
     }
 });
 
-boardElement.addEventListener("drop", (e) => {
+dropZone.addEventListener("drop", (e) => {
     e.preventDefault();
     boardElement.classList.remove("drag-over");
     const mouseX = e.clientX;
@@ -126,7 +125,7 @@ boardElement.addEventListener("drop", (e) => {
     }
 
     const imageUrl = e.dataTransfer.getData("text/uri-list");
-    tryAddImage(upgradePinterestUrl(imageUrl), mouseX, mouseY);
+    if (imageUrl) tryDropImage(upgradePinterestUrl(imageUrl), mouseX, mouseY);
 });
 
 function upgradePinterestUrl(url) {

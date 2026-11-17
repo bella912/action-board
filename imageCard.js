@@ -70,11 +70,13 @@ class ImageCard {
     }
 
     async loadAura(){
-        let colors = extractPalette(this.image); // works for data: URLs and CORS-friendly hosts
-        if (!colors && /^https?:/i.test(this.image.src)) {
+        const src = this.image.src;
+        let colors = needsProxy(src) ? null : extractPalette(this.image);
+
+        if (!colors && /^https?:/i.test(src)) {
             try {
                 const proxied = await loadImage(
-                    "https://wsrv.nl/?url=" + encodeURIComponent(this.image.src) + "&w=64"
+                    "https://wsrv.nl/?url=" + encodeURIComponent(src) + "&w=64"
                 );
                 colors = extractPalette(proxied);
             } catch (err) {
@@ -90,13 +92,16 @@ class ImageCard {
     }
 
     applyAura(){
-    const colors = this.data.aura;
+        const colors = this.data.aura;
         if (colors) {
             this.element.style.setProperty("--aura-a", colors[0]);
             this.element.style.setProperty("--aura-b", colors[1]);
         } else {
             this.element.style.removeProperty("--aura-a");
             this.element.style.removeProperty("--aura-b");
+        }
+        if (typeof currentImageCard !== "undefined" && currentImageCard === this) {
+            applyPopupAura(this);
         }
     }
 
@@ -110,7 +115,7 @@ class ImageCard {
         if (hasTitle) this.overlay.appendChild(this.title);
 
         this.overlay.appendChild(this.createTitleButton(hasTitle));
-        this.overlay.appendChild(this.createExpandButton());
+        // this.overlay.appendChild(this.createExpandButton());
         this.overlay.appendChild(this.createDeleteButton());
     }
 
@@ -126,7 +131,7 @@ class ImageCard {
     createTitleButton(hasTitle) {
         const button = document.createElement("button");
         button.innerHTML =
-            '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-type-icon lucide-type"><polyline points="4 7 4 4 20 4 20 7"/><line x1="9" x2="15" y1="20" y2="20"/><line x1="12" x2="12" y1="4" y2="20"/></svg>';
+            '<svg viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg" stroke="#ffffff" color="rgb(255, 255, 255)"><g id="SVGRepo_bgCarrier" stroke-width="0"></g><g id="SVGRepo_tracerCarrier" stroke-linecap="round" stroke-linejoin="round"></g><g id="SVGRepo_iconCarrier"><!-- Uploaded to: SVG Repo, www.svgrepo.com, Generator: SVG Repo Mixer Tools --> <path d="M1 22C1 21.4477 1.44772 21 2 21H22C22.5523 21 23 21.4477 23 22C23 22.5523 22.5523 23 22 23H2C1.44772 23 1 22.5523 1 22Z" fill="#ffffff"></path> <path fill-rule="evenodd" clip-rule="evenodd" d="M18.3056 1.87868C17.1341 0.707107 15.2346 0.707107 14.063 1.87868L3.38904 12.5526C2.9856 12.9561 2.70557 13.4662 2.5818 14.0232L2.04903 16.4206C1.73147 17.8496 3.00627 19.1244 4.43526 18.8069L6.83272 18.2741C7.38969 18.1503 7.89981 17.8703 8.30325 17.4669L18.9772 6.79289C20.1488 5.62132 20.1488 3.72183 18.9772 2.55025L18.3056 1.87868ZM15.4772 3.29289C15.8677 2.90237 16.5009 2.90237 16.8914 3.29289L17.563 3.96447C17.9535 4.35499 17.9535 4.98816 17.563 5.37868L15.6414 7.30026L13.5556 5.21448L15.4772 3.29289ZM12.1414 6.62869L4.80325 13.9669C4.66877 14.1013 4.57543 14.2714 4.53417 14.457L4.0014 16.8545L6.39886 16.3217C6.58452 16.2805 6.75456 16.1871 6.88904 16.0526L14.2272 8.71448L12.1414 6.62869Z" fill="#ffffff"></path> </g></svg>';
         button.classList.add("overlay-btn");
         button.classList.add("overlay-title-btn");
         const label = hasTitle ? "Edit title" : "Add title";
@@ -145,7 +150,7 @@ class ImageCard {
     // createEditButton() {
     //     const button = document.createElement("button");
     //     button.innerHTML = 
-    //         '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-maximize-icon lucide-maximize"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
+    //         '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-maximize-icon lucide-maximize"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
     //     button.classList.add("overlay-btn");
     //     button.classList.add("overlay-edit-btn");
     //     button.addEventListener("mousedown", (e) => {
@@ -157,8 +162,8 @@ class ImageCard {
 
     createDeleteButton() {
         const button = document.createElement("button");
-        button.innerHTML= 
-            '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-x-icon lucide-x"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+        button.innerHTML = 
+            '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6V16.2C18 17.8802 18 18.7202 17.673 19.362C17.3854 19.9265 16.9265 20.3854 16.362 20.673C15.7202 21 14.8802 21 13.2 21H10.8C9.11984 21 8.27976 21 7.63803 20.673C7.07354 20.3854 6.6146 19.9265 6.32698 19.362C6 18.7202 6 17.8802 6 16.2V6M4 6H20M16 6L15.7294 5.18807C15.4671 4.40125 15.3359 4.00784 15.0927 3.71698C14.8779 3.46013 14.6021 3.26132 14.2905 3.13878C13.9376 3 13.523 3 12.6936 3H11.3064C10.477 3 10.0624 3 9.70951 3.13878C9.39792 3.26132 9.12208 3.46013 8.90729 3.71698C8.66405 4.00784 8.53292 4.40125 8.27064 5.18807L8 6"/></svg>';
         button.classList.add("overlay-btn");
         button.classList.add("overlay-delete-btn");
         button.addEventListener("mousedown", (e) => {

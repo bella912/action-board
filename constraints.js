@@ -25,3 +25,10 @@ const PROGRESS_TIERS = [
   { min: 76, max: 99, icon: "ti-star", messages: ["You've got it", "Almost there", "So close", "Final push"] },
   { min: 100, max: 100, icon: "ti-trophy", messages: ["All done", "Checklist complete"] }
 ];
+
+// Hosts that don't send CORS headers: never try to read pixels directly.
+const NO_CORS_HOSTS = /(^|\.)pinimg\.com$/i;
+function needsProxy(url){
+    try { return NO_CORS_HOSTS.test(new URL(url).hostname); }
+    catch { return false; }
+}

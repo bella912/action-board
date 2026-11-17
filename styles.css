@@ -506,9 +506,9 @@ body {
     flex-shrink: 0;
 }
 
-.overlay-view-btn   { right: 10px; }
+/* .overlay-view-btn   { right: 10px; } */
 .overlay-delete-btn { left: 10px; }
-.overlay-title-btn  { right: 44px; } /* 10px edge + 28px expand button + 6px gap */
+.overlay-title-btn  { right: 10px; } /* 10px edge + 28px expand button + 6px gap */
 
 /* keep the overlay up while its title is being typed, even if the mouse drifts off the card */
 .img-wrapper.is-editing-title .overlay { opacity: 1; }
@@ -519,7 +519,6 @@ body {
     -webkit-box-orient: vertical;
     -webkit-line-clamp: var(--overlay-text-lines);
     line-clamp: var(--overlay-text-lines);
-    overflow: hidden;
     text-overflow: ellipsis;
 
     box-sizing: border-box;

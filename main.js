@@ -37,14 +37,19 @@ async function tryDropImage(imageUrl, mouseX, mouseY){
         hideLoadingOverlay()
     }
 }
+
 function loadImage(url){
-    return new Promise((resolve, reject) => {
+    const attempt = (useCors) => new Promise((resolve, reject) => {
         const img = new Image();
+        if (useCors) img.crossOrigin = "anonymous";
         img.onload = () => resolve(img);
         img.onerror = () => reject(new Error("failed to load image"));
         img.src = url;
     });
-};
+
+    if (!/^https?:/i.test(url) || needsProxy(url)) return attempt(false);
+    return attempt(true).catch(() => attempt(false));
+}
 
 document.addEventListener("paste", (e) => {
     if (document.activeElement?.isContentEditable) return;

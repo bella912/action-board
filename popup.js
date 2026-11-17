@@ -69,9 +69,20 @@ function addChecklistItem(afterItem = null){
     row.querySelector(".checklist-item-name")._startEditing();
 }
 
+function applyPopupAura(card){
+    const colors = card.data.aura;
+    if (colors) {
+        popupImgCard.style.setProperty("--aura-a", colors[0]);
+        popupImgCard.style.setProperty("--aura-b", colors[1]);
+    } else {
+        popupImgCard.style.removeProperty("--aura-a");
+        popupImgCard.style.removeProperty("--aura-b");
+    }
+}
 
 function openPopup(imageCard){
     currentImageCard = imageCard;
+    applyPopupAura(imageCard);
     imageCard.setState("titling");
     popupImg.src = imageCard.element.querySelector("img").src;
     popupTitle.textContent = imageCard.getTitle() || "";

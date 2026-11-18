@@ -315,4 +315,6 @@ document.addEventListener("keydown", (e) => {
     else if (e.key === "Escape") closeInfo();
 });
 
+document.getElementById("popup-close-btn").addEventListener("click", closePopup);
+
 goToInfoSlide(0);

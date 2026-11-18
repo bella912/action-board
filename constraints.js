@@ -3,8 +3,8 @@ const STATE = {
     DRAGGING: "dragging",
 };
 
-const NO_TITLE = "add a tittle"
-const NO_DESCRIPTION = "what's this about?"
+const NO_TITLE = "What's this goal..."
+const NO_DESCRIPTION = "why this goal..."
 // TEXT LIMITS (in lines). Every editor and every display clamp reads these.
 const TITLE_MAX_LINES = 3;          // card overlay title + popup title
 const DESCRIPTION_MAX_LINES = 4;    // popup description

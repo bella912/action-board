@@ -90,12 +90,12 @@ class ImageCard {
             saveBoard();
         }
     }
-
     applyAura(){
-        const colors = this.data.aura;
-        if (colors) {
-            this.element.style.setProperty("--aura-a", colors[0]);
-            this.element.style.setProperty("--aura-b", colors[1]);
+        const aura = this.data.aura;
+        const color = Array.isArray(aura) ? aura[0] : aura; // old saves were [a, b]
+        if (color) {
+            this.element.style.setProperty("--aura-a", color);
+            this.element.style.setProperty("--aura-b", color);
         } else {
             this.element.style.removeProperty("--aura-a");
             this.element.style.removeProperty("--aura-b");

@@ -70,10 +70,11 @@ function addChecklistItem(afterItem = null){
 }
 
 function applyPopupAura(card){
-    const colors = card.data.aura;
-    if (colors) {
-        popupImgCard.style.setProperty("--aura-a", colors[0]);
-        popupImgCard.style.setProperty("--aura-b", colors[1]);
+    const aura = card.data.aura;
+    const color = Array.isArray(aura) ? aura[0] : aura;
+    if (color) {
+        popupImgCard.style.setProperty("--aura-a", color);
+        popupImgCard.style.setProperty("--aura-b", color);
     } else {
         popupImgCard.style.removeProperty("--aura-a");
         popupImgCard.style.removeProperty("--aura-b");

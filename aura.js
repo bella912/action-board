@@ -1,22 +1,75 @@
-// aura.js — extractPalette(img) -> [colorA, colorB] | null
-function extractPalette(img){
-    const SIZE = 48;
-    const HUE_BINS = 24;          // 15° per bin
-    const MIN_HUE_GAP = 2;        // second color must be >= 30° from the first
-    const CENTER_BOOST = 0.6;
-    const MIN_CHROMA = 0.15;      // per-pixel: ignore less colorful pixels
-    const CHROMA_FLOOR = 0.10;    // weight = (chroma - floor)^2
-    const MIN_BIN_CHROMA = 0.20;  // winning hue must be at least this colorful on average
-    const MIN_COVERAGE = 0.03;
-    const BG_UNIFORMITY = 0.12;
-    const BG_DISTANCE = 0.22;
-    const BG_WEIGHT = 0.05;
-    const SECOND_MIN_RATIO = 0.12;
+// aura.js — extractPalette(img) -> "rgba(r, g, b, a)" | null
+//
+// Picks ONE glow color:
+//  1. weight every pixel by how vivid it is (chroma), boosted toward the edges,
+//     and down-weighted when very light or very dark (dark orange = brown)
+//  2. group pixels into hue bins, then scale each bin's score by a hue preference
+//     (blues/purples/pinks up, greens/yellows down but still possible if big)
+//  3. greys / very light pixels never count while a vivid color has fair coverage;
+//     if nothing vivid exists, fall back to the image's average tone
+//  4. the highest-scoring bin wins
+//  5. the winner is pulled in HSV space (lighter, saturation toward the middle)
+//  6. opacity depends on how close the winner is to the average edge color
 
+// ---- sampling + selection ----
+const AURA_SIZE = 48;
+const HUE_BINS = 24;              // 15° per bin
+const EDGE_BOOST = 0.8;           // pixels at the border count up to 1.8x
+
+const CHROMA_POWER = 3;           // higher = vividness matters more
+const CHROMA_FLOOR = 0.10;
+const MIN_CHROMA = 0.15;          // pixels below this are "grey-ish", not vivid
+const MIN_BIN_CHROMA = 0.20;      // winning hue must be this colorful on average
+const MIN_VIVID_COVERAGE = 0.04;  // "fair prominence": vivid pixels needed, as a share of the image
+
+const LIGHT_PENALTY_START = 0.80; // lightness above this gets progressively down-weighted
+const DARK_START = 0.45;          // lightness below this gets down-weighted
+const DARK_FLOOR = 0.15;          // at/below this a pixel counts for ~nothing
+const BROWN_EXTRA = 2;            // extra darkness penalty for oranges/yellows
+
+const BG_UNIFORMITY = 0.12;
+const BG_DISTANCE = 0.22;
+const BG_WEIGHT = 0.05;
+const NEUTRAL_FALLBACK = true;    // false = return null (card uses the default pink/amber)
+
+// ---- color pull: where the picked color moves in HSV space ----
+// Each is a fraction of the distance toward the target (0 = no change, 1 = fully set).
+const VALUE_PULL = 0.35;          // toward V = VALUE_TARGET (up in the color picker)
+const VALUE_TARGET = 1.0;
+const SAT_PULL = 0.30;            // toward S = SAT_TARGET (horizontal middle of the picker)
+const SAT_TARGET = 0.5;
+const SAT_PULL_MIN_S = 0.08;      // below this the color is basically grey; don't invent a tint
+
+// ---- opacity: driven by how close the picked color is to the edge pixels' average ----
+const OPACITY_MIN = 0.4;         // opacity when the colors are far apart
+const OPACITY_MAX = 1.0;          // opacity when they match
+const EDGE_MATCH_RANGE = 0.7;     // RGB distance (0-1 scale) at which the match counts as "fully different"
+const EDGE_MATCH_INVERT = false;  // true = contrasting colors get MORE opacity
+
+// Hue preference multipliers (degrees). Tweak freely.
+const HUE_PREFERENCE = [
+    { from: 345, to: 360, f: 1.0 },   // red / hot pink
+    { from: 0,   to: 15,  f: 1.1 },   // red
+    { from: 15,  to: 45,  f: 0.8 },  // orange
+    { from: 45,  to: 70,  f: 0.5 },   // yellow
+    { from: 70,  to: 100, f: 0.45 },  // yellow-green
+    { from: 100, to: 165, f: 0.5 },   // green
+    { from: 165, to: 190, f: 0.9 },   // teal / cyan
+    { from: 190, to: 250, f: 1.4 },   // blue
+    { from: 250, to: 300, f: 1.4 },   // purple
+    { from: 300, to: 345, f: 1.4 },   // magenta / pink
+];
+
+function huePreference(hue) {
+    for (const r of HUE_PREFERENCE) if (hue >= r.from && hue < r.to) return r.f;
+    return 1;
+}
+
+function extractPalette(img) {
     const w = img.naturalWidth, h = img.naturalHeight;
     if (!w || !h) return null;
 
-    const scale = SIZE / Math.max(w, h);
+    const scale = AURA_SIZE / Math.max(w, h);
     const cw = Math.max(1, Math.round(w * scale));
     const ch = Math.max(1, Math.round(h * scale));
     const canvas = document.createElement("canvas");
@@ -38,8 +91,9 @@ function extractPalette(img){
         return [data[i] / 255, data[i + 1] / 255, data[i + 2] / 255, data[i + 3]];
     };
 
-    // ---- background detection: is the image border roughly one flat color? ----
+    // ---- edge average + background detection: is the border roughly one flat color? ----
     let bg = null;
+    let edgeMean = null;
     {
         const border = [];
         for (let y = 0; y < ch; y++) for (let x = 0; x < cw; x++) {
@@ -48,6 +102,7 @@ function extractPalette(img){
         const n = border.length;
         if (n) {
             const mean = [0, 1, 2].map(k => border.reduce((s, p) => s + p[k], 0) / n);
+            edgeMean = mean;
             const dev = border.reduce((s, p) =>
                 s + Math.hypot(p[0] - mean[0], p[1] - mean[1], p[2] - mean[2]), 0) / n;
             if (dev < BG_UNIFORMITY) bg = mean;
@@ -55,7 +110,9 @@ function extractPalette(img){
     }
 
     const bins = Array.from({ length: HUE_BINS }, () => ({ w: 0, r: 0, g: 0, b: 0, c: 0 }));
-    let counted = 0;
+    let vividCount = 0;
+    // neutral accumulator (fallback only)
+    let nr = 0, ng = 0, nb = 0, nCount = 0;
 
     for (let y = 0; y < ch; y++) {
         for (let x = 0; x < cw; x++) {
@@ -65,26 +122,43 @@ function extractPalette(img){
             const max = Math.max(r, g, b), min = Math.min(r, g, b);
             const d = max - min;
             const l = (max + min) / 2;
-            if (d < MIN_CHROMA) continue;
-            if (l > 0.93 || l < 0.08) continue;
 
-            let weight = (d - CHROMA_FLOOR) ** 2;
+            const isBg = bg && Math.hypot(r - bg[0], g - bg[1], b - bg[2]) < BG_DISTANCE;
 
-            let isBg = false;
-            if (bg && Math.hypot(r - bg[0], g - bg[1], b - bg[2]) < BG_DISTANCE) {
-                weight *= BG_WEIGHT;
-                isBg = true;
+            // greys, near-whites, near-blacks: only feed the fallback
+            if (d < MIN_CHROMA || l > 0.93 || l < 0.08) {
+                if (!isBg && l > 0.08 && l < 0.93) { nr += r; ng += g; nb += b; nCount++; }
+                continue;
             }
-            if (!isBg) counted++;
 
-            const dx = x / cw - 0.5, dy = y / ch - 0.5;
-            weight *= 1 + CENTER_BOOST * (1 - Math.min(1, Math.hypot(dx, dy) * 1.4));
-
+            // hue (needed for the brown penalty below)
             let hue;
             if (max === r)      hue = ((g - b) / d + 6) % 6;
             else if (max === g) hue = (b - r) / d + 2;
             else                hue = (r - g) / d + 4;
             hue *= 60;
+
+            // 1. vividness
+            let weight = (d - CHROMA_FLOOR) ** CHROMA_POWER;
+
+            // very light (pastel/washed-out) colors count for less
+            if (l > LIGHT_PENALTY_START) {
+                weight *= Math.max(0, (0.93 - l) / (0.93 - LIGHT_PENALTY_START));
+            }
+
+            // dark colors count for less; dark oranges/yellows (brown) count for much less
+            if (l < DARK_START) {
+                let dark = Math.max(0, (l - DARK_FLOOR) / (DARK_START - DARK_FLOOR));
+                if (hue >= 10 && hue < 60) dark **= BROWN_EXTRA;
+                weight *= dark;
+            }
+
+            if (isBg) weight *= BG_WEIGHT; else vividCount++;
+
+            // pixels toward the edge matter more (0 at center, 1 at the border)
+            const dx = x / cw - 0.5, dy = y / ch - 0.5;
+            const edge = Math.min(1, Math.max(Math.abs(dx), Math.abs(dy)) * 2);
+            weight *= 1 + EDGE_BOOST * edge;
 
             const bin = bins[Math.floor(hue / (360 / HUE_BINS)) % HUE_BINS];
             bin.w += weight;
@@ -95,40 +169,80 @@ function extractPalette(img){
         }
     }
 
-    if (counted < MIN_COVERAGE * cw * ch) return null;
-
-    const scores = bins.map((bin, i) =>
-        bin.w + 0.5 * (bins[(i + 1) % HUE_BINS].w + bins[(i + HUE_BINS - 1) % HUE_BINS].w));
-    const first = scores.indexOf(Math.max(...scores));
-    if (bins[first].w === 0) return null;
-    if (bins[first].c / bins[first].w < MIN_BIN_CHROMA) return null; // muted image
-
-    // Second color: favor hues that are far from the first (contrast), not just big ones.
-    const circDist = (a, b) => Math.min(Math.abs(a - b), HUE_BINS - Math.abs(a - b));
-    let second = -1, secondScore = 0;
-    for (let i = 0; i < HUE_BINS; i++) {
-        const dist = circDist(i, first);
-        if (dist < MIN_HUE_GAP) continue;
-        if (bins[i].w === 0 || bins[i].c / bins[i].w < MIN_BIN_CHROMA) continue;
-        const s = scores[i] * (0.5 + 0.5 * dist / (HUE_BINS / 2));
-        if (s > secondScore) { second = i; secondScore = s; }
+    // 3. no vivid color with fair prominence -> greys/lights are allowed to win
+    const hasVivid = vividCount >= MIN_VIVID_COVERAGE * cw * ch;
+    if (hasVivid) {
+        // 2 + 4. smoothed bin score * hue preference, pick the best
+        let best = -1, bestScore = 0;
+        for (let i = 0; i < HUE_BINS; i++) {
+            const bin = bins[i];
+            if (bin.w === 0 || bin.c / bin.w < MIN_BIN_CHROMA) continue;
+            const smoothed = bin.w + 0.5 * (bins[(i + 1) % HUE_BINS].w + bins[(i + HUE_BINS - 1) % HUE_BINS].w);
+            const score = smoothed * huePreference((i + 0.5) * (360 / HUE_BINS));
+            if (score > bestScore) { best = i; bestScore = score; }
+        }
+        if (best !== -1) {
+            const bin = bins[best];
+            return glowColor(
+                [bin.r / bin.w, bin.g / bin.w, bin.b / bin.w],
+                edgeMean
+            );
+        }
     }
-    if (scores[second] < scores[first] * SECOND_MIN_RATIO) second = -1;
 
-    const avg = (bin) => [bin.r / bin.w, bin.g / bin.w, bin.b / bin.w];
-    const rgbA = avg(bins[first]);
-    const rgbB = second === -1 ? rgbA.map(v => v * 0.85) : avg(bins[second]);
-
-    return [glowColor(rgbA), glowColor(rgbB)];
+    if (NEUTRAL_FALLBACK && nCount > 0) {
+        return glowColor([nr / nCount, ng / nCount, nb / nCount], edgeMean);
+    }
+    return null;
 }
 
-// Scales the real color lighter/darker into a visible range. Never touches hue,
-// and never boosts saturation, so beige stays beige and pink stays pink.
-function glowColor([r, g, b]) {
-    const l = (Math.max(r, g, b) + Math.min(r, g, b)) / 2;
-    let k = 1;
-    if (l > 0.70) k = 0.70 / l;
-    else if (l < 0.45) k = 0.45 / l;
-    const c = (v) => Math.round(Math.min(1, v * k) * 255);
-    return `rgb(${c(r)}, ${c(g)}, ${c(b)})`;
+// ---------------------------------------------------------------------
+// COLOR HELPERS
+// ---------------------------------------------------------------------
+function rgbToHsv(r, g, b) {
+    const max = Math.max(r, g, b), min = Math.min(r, g, b);
+    const d = max - min;
+    let h = 0;
+    if (d !== 0) {
+        if (max === r)      h = ((g - b) / d + 6) % 6;
+        else if (max === g) h = (b - r) / d + 2;
+        else                h = (r - g) / d + 4;
+        h *= 60;
+    }
+    return [h, max === 0 ? 0 : d / max, max];
+}
+
+function hsvToRgb(h, s, v) {
+    const f = (n) => {
+        const k = (n + h / 60) % 6;
+        return v - v * s * Math.max(0, Math.min(k, 4 - k, 1));
+    };
+    return [f(5), f(3), f(1)];
+}
+
+// 0-1: how close the picked color is to the average edge color
+function edgeMatch(rgb, edgeMean) {
+    if (!edgeMean) return 1;
+    const dist = Math.hypot(rgb[0] - edgeMean[0], rgb[1] - edgeMean[1], rgb[2] - edgeMean[2]);
+    return 1 - Math.min(1, dist / EDGE_MATCH_RANGE);
+}
+
+// Takes the picked color (r, g, b in 0-1), pulls it toward a lighter, more
+// moderate spot in HSV (hue is never touched), and sets opacity from how
+// close the ORIGINAL pick was to the edge average.
+function glowColor([r, g, b], edgeMean = null) {
+    const raw = [r, g, b];
+    let [h, s, v] = rgbToHsv(r, g, b);
+
+    v += (VALUE_TARGET - v) * VALUE_PULL;
+    if (s >= SAT_PULL_MIN_S) s += (SAT_TARGET - s) * SAT_PULL;
+
+    const [nr, ng, nb] = hsvToRgb(h, s, v);
+    const c = (x) => Math.round(Math.min(1, Math.max(0, x)) * 255);
+
+    let t = edgeMatch(raw, edgeMean);
+    if (EDGE_MATCH_INVERT) t = 1 - t;
+    const alpha = OPACITY_MIN + (OPACITY_MAX - OPACITY_MIN) * t;
+
+    return `rgba(${c(nr)}, ${c(ng)}, ${c(nb)}, ${alpha.toFixed(2)})`;
 }

@@ -37,11 +37,11 @@ const NEUTRAL_FALLBACK = true;    // false = return null (card uses the default 
 const VALUE_PULL = 0.35;          // toward V = VALUE_TARGET (up in the color picker)
 const VALUE_TARGET = 1.0;
 const SAT_PULL = 0.30;            // toward S = SAT_TARGET (horizontal middle of the picker)
-const SAT_TARGET = 0.5;
+const SAT_TARGET = 0.34;
 const SAT_PULL_MIN_S = 0.08;      // below this the color is basically grey; don't invent a tint
 
 // ---- opacity: driven by how close the picked color is to the edge pixels' average ----
-const OPACITY_MIN = 0.4;         // opacity when the colors are far apart
+const OPACITY_MIN = 0.6;         // opacity when the colors are far apart
 const OPACITY_MAX = 1.0;          // opacity when they match
 const EDGE_MATCH_RANGE = 0.7;     // RGB distance (0-1 scale) at which the match counts as "fully different"
 const EDGE_MATCH_INVERT = false;  // true = contrasting colors get MORE opacity

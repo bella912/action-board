@@ -116,9 +116,9 @@
 
     /* Popup image gradient (bottom -> top), keeps the title + description readable */
     --popup-img-gradient: linear-gradient(0deg,
-                            rgba(8, 14, 41, 0.56) 0%,
-                            rgba(15, 23, 42, 0.23) 36%,
-                            rgba(242, 210, 233, 0.40) 100%);
+        rgba(8, 14, 41, 0.56) 0%,
+        rgba(15, 23, 42, 0.23) 36%,
+        rgba(15, 23, 42, 0) 100%);
 
     /* Checklist rows */
     --item-hover-bg: rgba(255, 255, 255, 0.40);
@@ -402,27 +402,26 @@ body {
      "titling"  - titling popup is open
    ===================================================================== */
 .img-wrapper {
-    /* Per-card aura: --aura-a / --aura-b can be set inline by JS from the image.
-       Fallbacks are the brand pink + amber. */
+    /* single aura color from aura.js (falls back to brand pink) */
     --_a: var(--aura-a, var(--tint-pink));
-    --_b: var(--aura-b, var(--tint-amber));
-    --glow-rest: 0 0 24px 0 color-mix(in srgb, var(--_a) 14%, transparent),
-                 0 0 36px -10px color-mix(in srgb, var(--_b) 22%, transparent);
-    --glow-outer: 0 0 50px 2px color-mix(in srgb, var(--_a) 28%, transparent),
-                  0 0 44px -14px color-mix(in srgb, var(--_b) 55%, transparent);
-    --glow-inner: inset 0 0 50px 10px color-mix(in srgb, var(--_b) 20%, transparent),
-                  inset 0 0 30px 0 color-mix(in srgb, var(--_a) 25%, transparent);
+
+    --card-lift: 0 2px 6px 2px rgba(0, 0, 0, 0.15),
+                 0 1px 2px rgba(0, 0, 0, 0.248);
+    --aura-outer: 0 -8px 24px color-mix(in srgb, var(--_a) 65%, transparent);
+    --aura-outer-hover: 0 -10px 34px 2px color-mix(in srgb, var(--_a) 75%, transparent);
+    --aura-inner: inset 0 3px 30px color-mix(in srgb, var(--_a) 55%, transparent),
+                inset 0 4px 37px 2px color-mix(in srgb, var(--_a) 60%, transparent);
 
     position: relative;
     overflow: hidden;
     cursor: pointer;
     border-radius: var(--card-radius);
     background: var(--glass-card);
-    box-shadow: var(--card-shadow), var(--glow-rest);
+    box-shadow: var(--card-lift), var(--aura-outer);
     transition: transform 0.3s ease, box-shadow 0.3s ease;
     -webkit-user-select: none;
     user-select: none;
-    -webkit-user-drag: none; /* stops the native image drag-ghost too */
+    -webkit-user-drag: none;
 }
 
 .img-horizontal { aspect-ratio: var(--aspect-horizontal); }
@@ -431,14 +430,24 @@ body {
 
 /* hover: slight grow + outer aura (the inner aura lives on .overlay) */
 .img-wrapper:hover {
-    z-index: 2; /* let the glow paint over neighbouring cards */
+    z-index: 2;
     transform: scale(var(--card-hover-scale));
-    box-shadow: var(--card-shadow), var(--glow-outer);
+    box-shadow: var(--card-lift), var(--aura-outer-hover);
+}
+
+.img-wrapper::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    z-index: 1;
+    border-radius: inherit;
+    box-shadow: var(--aura-inner);
+    pointer-events: none;
 }
 
 .img-wrapper[data-state="dragging"] {
     cursor: grabbing;
-    box-shadow: var(--card-shadow), var(--glow-outer);
+    box-shadow: var(--card-lift), var(--aura-outer-hover);
 }
 
 .board-image {
@@ -459,7 +468,7 @@ body {
     inset: 0;
     border-radius: inherit;
     background: var(--overlay-tint);
-    box-shadow: var(--glow-inner);
+    /* box-shadow: var(--glow-inner); */
     backdrop-filter: blur(var(--overlay-blur));
 
     display: flex;
@@ -678,7 +687,7 @@ body {
     transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
     will-change: transform;
 }
-#popup-img-card:hover img { transform: scale(0.99); }
+#popup-img-card:hover img { transform: scale(1); }
 
 @media (prefers-reduced-motion: reduce) {
     #popup-img-card img { transition: none; }

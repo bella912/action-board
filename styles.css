@@ -111,14 +111,14 @@
     --modal-edge: rgba(255, 255, 255, 0.70);    /* white rim around the whole modal */
     --modal-shadow: 0 calc(25 * var(--u)) calc(50 * var(--u)) calc(-12 * var(--u)) rgba(30, 27, 75, 0.25);
     --pane-glass: linear-gradient(148deg, rgba(255, 255, 255, 0.18) 3%, rgba(255, 238, 247, 0.10) 100%);
-    --popup-img-blur: calc(7 * var(--u));       /* blur strength at the bottom of the image */
+    --popup-img-blur: calc(3 * var(--u));       /* blur strength at the bottom of the image */
     --scrim: rgba(103, 103, 103, 0.26);         /* grey dim behind the popup */
 
     /* Popup image gradient (bottom -> top), keeps the title + description readable */
     --popup-img-gradient: linear-gradient(0deg,
         rgba(8, 14, 41, 0.56) 0%,
-        rgba(15, 23, 42, 0.23) 36%,
-        rgba(15, 23, 42, 0) 100%);
+        rgba(15, 23, 42, 0.23) 40%,
+        rgba(245, 208, 255, 0.205) 100%);
 
     /* Checklist rows */
     --item-hover-bg: rgba(255, 255, 255, 0.40);
@@ -143,7 +143,7 @@
 
 ::selection {
     background-color: var(--tint-indigo);
-    color: #000000;
+    color: #000000ab;
 }
 
 body {
@@ -636,7 +636,7 @@ body {
     outline: 2px solid white;
     outline-offset: -2px;
     backdrop-filter: blur(100px);
-    color: rgba(0, 0, 0, 0.51);
+    color: var(--accent-deep);
     display: flex;
     align-items: center;
     justify-content: center;
@@ -700,10 +700,10 @@ body {
     content: "";
     position: absolute;
     inset: 0;
-    backdrop-filter: blur(var(--popup-img-blur));
-    -webkit-mask-image: linear-gradient(to top, #000 0%, #000 25%, transparent 70%);
+    /* backdrop-filter: blur(var(--popup-img-blur)); */
+    /* -webkit-mask-image: linear-gradient(to top, #000 0%, #000 25%, transparent 70%);
     mask-image: linear-gradient(to top, #000 0%, #000 25%, transparent 70%);
-    pointer-events: none;
+    pointer-events: none; */
 }
 
 /* layer 2: bottom-to-top gradient + the inner aura */
@@ -730,34 +730,149 @@ body {
     gap: calc(8 * var(--u));
 }
 
-/* Title + description are click-to-edit. Padding is cancelled by the negative
-   margin so the text stays aligned; the hover highlight is the hint. */
+/* =====================================================================
+   POPUP TEXT (style A + collapse both)
+   Paste into styles.css, section 6, REPLACING everything from the comment
+   "Title + description are click-to-edit" down to and including the
+   "#popup-text .editing-input" rule. Keep the existing #popup-text rule, but
+   change its gap to 0 (the spacing now lives in #popup-fields-inner).
+
+   Structure (index.html):
+     #popup-text
+       #popup-collapse-btn
+       #popup-fields > #popup-fields-inner > .pfield x2
+   Each .pfield owns the padding, fill and border, so swapping the <p> for the
+   <textarea> never moves the text.
+   ===================================================================== */
+
+/* ---- collapse button ---- */
+#popup-collapse-btn {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    align-self: flex-end;                 /* right edge of the boxes */
+    margin-bottom: calc(3 * var(--u));
+    width: calc(55 * var(--u));
+    height: calc(12 * var(--u));
+    padding: 0;
+    border: 1px solid #fff;
+    border-radius: calc(6 * var(--u));
+    background: rgba(255, 255, 255, 0.825);
+    -webkit-backdrop-filter: blur(6px);
+    backdrop-filter: blur(6px);
+    cursor: pointer;
+    transition: background 0.15s ease, margin 0.3s ease;
+}
+#popup-collapse-btn:hover { background: rgb(255, 255, 255); }
+#popup-collapse-btn svg {
+    width: calc(9 * var(--u));
+    height: calc(9 * var(--u));
+    fill: none;
+    stroke: var(--accent-deep);
+    stroke-width: 2.4;
+    stroke-linecap: round;
+    stroke-linejoin: round;
+    transition: transform 0.3s ease;
+}
+
+/* ---- collapsing wrapper: height animates to 0, only the button is left ---- */
+#popup-fields {
+    display: grid;
+    grid-template-rows: 1fr;
+    transition: grid-template-rows 0.3s cubic-bezier(0.22, 1, 0.36, 1);
+}
+#popup-fields-inner {
+    min-height: 0;
+    display: flex;
+    flex-direction: column;
+    gap: calc(14 * var(--u));
+    transition: opacity 0.25s ease;
+}
+#popup-text.collapsed #popup-fields { grid-template-rows: 0fr; }
+#popup-text.collapsed #popup-fields-inner {
+    overflow: hidden;
+    opacity: 0;
+    visibility: hidden;                   /* keeps hidden fields out of reach */
+    transition: opacity 0.25s ease, visibility 0s 0.3s;
+}
+#popup-text.collapsed #popup-collapse-btn { margin-bottom: 0; }
+#popup-text.collapsed #popup-collapse-btn svg { transform: rotate(180deg); }
+
+/* ---- the field box ---- */
+.pfield {
+    position: relative;
+    box-sizing: border-box;
+    padding: calc(9 * var(--u)) calc(16 * var(--u));
+    border-radius: calc(12 * var(--u));
+    background: rgba(255, 255, 255, 0.12);
+    backdrop-filter: blur(var(--popup-img-blur));
+    cursor: text;
+    transition: background 0.15s ease;
+}
+.pfield:hover        { background: rgba(255, 255, 255, 0.18); }   /* hover: slightly lifted */
+.pfield:focus-within { background: rgba(255, 255, 255, 0.26); }   /* editing: brighter than hover */
+
+/* border: faint at rest, solid white on hover/focus with a notch for the label */
+.pfield::before {
+    content: "";
+    position: absolute;
+    inset: -1px;
+    border: 1px solid rgba(255, 255, 255, 0.32);
+    border-radius: inherit;
+    pointer-events: none;
+    /* no transition here: on mouse-leave the notch mask is removed instantly, so a
+       fading white border would cross the label. Fade-in lives on the hover rule. */
+}
+.pfield:hover::before,
+.pfield:focus-within::before {
+    border-color: #fff;
+    transition: border-color 0.15s ease;
+    -webkit-mask:
+        linear-gradient(#000 0 0) 0 0 / 100% 100% no-repeat,
+        linear-gradient(#000 0 0) calc(12 * var(--u)) calc(-3 * var(--u)) / calc(var(--lw, 46px) + 14 * var(--u)) calc(8 * var(--u)) no-repeat;
+    -webkit-mask-composite: xor;
+    mask:
+        linear-gradient(#000 0 0) 0 0 / 100% 100% no-repeat,
+        linear-gradient(#000 0 0) calc(12 * var(--u)) calc(-3 * var(--u)) / calc(var(--lw, 46px) + 14 * var(--u)) calc(8 * var(--u)) no-repeat;
+    mask-composite: exclude;
+}
+
+/* label ("Goal:" / "Description:") */
+.pfield-label {
+    position: absolute;
+    left: calc(19 * var(--u));
+    top: 0;
+    transform: translateY(-52%);
+    font: 500 calc(11 * var(--u))/1 var(--font-body);
+    letter-spacing: 0.6px;
+    color: #fff;
+    white-space: nowrap;
+    opacity: 0;
+    pointer-events: none;
+}
+.pfield:hover .pfield-label,
+.pfield:focus-within .pfield-label {
+    opacity: 1;
+    transition: opacity 0.15s ease;   /* fade in on hover, hide instantly on leave */
+}
+
+/* ---- title + description text ---- */
 #popup-title,
 #popup-description {
-    margin: 0 calc(-10 * var(--u));
-    padding: calc(3 * var(--u)) calc(10 * var(--u));
-    border-radius: calc(10 * var(--u));
+    margin: 0;
+    padding: 0;
+    color: #fff;
     cursor: text;
     overflow-wrap: break-word;
     word-break: break-word;
     white-space: normal;
-    transition: background 0.15s ease, box-shadow 0.15s ease;
 }
-#popup-title:hover,
-#popup-description:hover {
-    background: rgba(255, 255, 255, 0.14);
-    box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
-}
-
 #popup-title {
-    font: 400 calc(36 * var(--u))/calc(30 * var(--u)) var(--font-heading);
+    font: 400 calc(27 * var(--u))/calc(31 * var(--u)) var(--font-heading);
     letter-spacing: calc(1 * var(--u));
-    color: white;
 }
-
 #popup-description {
-    font: 400 calc(20 * var(--u))/calc(19 * var(--u)) var(--font-body);
-    color: rgba(255, 255, 255, 0.85);
+    font: 400 calc(15 * var(--u))/calc(20 * var(--u)) var(--font-body);
 }
 
 /* display clamps: same limits the editors enforce (set from constraints.js) */
@@ -767,22 +882,12 @@ body {
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
-#popup-title {
-    -webkit-line-clamp: var(--title-max-lines);
-    line-clamp: var(--title-max-lines);
-}
-#popup-description {
-    -webkit-line-clamp: var(--description-max-lines);
-    line-clamp: var(--description-max-lines);
-}
+#popup-title       { -webkit-line-clamp: var(--title-max-lines);       line-clamp: var(--title-max-lines); }
+#popup-description { -webkit-line-clamp: var(--description-max-lines); line-clamp: var(--description-max-lines); }
 
-/* empty title / description: dimmer with a dashed underline, so it reads as "fill me in" */
+/* empty title / description: just dimmer */
 #popup-title.is-placeholder,
-#popup-description.is-placeholder {
-    opacity: 0.7;
-    text-decoration: underline dashed rgba(255, 255, 255, 0.6);
-    text-underline-offset: calc(7 * var(--u));
-}
+#popup-description.is-placeholder { opacity: 0.55; }
 
 /* live-edit textareas for the title / description */
 #popup-text .editing-input {
@@ -792,7 +897,7 @@ body {
     line-clamp: none;
     border: none;
     outline: none;
-    box-shadow: 0 1px 0 rgba(255, 255, 255, 0.6);
+    box-shadow: none;
 }
 
 /* ---- popup checklist pane (same size for every image) ----

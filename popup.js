@@ -21,7 +21,29 @@ const DELETE_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
 let currentTier = null;
 let currentImageCard = null;
 
+// The label notch in each field's border needs the label's width.
+function measureFieldLabels(){
+    document.querySelectorAll(".pfield").forEach(f => {
+        const l = f.querySelector(".pfield-label");
+        if (l) f.style.setProperty("--lw", l.offsetWidth + "px");
+    });
+}
+window.addEventListener("resize", measureFieldLabels);
+if (document.fonts) {
+    document.fonts.ready.then(measureFieldLabels);
+    document.fonts.addEventListener("loadingdone", measureFieldLabels);
+}
+
 headerTextEl.textContent = "Getting Started";
+popupText = document.getElementById("popup-text");
+
+const collapseBtn = document.getElementById("popup-collapse-btn");
+function setCollapsed(c){
+    popupText.classList.toggle("collapsed", c);
+    collapseBtn.setAttribute("aria-expanded", String(!c));
+    collapseBtn.setAttribute("aria-label", c ? "Expand text" : "Collapse text");
+}
+collapseBtn.addEventListener("click", () => setCollapsed(!popupText.classList.contains("collapsed")));
 
 enableLiveEditing(popupTitle, {
     maxLines: TITLE_MAX_LINES,
@@ -92,6 +114,7 @@ function openPopup(imageCard){
     popupTitle.classList.toggle("is-placeholder", popupTitle.textContent === NO_TITLE);
     popupDescription.classList.toggle("is-placeholder", popupDescription.textContent === NO_DESCRIPTION);
     popupBackdrop.classList.add("active");
+    setCollapsed(false);
     orienatePopupCard(imageCard);
     currentTier = null;
     renderChecklist();

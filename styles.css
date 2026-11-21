@@ -98,6 +98,9 @@
     --toast-bg: rgba(236, 253, 245, 0.80);
     --toast-border: rgba(110, 231, 183, 0.60);
     --toast-text: #065F46;
+    --toast-error-bg: rgba(254, 242, 242, 0.88);
+    --toast-error-border: rgba(252, 165, 165, 0.70);
+    --toast-error-text: #991B1B;
 
     /* Popup modal
        1 unit (--u) = 1px on a 1280x799 screen; the clamp keeps it from getting
@@ -1439,6 +1442,47 @@ body {
     cursor: pointer;
 }
 .notification-undo-btn:hover { text-decoration: underline; }
+
+.notification.error {
+    align-items: flex-start;
+    white-space: normal;               /* messages are long, let them wrap */
+    max-width: min(420px, calc(100vw - 32px));
+    padding: 10px 12px 10px 16px;
+    border-radius: 16px;
+    background: var(--toast-error-bg);
+    outline-color: var(--toast-error-border);
+    color: var(--toast-error-text);
+}
+.notification-body { display: flex; flex-direction: column; gap: 3px; }
+.notification-detail {
+    margin: 0;
+    font: 400 12px/16px var(--font-body);
+    opacity: 0.85;
+}
+.notification-close-btn {
+    flex: none;
+    padding: 0 2px;
+    border: none;
+    background: none;
+    font: 400 18px/16px var(--font-heading);
+    color: inherit;
+    opacity: 0.6;
+    cursor: pointer;
+}
+.notification-close-btn:hover { opacity: 1; }
+
+.notification-icon {
+    flex: none;
+    font-size: 16px;
+    line-height: 16px;
+}
+
+/* error: red icon, nudged down so it lines up with the title line */
+.notification.error .notification-icon {
+    color: #DC2626;
+    font-size: 18px;
+    margin-top: -1px;
+}
 
 
 /* =====================================================================

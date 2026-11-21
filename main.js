@@ -3,21 +3,56 @@ let columns = [];
 const addButton = document.getElementById("add-button");
 const board = new Board(boardElement, columns);
 const dropZone = document.getElementById("board-viewport");
+const IMAGE_LOAD_TIMEOUT = 15000;
 
 const appData = {
     board: board,
     columns: columns,
 };
 
+class ImageLoadError extends Error {
+    constructor(kind, url, status = null){
+        super("Image load failed: " + kind + (status ? " (" + status + ")" : ""));
+        this.kind = kind;     // "timeout" | "load-failed" | "http-error"
+        this.url = url;
+        this.status = status;
+    }
+}
+
+// Decides WHICH failure this is. The wording lives in IMAGE_ERRORS (constraints.js).
+function describeImageError(err, url){
+    // Known facts first
+    if (!navigator.onLine) return IMAGE_ERRORS.offline;
+    if (/^data:/i.test(url || "")) return IMAGE_ERRORS.unreadable;
+
+    if (err?.kind === "http-error") {
+        const s = err.status;
+        if (s === 404 || s === 410) return IMAGE_ERRORS.notFound;
+        if (s === 401 || s === 403) return IMAGE_ERRORS.forbidden;
+        if (s === 429)              return IMAGE_ERRORS.rateLimited;
+        if (s >= 500)               return IMAGE_ERRORS.serverError;
+        return IMAGE_ERRORS.blocked; // other 4xx: nothing more specific to say
+    }
+    if (err?.kind === "timeout") return IMAGE_ERRORS.timeout;
+
+    // Guesses last: the browser hid the real cause
+    if (!isImageUrl(url)) return IMAGE_ERRORS.notAnImage;
+    return IMAGE_ERRORS.blocked;
+}
+
+function reportImageError(err, url){
+    console.error("Image load error:", err, url);
+    const { title, detail } = describeImageError(err, url);
+    showError(title, detail);
+}
+
 async function tryAddImage(imageUrl){
     showLoadingOverlay();
     try {
-        const img = await loadImage(imageUrl)
-        console.log("loaded image:", img);
+        const img = await loadFirstWorking(pinterestCandidates(imageUrl));
         board.addImage(img);
     } catch (err) {
-        console.error(err);
-        alert("Failed to load image.")
+        reportImageError(err, imageUrl);
     } finally {
         hideLoadingOverlay();
     }
@@ -26,29 +61,61 @@ async function tryAddImage(imageUrl){
 async function tryDropImage(imageUrl, mouseX, mouseY){
     showLoadingOverlay();
     try {
-        const img = await loadImage(imageUrl)
-        console.log("loaded image:", img);
+        const img = await loadFirstWorking(pinterestCandidates(imageUrl));
         const card = board.createImageCard(img);
         board.dropCard(card, mouseX, mouseY);
     } catch (err) {
-        console.error(err);
-        alert("Failed to load image.")
+        reportImageError(err, imageUrl);
     } finally {
-        hideLoadingOverlay()
+        hideLoadingOverlay();
     }
 }
 
 function loadImage(url){
     const attempt = (useCors) => new Promise((resolve, reject) => {
         const img = new Image();
+        const timer = setTimeout(() => {
+            img.onload = img.onerror = null;
+            reject(new ImageLoadError("timeout", url));
+        }, IMAGE_LOAD_TIMEOUT);
         if (useCors) img.crossOrigin = "anonymous";
-        img.onload = () => resolve(img);
-        img.onerror = () => reject(new Error("failed to load image"));
+        img.onload = () => { clearTimeout(timer); resolve(img); };
+        img.onerror = () => { clearTimeout(timer); reject(new ImageLoadError("load-failed", url)); };
         img.src = url;
     });
 
     if (!/^https?:/i.test(url) || needsProxy(url)) return attempt(false);
-    return attempt(true).catch(() => attempt(false));
+    // a timeout isn't a CORS problem, so don't wait through a second attempt
+    return attempt(true).catch((err) =>
+        err.kind === "timeout" ? Promise.reject(err) : attempt(false));
+}
+
+// Reads the HTTP status of a remote image. Returns null when the browser won't
+// let us see it (no CORS headers, network error), in which case we can't tell.
+async function probeStatus(url){
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), IMAGE_LOAD_TIMEOUT);
+    try {
+        const res = await fetch(url, { signal: ctrl.signal });
+        ctrl.abort(); // headers are enough, skip downloading the body
+        return res.status;
+    } catch {
+        return null;
+    } finally {
+        clearTimeout(timer);
+    }
+}
+
+// Used for user-added images only. Restoring saved cards and the aura proxy
+// keep using plain loadImage so startup doesn't make extra requests.
+async function loadImageChecked(url){
+    if (/^https?:/i.test(url)) {
+        const status = await probeStatus(url);
+        if (status !== null && status >= 400) {
+            throw new ImageLoadError("http-error", url, status);
+        }
+    }
+    return loadImage(url);
 }
 
 document.addEventListener("paste", (e) => {
@@ -58,6 +125,7 @@ document.addEventListener("paste", (e) => {
       if (item.type.startsWith("image/")) {
         const file = item.getAsFile();
         const reader = new FileReader();
+        reader.onerror = () => showError(IMAGE_ERRORS.unreadable);
         reader.onload = (event) => tryAddImage(event.target.result);
         reader.readAsDataURL(file);
         return;
@@ -106,16 +174,21 @@ dropZone.addEventListener("drop", (e) => {
 
     // DESKTOP IMGS — read as base64 (not URL.createObjectURL) so the
     // resulting src is durable and can actually be persisted/reloaded.
-    const files = e.dataTransfer.files
+    const files = e.dataTransfer.files;
     if (files.length > 0){
         for (const file of files){
-            if (!file.type.startsWith("image/")) continue;
+            if (!file.type.startsWith("image/")) {
+                showError("“" + file.name + "” isn’t an image",
+                        "Only image files (PNG, JPG, WebP, GIF…) can be added to the board.");
+                continue;
+            }
             const reader = new FileReader();
             reader.onload = (event) => tryDropImage(event.target.result, mouseX, mouseY);
+            reader.onerror = () => showError(IMAGE_ERRORS.unreadable);
             reader.readAsDataURL(file);
         }
-        return;
-    }
+    return;
+}
 
     // BROWSER IMGS — try HTML first to get the real img src
     const html = e.dataTransfer.getData("text/html");
@@ -124,23 +197,34 @@ dropZone.addEventListener("drop", (e) => {
         const doc = parser.parseFromString(html, "text/html");
         const img = doc.querySelector("img");
         if (img?.src && img.src.startsWith("http")) {
-            tryDropImage(upgradePinterestUrl(img.src), mouseX, mouseY);
+            tryDropImage(img.src, mouseX, mouseY);
             return;
         }
     }
-
     const imageUrl = e.dataTransfer.getData("text/uri-list");
-    if (imageUrl) tryDropImage(upgradePinterestUrl(imageUrl), mouseX, mouseY);
+    if (imageUrl) {
+        tryDropImage(imageUrl, mouseX, mouseY);
+    } else {
+        showError(IMAGE_ERRORS.notDroppable);
+    }
 });
 
-function upgradePinterestUrl(url) {
+// Pinterest: try the biggest version first, then step down, then the URL as given.
+function pinterestCandidates(url){
     try {
-        const u = new URL(url);
-        if (u.hostname.includes("pinimg.com")) {
-            return url.replace(/\/(\d+x\d*|\d+x)\//, "/originals/");
-        }
-    } catch {}
-    return url;
+        if (!/(^|\.)pinimg\.com$/i.test(new URL(url).hostname)) return [url];
+    } catch { return [url]; }
+    const swap = (size) => url.replace(/\/(originals|\d+x\d*)\//, "/" + size + "/");
+    return [...new Set([swap("originals"), swap("736x"), swap("564x"), swap("474x"), url])];
+}
+
+async function loadFirstWorking(urls){
+    let lastErr;
+    for (const u of urls){
+        try { return await loadImageChecked(u); }
+        catch (err) { lastErr = err; }
+    }
+    throw lastErr;
 }
 
 addButton.addEventListener("click", ()=> {

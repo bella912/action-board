@@ -32,3 +32,17 @@ function needsProxy(url){
     try { return NO_CORS_HOSTS.test(new URL(url).hostname); }
     catch { return false; }
 }
+
+// all user-facing error wording
+const IMAGE_ERRORS = {
+    offline:     { title: "You appear to be offline", detail: "Check your connection and try again." },
+    timeout:     { title: "The image took too long to load", detail: "The site may be slow. Try again." },
+    notFound: { title: "The site couldn't find that image", detail: "Download it from the page and drag the file in." },
+    forbidden:   { title: "The site refused to share that image", detail: "Download it from the page and drag the file in." },
+    rateLimited: { title: "That site is busy", detail: "Wait a minute and try again." },
+    serverError: { title: "The image's server is having problems", detail: "Try again in a few minutes." },
+    notAnImage:  { title: "That link might not be an image", detail: "Use “Copy image address”, or Download the image and drag the file in." },
+    blocked:     { title: "That image couldn't be loaded", detail: "The site may be blocking other sites from using it. Try again, or download and drag the image in." },
+    unreadable:  { title: "That image couldn't be read", detail: "It may be corrupted. Try another image." },
+    notDroppable: {title: "Nothing droppable was found", detail: "Try dragging the image itself, or download and drag the file in."}
+};

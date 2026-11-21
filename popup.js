@@ -41,6 +41,7 @@ const collapseBtn = document.getElementById("popup-collapse-btn");
 function setCollapsed(c){
     popupText.classList.toggle("collapsed", c);
     collapseBtn.setAttribute("aria-expanded", String(!c));
+    collapseBtn.setAttribute("data-tip", c ? "Expand details" : "Collapse details");
     collapseBtn.setAttribute("aria-label", c ? "Expand text" : "Collapse text");
 }
 collapseBtn.addEventListener("click", () => setCollapsed(!popupText.classList.contains("collapsed")));
@@ -220,10 +221,13 @@ function buildItemElement(item){
     checkbox.type = "checkbox";
     checkbox.classList.add("checklist-checkbox");
     checkbox.checked = item.done;
+    checkbox.dataset.tip = "Mark complete";
+    checkbox.dataset.tipPos = "bottom";
     checkbox.setAttribute("aria-label", "Mark step done");
 
     const label = document.createElement("span");
     label.classList.add("checklist-item-name");
+    label.title = "Click to edit";
     label.textContent = item.text;
     enableLiveEditing(label, {
         maxLines: CHECKLIST_MAX_LINES,
@@ -235,6 +239,8 @@ function buildItemElement(item){
     const deleteBtn = document.createElement("button");
     deleteBtn.classList.add("checklist-item-del-btn");
     deleteBtn.innerHTML = DELETE_ICON;
+    deleteBtn.dataset.tip = "Delete";
+    deleteBtn.dataset.tipPos = "bottom";
     deleteBtn.setAttribute("aria-label", "Delete step");
 
     itemElement.appendChild(checkbox);

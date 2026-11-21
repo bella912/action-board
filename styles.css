@@ -132,7 +132,7 @@
     --divider-header: #CFC6D8;                  /* under the checklist header + progress bar */
 
     /* Tooltips */
-    --tooltip-bg: rgba(0, 0, 0, 0.85);
+    --tooltip-bg: rgb(64, 65, 71);
     --tooltip-color: #fff;
 }
 
@@ -1490,58 +1490,29 @@ body {
    Only the "bottom" placement is used (data-tooltip-pos="bottom").
    Add top/left/right variants back here if you need them.
    ===================================================================== */
-.tooltip {
-    position: relative;
-    display: inline-block;
-    cursor: pointer;
-}
-
-/* bubble */
-.tooltip::after {
-    content: attr(data-tooltip);
-    position: absolute;
-    top: 105%;
-    left: 50%;
-    transform: translateX(-50%);
-    background: var(--tooltip-bg);
-    color: var(--tooltip-color);
-    padding: 6px 10px;
-    border-radius: 6px;
-    font-size: 13px;
-    line-height: 1.4;
-    max-width: 220px;
+#tip {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 2000;
     width: max-content;
-    white-space: normal;
+    max-width: 220px;
+
+    padding: 6px 6px;
+    border-radius: 6px;
+    background: #2b2b30;
+    color: var(--tooltip-color);
+    font: 400 10px/1.4 var(--font-body);
     text-align: center;
-}
-
-/* arrow */
-.tooltip::before {
-    content: "";
-    position: absolute;
-    top: 105%;
-    left: 50%;
-    transform: translate(-50%, -100%);
-    border: 6px solid transparent;
-    border-bottom-color: var(--tooltip-bg);
-}
-
-.tooltip::after,
-.tooltip::before {
-    opacity: 0;
+    white-space: pre-line;   /* \n makes a second line */
     pointer-events: none;
-    z-index: 10;
-    transition: opacity 0.15s ease; /* fast fade-out, no delay */
-}
+    opacity: 0;
+    transition: opacity 0.15s ease;
 
-.tooltip:hover::after,
-.tooltip:hover::before,
-.tooltip:focus-visible::after,
-.tooltip:focus-visible::before {
-    opacity: 1;
-    transition: opacity 0.3s ease;
-    transition-delay: 0.4s; /* only delay when appearing */
+    outline: .5px solid rgba(255, 255, 255, 0.471);
+    outline-offset: -1px;
 }
+#tip.visible { opacity: 1; }
 
 
 /* =====================================================================

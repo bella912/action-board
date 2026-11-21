@@ -49,6 +49,7 @@ collapseBtn.addEventListener("click", () => setCollapsed(!popupText.classList.co
 enableLiveEditing(popupTitle, {
     maxLines: TITLE_MAX_LINES,
     emptyText: NO_TITLE,
+    saveOnEnter: true,
     onSave: (val) => {
         if (!currentImageCard) return;
         currentImageCard.setTitle(val);
@@ -61,6 +62,7 @@ enableLiveEditing(popupTitle, {
 enableLiveEditing(popupDescription, {
     maxLines: DESCRIPTION_MAX_LINES,
     emptyText: NO_DESCRIPTION,
+    saveOnEnter: true,
     onSave: (val) => {
         if (!currentImageCard) return;
         currentImageCard.setDescription(val);

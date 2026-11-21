@@ -95,13 +95,17 @@ class ImageCard {
             this.applyAura();
             saveBoard();
         }
+        // Done trying. If nothing was found, the default pink fades in now.
+        this.element.classList.add("aura-ready");
     }
+
     applyAura(){
         const aura = this.data.aura;
         const color = Array.isArray(aura) ? aura[0] : aura; // old saves were [a, b]
         if (color) {
             this.element.style.setProperty("--aura-a", color);
             this.element.style.setProperty("--aura-b", color);
+            this.element.classList.add("aura-ready");
         } else {
             this.element.style.removeProperty("--aura-a");
             this.element.style.removeProperty("--aura-b");

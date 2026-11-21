@@ -31,10 +31,16 @@ function clampAxis(t, boardSize, viewSize) {
     return Math.min(max, Math.max(min, t));
 }
 
+const TITLE_BOOST_MAX = 2; // card is only 186px wide, so don't let text grow forever
+
 function applyView() {
     view.x = clampAxis(view.x, panBoard.offsetWidth, panViewport.clientWidth);
     view.y = clampAxis(view.y, panBoard.offsetHeight, panViewport.clientHeight);
     panBoard.style.transform = `translate(${view.x}px, ${view.y}px) scale(${view.z})`;
+
+    // zoomed out -> bigger title text (never smaller than normal when zoomed in)
+    const boost = Math.min(TITLE_BOOST_MAX, Math.max(1, 1 / view.z));
+    panBoard.style.setProperty("--title-boost", boost.toFixed(3));
 }
 
 function zoomAt(newZ, clientX, clientY) {

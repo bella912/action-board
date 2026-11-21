@@ -46,6 +46,11 @@ const OPACITY_MAX = 1.0;          // opacity when they match
 const EDGE_MATCH_RANGE = 0.7;     // RGB distance (0-1 scale) at which the match counts as "fully different"
 const EDGE_MATCH_INVERT = false;  // true = contrasting colors get MORE opacity
 
+// ---- white border: lighten the glow toward white ----
+const WHITE_EDGE_START = 0.70;    // edge brightness (lowest RGB channel) where whitening begins
+const WHITE_EDGE_MAX_CHROMA = 0.12; // border must be fairly neutral (not a pastel color)
+const WHITE_BLEND = 0.85;         // how far toward pure white the glow goes at a fully white border (0-1)
+
 // Hue preference multipliers (degrees). Tweak freely.
 const HUE_PREFERENCE = [
     { from: 345, to: 360, f: 1.0 },   // red / hot pink
@@ -227,6 +232,16 @@ function edgeMatch(rgb, edgeMean) {
     return 1 - Math.min(1, dist / EDGE_MATCH_RANGE);
 }
 
+
+// 0-1: how white the border is. 0 = not white, 1 = pure white.
+function edgeWhiteness(edgeMean) {
+    if (!edgeMean) return 0;
+    const lo = Math.min(...edgeMean);
+    const hi = Math.max(...edgeMean);
+    if (hi - lo > WHITE_EDGE_MAX_CHROMA) return 0; // tinted border, not white
+    return Math.min(1, Math.max(0, (lo - WHITE_EDGE_START) / (1 - WHITE_EDGE_START)));
+}
+
 // Takes the picked color (r, g, b in 0-1), pulls it toward a lighter, more
 // moderate spot in HSV (hue is never touched), and sets opacity from how
 // close the ORIGINAL pick was to the edge average.
@@ -237,7 +252,14 @@ function glowColor([r, g, b], edgeMean = null) {
     v += (VALUE_TARGET - v) * VALUE_PULL;
     if (s >= SAT_PULL_MIN_S) s += (SAT_TARGET - s) * SAT_PULL;
 
-    const [nr, ng, nb] = hsvToRgb(h, s, v);
+    let [nr, ng, nb] = hsvToRgb(h, s, v);
+
+    // white border -> push the glow toward white
+    const white = edgeWhiteness(edgeMean) * WHITE_BLEND;
+    nr += (1 - nr) * white;
+    ng += (1 - ng) * white;
+    nb += (1 - nb) * white;
+
     const c = (x) => Math.round(Math.min(1, Math.max(0, x)) * 255);
 
     let t = edgeMatch(raw, edgeMean);
@@ -246,3 +268,4 @@ function glowColor([r, g, b], edgeMean = null) {
 
     return `rgba(${c(nr)}, ${c(ng)}, ${c(nb)}, ${alpha.toFixed(2)})`;
 }
+

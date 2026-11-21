@@ -151,7 +151,9 @@
 
 body {
     margin: 0;
-    min-height: 100vh;
+    height: 100vh;
+    height: 100dvh;    
+    overflow: hidden;    /* the board pans/zooms, the page doesn't scroll */
     display: flex;
     flex-direction: column;
     font-family: var(--font-body);
@@ -305,9 +307,6 @@ body {
     min-width: 100%;      /* but stay centered when they're narrower than the viewport */
     position: relative; /* drag.js positions the dragged card against this */
     flex: 1 0 auto;
-    height: 100vh;
-    height: 100dvh;
-    overflow: hidden;
     box-sizing: border-box;
     display: flex;
     flex-direction: row;
@@ -335,7 +334,7 @@ body {
     inset: calc(var(--header-height) + 12px) 12px 12px 12px;
     border: 2px dashed var(--drop-border);
     border-radius: 32px;
-    background: rgba(255, 255, 255, 0.25);
+    background: rgba(255, 255, 255, 0.685);
     opacity: 0;
     pointer-events: none;
     transition: opacity 0.25s ease;
@@ -437,6 +436,8 @@ body {
     transform: scale(var(--card-hover-scale));
     box-shadow: var(--card-lift), var(--aura-outer-hover);
 }
+/* no glow until the real color is known */
+.img-wrapper:not(.aura-ready) { --_a: transparent; }
 
 .img-wrapper::after {
     content: "";
@@ -446,6 +447,7 @@ body {
     border-radius: inherit;
     box-shadow: var(--aura-inner);
     pointer-events: none;
+    transition: box-shadow 0.3s ease;
 }
 
 .img-wrapper[data-state="dragging"] {
@@ -534,8 +536,7 @@ body {
     text-overflow: ellipsis;
 
     box-sizing: border-box;
-    width: 124px;
-    max-width: 100%;
+
     margin: 0;
     padding: 0;
 
@@ -543,8 +544,16 @@ body {
     pointer-events: none; /* clicks fall through to the card, which opens the popup */
     text-align: center;
     color: white;
-    font: 400 var(--card-title-size)/1 var(--font-body);
+    
     text-shadow: 0 1px 4px rgba(0, 0, 0, 0.25);
+/* 
+    width: 124px;
+    max-width: 100%;
+    font: 400 var(--card-title-size)/1 var(--font-body); */
+
+    width: calc(124px * var(--title-boost, 1));
+    max-width: 80%;
+    font: 400 calc(var(--card-title-size) * var(--title-boost, 1))/1 var(--font-body);
 
     overflow-wrap: break-word;
     word-break: break-word;

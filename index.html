@@ -4,7 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Action-Board</title>
-    <link rel = "stylesheet" href="styles.css">
+    <link rel = "stylesheet" href="css/styles.css">
     <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Nunito:wght@400;600&family=Plus+Jakarta+Sans:wght@500;600&family=Space+Mono:wght@400;700&display=swap">
     <link href="https://fonts.googleapis.com/css2?family=Playwrite+IT+Trad:wght@100..400&display=swap" rel="stylesheet">
     <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -77,6 +77,15 @@
     </div>
     <div id="board-viewport">
         <div id="board"></div>
+        <div id="empty-state" aria-hidden="true">
+            <div class="empty-state" aria-hidden="true">
+                <div class="empty-state-heading">
+                    <div class="empty-state-icon"><i class="ti ti-photo-plus"></i></div>
+                    <h2>Your board is empty</h2>
+                </div>
+                <p>Drag an image here, paste one, or press + to add from a link.</p>
+            </div>
+        </div>
     </div>
     <div id="notification-center"></div>
     <div id="popup-backdrop">
@@ -118,17 +127,17 @@
     </div>
     <div id="loading-overlay"></div>
     <button id="add-button"data-tip="import from link" data-tip-pos="top">+</button>
-    <script src="constraints.js"></script>
-    <script src="zoomPan.js"></script>
-    <script src="layoutAnimation.js"></script>
-    <script src="drag.js"></script>
-    <script src="notifications.js"></script>
-    <script src="aura.js"></script>
-    <script src="imageCard.js"></script>
-    <script src="board.js"></script>
-    <script src="persistence.js"></script>
-    <script src="tooltip.js"></script>
-    <script src="main.js"></script>
-    <script src="popup.js"></script>
+    <script src="js/core/constraints.js"></script>
+    <script src="js/board/zoomPan.js"></script>
+    <script src="js/board/layoutAnimations.js"></script>
+    <script src="js/board/drag.js"></script>
+    <script src="js/ui/notifications.js"></script>
+    <script src="js/util/aura.js"></script>
+    <script src="js/board/imageCard.js"></script>
+    <script src="js/board/board.js"></script>
+    <script src="js/core/persistence.js"></script>
+    <script src="js/ui/tooltip.js"></script>
+    <script src="js/core/main.js"></script>
+    <script src="js/ui/popup.js"></script>
 </body>
 </html>

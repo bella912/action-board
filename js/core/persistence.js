@@ -27,6 +27,7 @@ function serializeBoard(boardInstance){
 
 function saveBoard(){
     if (typeof board === "undefined" || !board) return;
+    updateEmptyState();
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
     try {

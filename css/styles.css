@@ -1568,6 +1568,63 @@ body.is-reordering * {
 #tip.visible { opacity: 1; }
 
 
+/* empty state: centered hint, only visible while the board has no cards */
+#empty-state {
+    position: absolute;
+    inset: 0;
+    z-index: 0;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 10px;
+    text-align: center;
+    pointer-events: none;   /* drops, pans and zooms pass straight through */
+    opacity: 0;
+    transform: translateY(6px);
+    transition: opacity 0.3s ease, transform 0.3s ease;
+}
+#empty-state.visible {
+    opacity: 1;
+    transform: none;
+}
+/* the drop-zone overlay takes over while dragging a file in */
+#board-viewport:has(#board.drag-over) #empty-state { opacity: 0; }
+
+.empty-state-heading {
+    display: flex;
+    flex-direction: row;
+    align-items: center;
+    gap: 10px;
+    margin-bottom: 3px;
+}
+
+.empty-state-icon {
+    width: 30px;
+    height: 30px;
+    border-radius: 50%;
+    background: var(--avatar-gradient);
+    outline: 1px solid white;
+    color: rgba(0, 0, 0, 0.259);
+    font-size: 15px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+}
+
+#empty-state h2 {
+    margin: 0;
+    font: 400 20px/24px var(--font-heading);
+    letter-spacing: 2px;
+    color: var(--ink);
+}
+#empty-state p {
+    margin: 0;
+    max-width: 280px;
+    font: 400 15px/22px var(--font-body);
+    color: var(--text-soft);
+}
+
 /* =====================================================================
    10. UTILITIES
    ===================================================================== */

@@ -10,6 +10,12 @@ const appData = {
     columns: columns,
 };
 
+// EMPTY STATE
+function updateEmptyState(){
+    const hasCards = board.columns.some(col => col.cards.length > 0);
+    document.getElementById("empty-state").classList.toggle("visible", !hasCards);
+}
+
 class ImageLoadError extends Error {
     constructor(kind, url, status = null){
         super("Image load failed: " + kind + (status ? " (" + status + ")" : ""));
@@ -419,4 +425,5 @@ document.addEventListener("keydown", (e) => {
 // Restore from localStorage on startup, if anything was saved.
 (async () => {
     await loadBoard(board);
+    updateEmptyState();
 })();

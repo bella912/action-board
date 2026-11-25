@@ -17,6 +17,7 @@ const percentEl = document.getElementById("checklist-percent");
 const headerContentEl = document.querySelector(".header-content");
 
 const DELETE_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6 6 18"/><path d="m6 6 12 12"/></svg>';
+const HANDLE_ICON = '<svg viewBox="0 0 12 12" fill="currentColor"><circle cx="3.5" cy="3.5" r="1.4"/><circle cx="8.5" cy="3.5" r="1.4"/><circle cx="3.5" cy="8.5" r="1.4"/><circle cx="8.5" cy="8.5" r="1.4"/></svg>';
 
 let currentTier = null;
 let currentImageCard = null;
@@ -219,6 +220,13 @@ function buildItemElement(item){
     itemElement.classList.add("checklist-item");
     itemElement.dataset.id = item.id;
 
+    const handle = document.createElement("span");
+    handle.classList.add("checklist-item-handle");
+    handle.innerHTML = HANDLE_ICON;
+    handle.dataset.tip = "Drag to reorder";
+    handle.dataset.tipPos = "bottom";
+    handle.setAttribute("aria-label", "Drag to reorder");
+
     const checkbox = document.createElement("input");
     checkbox.type = "checkbox";
     checkbox.classList.add("checklist-checkbox");
@@ -245,6 +253,7 @@ function buildItemElement(item){
     deleteBtn.dataset.tipPos = "bottom";
     deleteBtn.setAttribute("aria-label", "Delete step");
 
+    itemElement.appendChild(handle);  
     itemElement.appendChild(checkbox);
     itemElement.appendChild(label);
     itemElement.appendChild(deleteBtn);
@@ -258,6 +267,126 @@ function renderChecklist(){
     for (const item of items){
         checklistItemsEl.appendChild(buildItemElement(item));
     }
+}
+
+// CHECKLIST REORDER
+checklistItemsEl.addEventListener("pointerdown", (e) => {
+    const handle = e.target.closest(".checklist-item-handle");
+    if (!handle || e.button !== 0 || !currentImageCard) return;
+    startReorder(e, handle, handle.closest(".checklist-item"));
+});
+
+function startReorder(e, handle, row) {
+    // finish any open edit first so row heights are final before measuring
+    if (document.activeElement?.matches?.("textarea")) document.activeElement.blur();
+
+    const card = currentImageCard;
+    const rows = [...checklistItemsEl.children];
+    const from = rows.indexOf(row);
+    if (from === -1 || rows.length < 2) return;
+
+    const gap = parseFloat(getComputedStyle(checklistItemsEl).rowGap) || 0;
+    const mids = rows.map(r => r.offsetTop + r.offsetHeight / 2); // original slots
+    const shiftBy = row.offsetHeight + gap;
+    const startY = e.clientY;
+    const startScroll = checklistItemsEl.scrollTop;
+    let lastY = e.clientY, to = from, speed = 0, raf = 0;
+
+    handle.setPointerCapture(e.pointerId);
+    row.classList.add("reordering");
+    document.body.classList.add("is-reordering");
+
+    function layout() {
+        const dy = (lastY - startY) + (checklistItemsEl.scrollTop - startScroll);
+        row.style.translate = `0 ${dy}px`;
+
+        // final index = how many other rows the dragged row's center has passed
+        const center = mids[from] + dy;
+        to = rows.filter((r, i) => i !== from && mids[i] < center).length;
+
+        rows.forEach((r, i) => {
+            if (i === from) return;
+            let shift = 0;
+            if (to > from && i > from && i <= to) shift = -shiftBy;
+            else if (to < from && i >= to && i < from) shift = shiftBy;
+            r.style.translate = shift ? `0 ${shift}px` : "";
+        });
+    }
+
+    function tick() {
+        if (!speed) { raf = 0; return; }
+        checklistItemsEl.scrollTop += speed;
+        layout();
+        raf = requestAnimationFrame(tick);
+    }
+
+    function onMove(ev) {
+        lastY = ev.clientY;
+        layout();
+        const box = checklistItemsEl.getBoundingClientRect();
+        const EDGE = 30;
+        if (lastY < box.top + EDGE)         speed = -Math.min(12, Math.ceil((box.top + EDGE - lastY) / 3));
+        else if (lastY > box.bottom - EDGE) speed =  Math.min(12, Math.ceil((lastY - (box.bottom - EDGE)) / 3));
+        else speed = 0;
+        if (speed && !raf) raf = requestAnimationFrame(tick);
+    }
+
+    function finish(cancel) {
+        handle.removeEventListener("pointermove", onMove);
+        handle.removeEventListener("pointerup", onUp);
+        handle.removeEventListener("pointercancel", onCancel);
+        cancelAnimationFrame(raf);
+        raf = 0; speed = 0;
+
+        const target = (cancel || currentImageCard !== card) ? from : to;
+
+        // FIRST: where everything is right now (includes the drag offsets)
+        const first = new Map(rows.map(r => [r, r.getBoundingClientRect()]));
+
+        // drop all offsets instantly
+        rows.forEach(r => { r.style.transition = "none"; r.style.translate = ""; });
+        row.classList.remove("reordering");
+        document.body.classList.remove("is-reordering");
+
+        if (target !== from) {
+            const list = card.data.checklist;
+            const [moved] = list.splice(from, 1);
+            list.splice(target, 0, moved);
+            const others = rows.filter(r => r !== row);
+            checklistItemsEl.insertBefore(row, others[target] || null);
+            saveBoard();
+
+            const id = moved.id;
+            pushUndo(() => {
+                const l = card.data.checklist;
+                const i = l.findIndex(x => x.id === id);
+                if (i !== -1) { const [it] = l.splice(i, 1); l.splice(from, 0, it); }
+                if (currentImageCard === card) renderChecklist();
+                saveBoard();
+            });
+        }
+
+        void checklistItemsEl.offsetWidth;
+        rows.forEach(r => { r.style.transition = ""; });
+
+        // LAST + INVERT + PLAY: slide every row from where it was to where it is
+        if (!prefersReducedMotion()) {
+            for (const r of rows) {
+                const dy = first.get(r).top - r.getBoundingClientRect().top;
+                if (Math.abs(dy) < 1) continue;
+                r.animate(
+                    [{ transform: `translateY(${dy}px)` }, { transform: "none" }],
+                    { duration: 200, easing: "cubic-bezier(0.22, 1, 0.36, 1)" }
+                );
+            }
+        }
+    }
+
+    const onUp = () => finish(false);
+    const onCancel = () => finish(true);
+    handle.addEventListener("pointermove", onMove);
+    handle.addEventListener("pointerup", onUp);
+    handle.addEventListener("pointercancel", onCancel);
 }
 
 checklistItemsEl.addEventListener("click", function(e){

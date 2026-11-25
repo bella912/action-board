@@ -420,7 +420,8 @@ body {
     border-radius: var(--card-radius);
     background: var(--glass-card);
     box-shadow: var(--card-lift), var(--aura-outer);
-    transition: transform 0.3s ease, box-shadow 0.3s ease;
+    transition: transform 0.3s ease, box-shadow 0.3s ease,
+            translate 0.3s cubic-bezier(0.22, 1, 0.36, 1);
     -webkit-user-select: none;
     user-select: none;
     -webkit-user-drag: none;
@@ -1057,13 +1058,15 @@ body {
 }
 
 .checklist-item {
+    position: relative;
     flex: none;
     display: flex;
     align-items: center;
     gap: calc(11 * var(--u));
     padding: calc(7 * var(--u)) calc(8 * var(--u)) calc(7 * var(--u)) calc(11 * var(--u));
     border-radius: calc(12 * var(--u));
-    transition: background 0.15s ease, box-shadow 0.15s ease;
+    transition: background 0.15s ease, box-shadow 0.15s ease,
+        translate 0.2s cubic-bezier(0.22, 1, 0.36, 1);
 }
 
 /* hover / keyboard focus: the row gets whiter... */
@@ -1180,6 +1183,47 @@ body {
 }
 @media (hover: none) {
     .checklist-item-del-btn { opacity: 1; } /* no hover on touch screens */
+}
+
+/* reorder handle: lives in the row's left padding, appears on hover */
+.checklist-item-handle {
+    position: absolute;
+    left: 0;
+    top: 0;
+    bottom: 0;
+    width: calc(11 * var(--u));
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    color: var(--accent-soft);
+    cursor: grab;
+    opacity: 0;
+    touch-action: none;
+    user-select: none;
+    transition: opacity 0.15s ease, color 0.15s ease;
+}
+.checklist-item-handle svg {
+    width: calc(8 * var(--u));
+    height: calc(8 * var(--u));
+}
+.checklist-item:hover .checklist-item-handle,
+.checklist-item.reordering .checklist-item-handle { opacity: 1; }
+.checklist-item-handle:hover { color: var(--accent-deep); }
+@media (hover: none) {
+    .checklist-item-handle { opacity: 1; }
+}
+
+/* the row being dragged */
+.checklist-item.reordering {
+    z-index: 2;
+    background: rgba(255, 255, 255, 0.75);
+    box-shadow: 0 calc(6 * var(--u)) calc(16 * var(--u)) rgba(117, 119, 202, 0.22);
+    transition: none;   /* follows the pointer with no lag */
+}
+body.is-reordering,
+body.is-reordering * {
+    cursor: grabbing !important;
+    user-select: none;
 }
 
 /* footer with the add button */

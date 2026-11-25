@@ -11,7 +11,7 @@
     membership. DOM structure is kept in sync as a side effect of mutating
     `cards`, never the other way around.
 */
-const MAX_COLUMN_HEIGHT = 750; /*old:750*/
+const MAX_COLUMN_HEIGHT = 1500; /*old:750*/
 const MAX_COLUMNS = 8;
 
 class Board {

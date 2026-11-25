@@ -15,6 +15,8 @@ function makeDraggable(imageCard, board){
     let originalParent; //DOM fallback
     let orginalNextSibling;
     let offsetX, offsetY; 
+
+    let dragHeight;
     
 
     // Handle MOUSE-DOWN
@@ -89,6 +91,7 @@ function makeDraggable(imageCard, board){
     function endDrag(e){
         state = "idle";
         withLayoutAnimation(() => {
+            clearDropPreview({instant: true});
             const dropped = board.dropCard(imageCard, e.clientX, e.clientY, originalColumn);
             resetDragStyles();
             if (!dropped) restoreOriginalPosition();
@@ -116,17 +119,19 @@ function makeDraggable(imageCard, board){
         }
     }
 
-    function dragELement(e){
+    function dragELement(e){  
         const boardRect = board.board.getBoundingClientRect();
         const z = viewZoom();
         element.style.left = ((e.clientX - boardRect.left) / z - offsetX) + "px";
         element.style.top  = ((e.clientY - boardRect.top)  / z - offsetY) + "px";
+        updateDropPreview(e.clientX, e.clientY, dragHeight)
     }
 
     function beginDrag(e){
         e.preventDefault();
         state = "dragging";
         withLayoutAnimation(() => {
+            dragHeight = element.offsetHeight;
             originalImageState = element.dataset.state;
             originalColumn = board.getColumnOf(imageCard);
             originalParent = element.parentElement;
@@ -151,5 +156,6 @@ function makeDraggable(imageCard, board){
             element.style.top  = ((e.clientY - boardRect.top)  / z - offsetY) + 'px';
             element.style.zIndex = 1000;
         }, { exclude: element });
+        updateDropPreview(e.clientX, e.clientY, dragHeight)
     }
 }

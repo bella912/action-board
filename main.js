@@ -63,10 +63,14 @@ async function tryDropImage(imageUrl, mouseX, mouseY){
     try {
         const img = await loadFirstWorking(pinterestCandidates(imageUrl));
         const card = board.createImageCard(img);
-        board.dropCard(card, mouseX, mouseY);
+        withLayoutAnimation(() => {
+            clearDropPreview({ instant: true });
+            board.dropCard(card, mouseX, mouseY);
+        });
     } catch (err) {
         reportImageError(err, imageUrl);
     } finally {
+        clearDropPreview(); // no-op on success; closes the gap if loading failed
         hideLoadingOverlay();
     }
 }
@@ -159,11 +163,12 @@ document.addEventListener("drop", (e) => {
 dropZone.addEventListener("dragover", (e) => {
     e.preventDefault();
     boardElement.classList.add("drag-over");
+    updateDropPreview(e.clientX, e.clientY);
 });
 dropZone.addEventListener("dragleave", (e) => {
     if (!dropZone.contains(e.relatedTarget)) {
         boardElement.classList.remove("drag-over");
-    }
+        clearDropPreview();    }
 });
 
 dropZone.addEventListener("drop", (e) => {

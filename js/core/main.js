@@ -5,11 +5,6 @@ const board = new Board(boardElement, columns);
 const dropZone = document.getElementById("board-viewport");
 const IMAGE_LOAD_TIMEOUT = 15000;
 
-const appData = {
-    board: board,
-    columns: columns,
-};
-
 // EMPTY STATE
 function updateEmptyState(){
     const hasCards = board.columns.some(col => col.cards.length > 0);

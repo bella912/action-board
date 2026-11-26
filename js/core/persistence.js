@@ -111,7 +111,7 @@ function downloadBoard(){
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-    showNotification("Board saved to file (" + cardCount + (cardCount === 1 ? " card)" : " cards)"), null, "save");
+    showNotification("Board saved to file (" + cardCount + (cardCount === 1 ? " card)" : " cards)"), null);
 }
 
 document.addEventListener("keydown", (e) => {

@@ -1,11 +1,17 @@
+const STATE = {
+    PENDING: "pending",
+    DRAGGING: "dragging",
+    IDLE: "idle",
+};
+
 function makeDraggable(imageCard, board){
     const element = imageCard.element;
     const SCALE_FACTOR = 1.3; // for dragging state
-    const HOLD_DELAY = 200; // ms hold before it counts as drag
-    const MOVE_THRESHOLD = 5; // px movement before it counts as drag
+    const HOLD_DELAY = 250; // ms hold before it counts as drag
+    const MOVE_THRESHOLD = 15; // px movement before it counts as drag
 
     // let isDragging = false;
-    let state = "idle"; // idle | pending | dragging
+    let state = STATE.IDLE; // idle | pending | dragging
     let holdTimer = null;
     let startX, startY; 
     let downEvent = null;
@@ -13,7 +19,7 @@ function makeDraggable(imageCard, board){
     let originalImageState;
     let originalColumn; 
     let originalParent; //DOM fallback
-    let orginalNextSibling;
+    let originalNextSibling;
     let offsetX, offsetY; 
 
     let dragHeight;
@@ -24,9 +30,9 @@ function makeDraggable(imageCard, board){
         if (e.button !== 0) return; // left button only; right button pans the board
         if (e.target.tagName === "BUTTON") return;
         if (e.target.closest("button, textarea")) return; // ignore buttons + the title input
-        if (state !== "idle") return; //ignore re-entrant mousedown
+        if (state !== STATE.IDLE) return; //ignore re-entrant mousedown
         
-        state = "pending"; //update state
+        state = STATE.PENDING; //update state
         startX = e.clientX; 
         startY = e.clientY 
         downEvent = e;
@@ -34,18 +40,18 @@ function makeDraggable(imageCard, board){
         // begin drag after holding for HOLD_DELAY
         holdTimer = setTimeout(() => {
             holdTimer = null;
-            if (state === "pending") beginDrag(downEvent);
+            if (state === STATE.PENDING) beginDrag(downEvent);
         }, HOLD_DELAY) ;
     });
 
     // Handle MOUSE-MOVE
     document.addEventListener("mousemove", (e) => {
         // begin drag if mouse moves beyond threshold while holding
-        if (state === "dragging"){
-            dragELement(e);
+        if (state === STATE.DRAGGING){
+            dragElement(e);
             return;
         }
-        if (state == "pending"){
+        if (state === STATE.PENDING){
             const dx = e.clientX - startX;
             const dy = e.clientY - startY;
             if (Math.hypot(dx, dy) > MOVE_THRESHOLD) {
@@ -58,14 +64,14 @@ function makeDraggable(imageCard, board){
     // Handle MOUSE-UP
     document.addEventListener("mouseup", (e)=> {
         // drag + drop 
-        if (state === "dragging"){
+        if (state === STATE.DRAGGING){
             endDrag(e);
             return;
         }
         // image click
-        if (state === "pending"){
+        if (state === STATE.PENDING){
             clearHoldTimer();
-            state = "idle";
+            state = STATE.IDLE;
             openPopup(imageCard);
         }
     });
@@ -74,9 +80,9 @@ function makeDraggable(imageCard, board){
     // Safety net: if the mouse leaves the window while pending (e.g. dragged
     // off-screen fast, or released outside the document), don't get stuck.
     window.addEventListener("blur", () => {
-        if (state === "pending") {
+        if (state === STATE.PENDING) {
             clearHoldTimer();
-            state = "idle";
+            state = STATE.IDLE;
         }
     });
 
@@ -89,7 +95,7 @@ function makeDraggable(imageCard, board){
 
 
     function endDrag(e){
-        state = "idle";
+        state = STATE.IDLE;
         withLayoutAnimation(() => {
             clearDropPreview({instant: true});
             const dropped = board.dropCard(imageCard, e.clientX, e.clientY, originalColumn);
@@ -109,17 +115,17 @@ function makeDraggable(imageCard, board){
     }
 
     function restoreOriginalPosition() {
-        if (orginalNextSibling) {
+        if (originalNextSibling) {
             originalParent.insertBefore(
                 element,
-                orginalNextSibling
+                originalNextSibling
             );
         } else {
             originalParent.appendChild(element);
         }
     }
 
-    function dragELement(e){  
+    function dragElement(e){  
         const boardRect = board.board.getBoundingClientRect();
         const z = viewZoom();
         element.style.left = ((e.clientX - boardRect.left) / z - offsetX) + "px";
@@ -129,18 +135,18 @@ function makeDraggable(imageCard, board){
 
     function beginDrag(e){
         e.preventDefault();
-        state = "dragging";
+        state = STATE.DRAGGING;
         withLayoutAnimation(() => {
             dragHeight = element.offsetHeight;
             originalImageState = element.dataset.state;
             originalColumn = board.getColumnOf(imageCard);
             originalParent = element.parentElement;
-            orginalNextSibling = element.nextSibling;
+            originalNextSibling = element.nextSibling;
             element.dataset.prevState = element.dataset.state;
 
             const elementRect = element.getBoundingClientRect();
             const boardRect = board.board.getBoundingClientRect();
-            element.dataset.state = "dragging";
+            element.dataset.state = STATE.DRAGGING;
 
             const z = viewZoom();
             offsetX = (e.clientX - elementRect.left) * SCALE_FACTOR / z;

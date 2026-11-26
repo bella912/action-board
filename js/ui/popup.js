@@ -2,7 +2,6 @@ const popupBackdrop = document.getElementById("popup-backdrop");
 const popupContent = document.getElementById("popup-content");
 const popupTitle = document.getElementById("popup-title");
 const popupDescription = document.getElementById("popup-description");
-const popupHeader = document.getElementById("popup-checklist-header");
 const popupImgCard = document.getElementById("popup-img-card");
 const popupImg = document.getElementById("popup-img");
 const addBtn = document.getElementById("checklist-add-btn");
@@ -36,7 +35,7 @@ if (document.fonts) {
 }
 
 headerTextEl.textContent = "Getting Started";
-popupText = document.getElementById("popup-text");
+const popupText = document.getElementById("popup-text");
 
 const collapseBtn = document.getElementById("popup-collapse-btn");
 function setCollapsed(c){

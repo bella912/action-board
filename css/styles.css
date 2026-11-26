@@ -106,7 +106,7 @@
        1 unit (--u) = 1px on a 1280x799 screen; the clamp keeps it from getting
        tiny or huge. Make the modal bigger or smaller by changing --modal-height
        and --modal-pane-width (design pixels), or scale everything by raising --u. */
-    --u: clamp(0.6px, min(0.078125vw, 0.12516vh), 1.6px);
+    --u: clamp(0.85px, min(0.078125vw, 0.12516vh), 1.6px);
     --modal-height: calc(450 * var(--u));
     --modal-pane-width: calc(350 * var(--u));  /* checklist pane; image pane width comes from the card's aspect */
     --modal-radius: calc(24 * var(--u));
@@ -217,6 +217,7 @@ body {
 
 /* info button (round "?" on the left) */
 #info-btn {
+    flex: none;
     width: 28px;
     height: 28px;
     padding: 0;
@@ -744,13 +745,8 @@ body {
 }
 
 /* =====================================================================
-   POPUP TEXT (style A + collapse both)
-   Paste into styles.css, section 6, REPLACING everything from the comment
-   "Title + description are click-to-edit" down to and including the
-   "#popup-text .editing-input" rule. Keep the existing #popup-text rule, but
-   change its gap to 0 (the spacing now lives in #popup-fields-inner).
-
-   Structure (index.html):
+   POPUP TEXT
+    Structure (index.html):
      #popup-text
        #popup-collapse-btn
        #popup-fields > #popup-fields-inner > .pfield x2
@@ -919,7 +915,8 @@ body {
 #popup-checklist-card {
     position: relative;
     z-index: 1;
-    flex: none;
+    flex: 0 1 auto;
+     min-width: calc(240 * var(--u));
     box-sizing: border-box;
     width: var(--modal-pane-width);
     height: var(--modal-height);

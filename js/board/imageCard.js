@@ -96,7 +96,25 @@ class ImageCard {
             saveBoard();
         }
         // Done trying. If nothing was found, the default pink fades in now.
-        this.element.classList.add("aura-ready");
+        this.revealAura();
+    }
+
+    // Waits two frames so the card paints once with no glow before the class is
+    // added. Without that, the browser has nothing to transition from and the
+    // glow pops in instead of fading.
+    // instant = true skips the wait (used for cards restored from a save).
+    revealAura(instant = false){
+        if (instant) {
+            this._revealPending = false;
+            this.element.classList.add("aura-ready");
+            return;
+        }
+        if (this.element.classList.contains("aura-ready") || this._revealPending) return;
+        this._revealPending = true;
+        requestAnimationFrame(() => requestAnimationFrame(() => {
+            this.element.classList.add("aura-ready");
+            this._revealPending = false;
+        }));
     }
 
     applyAura(){
@@ -105,7 +123,7 @@ class ImageCard {
         if (color) {
             this.element.style.setProperty("--aura-a", color);
             this.element.style.setProperty("--aura-b", color);
-            this.element.classList.add("aura-ready");
+            this.revealAura();
         } else {
             this.element.style.removeProperty("--aura-a");
             this.element.style.removeProperty("--aura-b");
@@ -157,19 +175,6 @@ class ImageCard {
         return button;
     }
 
-    // createEditButton() {
-    //     const button = document.createElement("button");
-    //     button.innerHTML = 
-    //         '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-maximize-icon lucide-maximize"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
-    //     button.classList.add("overlay-btn");
-    //     button.classList.add("overlay-edit-btn");
-    //     button.addEventListener("mousedown", (e) => {
-    //         e.stopPropagation();
-    //         openPopup(this);
-    //     });
-    //     return button;
-    // }
-
     createDeleteButton() {
         const button = document.createElement("button");
         button.innerHTML = 
@@ -203,20 +208,6 @@ class ImageCard {
             }
             saveBoard();
         }, "Image deleted");
-    }
-
-
-    createExpandButton() {
-        const button = document.createElement("button");
-        button.innerHTML = 
-            '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-maximize-icon lucide-maximize"><path d="M8 3H5a2 2 0 0 0-2 2v3"/><path d="M21 8V5a2 2 0 0 0-2-2h-3"/><path d="M3 16v3a2 2 0 0 0 2 2h3"/><path d="M16 21h3a2 2 0 0 0 2-2v-3"/></svg>';
-        button.classList.add("overlay-btn");
-        button.classList.add("overlay-view-btn");
-        button.addEventListener("mousedown", (e) => {
-            e.stopPropagation();
-            openPopup(this);
-        });
-        return button;
     }
 
     setTitle(titleText){
@@ -267,7 +258,8 @@ class ImageCard {
             aura: this.data.aura,
         };
     }
-     applyData(saved){
+
+    applyData(saved){
         if (!saved) return;
 
         this.data.id = saved.id || this.data.id;
@@ -284,6 +276,7 @@ class ImageCard {
         if (saved.aura) {
             this.data.aura = saved.aura;
             this.applyAura();
+            this.revealAura(true);
         }
 
         if (saved.state) {

@@ -1,3 +1,9 @@
+import { enableLiveEditing, pushUndo  } from "../core/main.js";
+import { TITLE_MAX_LINES, NO_TITLE, NO_DESCRIPTION, DESCRIPTION_MAX_LINES, CHECKLIST_MAX_LINES, PROGRESS_TIERS } from "../core/constraints.js";
+import { saveBoard  } from "../core/persistence.js";
+import { prefersReducedMotion } from '../board/layoutAnimations.js'
+
+
 const popupBackdrop = document.getElementById("popup-backdrop");
 const popupContent = document.getElementById("popup-content");
 const popupTitle = document.getElementById("popup-title");
@@ -19,7 +25,7 @@ const DELETE_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"
 const HANDLE_ICON = '<svg viewBox="0 0 12 12" fill="currentColor"><circle cx="3.5" cy="3.5" r="1.4"/><circle cx="8.5" cy="3.5" r="1.4"/><circle cx="3.5" cy="8.5" r="1.4"/><circle cx="8.5" cy="8.5" r="1.4"/></svg>';
 
 let currentTier = null;
-let currentImageCard = null;
+export let currentImageCard = null;
 
 // The label notch in each field's border needs the label's width.
 function measureFieldLabels(){
@@ -94,7 +100,7 @@ function addChecklistItem(afterItem = null){
     row.querySelector(".checklist-item-name")._startEditing();
 }
 
-function applyPopupAura(card){
+export function applyPopupAura(card){
     const aura = card.data.aura;
     const color = Array.isArray(aura) ? aura[0] : aura;
     if (color) {
@@ -106,7 +112,7 @@ function applyPopupAura(card){
     }
 }
 
-function openPopup(imageCard){
+export function openPopup(imageCard){
     currentImageCard = imageCard;
     applyPopupAura(imageCard);
     imageCard.setState("titling");

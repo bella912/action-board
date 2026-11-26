@@ -1,3 +1,6 @@
+import { loadImage, updateEmptyState, board  } from "./main.js";
+import { showError, showNotification } from "../ui/notifications.js";
+
 // PERSISTENCE
 // Board model -> localStorage, and back. Keep this file dumb: it only
 // knows about the plain-data shape (columns of card.toData()), never the
@@ -9,7 +12,6 @@ const STORAGE_KEY = "visionboard-data";
 const SAVE_DEBOUNCE_MS = 400;
 let saveTimer = null;
 const RESTORE_ATTEMPTS = 3;
-const BACKUP_KEY = "visionboard-data-backup";
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
 
 async function loadImageWithRetry(src){
@@ -25,7 +27,7 @@ function serializeBoard(boardInstance){
     return boardInstance.columns.map(col => col.cards.map(card => card.toData()));
 }
 
-function saveBoard(){
+export function saveBoard(){
     if (typeof board === "undefined" || !board) return;
     updateEmptyState();
     clearTimeout(saveTimer);
@@ -47,7 +49,7 @@ function saveBoard(){
 }
 
 // Returns true if a saved board was found and restored.
-async function loadBoard(boardInstance){
+export async function loadBoard(boardInstance){
     const raw = localStorage.getItem(STORAGE_KEY);
     if (!raw) return false;
 

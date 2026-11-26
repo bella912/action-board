@@ -678,6 +678,7 @@ body {
     position: relative;
     flex: 0 1 auto;
     min-width: 0;
+    max-width: 520px;
     height: var(--modal-height);
     overflow: hidden;
     border-radius: var(--modal-radius) 0 0 var(--modal-radius);

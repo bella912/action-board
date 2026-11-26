@@ -1,9 +1,16 @@
+import { NO_TITLE, NO_DESCRIPTION, TITLE_MAX_LINES, needsProxy } from '../core/constraints.js'
+import { extractPalette } from '../util/aura.js'
+import { applyPopupAura, currentImageCard } from '../ui/popup.js'
+import { loadImage, pushUndo, enableLiveEditing } from '../core/main.js'
+import { board } from '../core/main.js'
+import { saveBoard } from '../core/persistence.js'
+
+
 // IMAGE CARD
 //  - Owns its own HTML, overlay, & state
 //  - this.data is the serializable model; everything else (this.title,
 //    this.overlay, this.element) is a *view* of that data.
-
-class ImageCard {
+export class ImageCard {
     constructor(image){
         this.data = {
             id: "card-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8),

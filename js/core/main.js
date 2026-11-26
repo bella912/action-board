@@ -1,12 +1,18 @@
+import { IMAGE_ERRORS, needsProxy } from './constraints.js'
+import { Board } from '../board/board.js'
+import { showError, removeNotification, showNotification } from '../ui/notifications.js'
+import { withLayoutAnimation, clearDropPreview, updateDropPreview } from '../board/layoutAnimations.js';
+import { loadBoard, saveBoard } from '../core/persistence.js' 
+
 const boardElement = document.getElementById("board");
 let columns = [];
 const addButton = document.getElementById("add-button");
-const board = new Board(boardElement, columns);
+export const board = new Board(boardElement, columns);
 const dropZone = document.getElementById("board-viewport");
 const IMAGE_LOAD_TIMEOUT = 15000;
 
 // EMPTY STATE
-function updateEmptyState(){
+export function updateEmptyState(){
     const hasCards = board.columns.some(col => col.cards.length > 0);
     document.getElementById("empty-state").classList.toggle("visible", !hasCards);
 }
@@ -76,7 +82,7 @@ async function tryDropImage(imageUrl, mouseX, mouseY){
     }
 }
 
-function loadImage(url){
+export function loadImage(url){
     const attempt = (useCors) => new Promise((resolve, reject) => {
         const img = new Image();
         const timer = setTimeout(() => {
@@ -246,7 +252,7 @@ addButton.addEventListener("click", ()=> {
 //                  when something else (a button) calls displayEl._startEditing().
 //   saveOnEnter  - Enter saves instead of adding a new line (Shift+Enter still does).
 //   onEnter      - runs right after an Enter-save (e.g. to create the next checklist item).
-function enableLiveEditing(displayEl, { maxLines = 3, emptyText = "", onSave = () => {}, clickToEdit = true, saveOnEnter = false, onEnter = null } = {}) {
+export function enableLiveEditing(displayEl, { maxLines = 3, emptyText = "", onSave = () => {}, clickToEdit = true, saveOnEnter = false, onEnter = null } = {}) {
     if (clickToEdit) {
         displayEl.style.cursor = "text";
         displayEl.addEventListener("click", startEditing);
@@ -384,7 +390,7 @@ const undoStack = [];
 const UNDO_LIMIT = 50;
 let undoIdCounter = 0;
 
-function pushUndo(undoFn, message = null){
+export function pushUndo(undoFn, message = null){
     const entry = {id: ++undoIdCounter, undoFn};
     undoStack.push(entry);
     if (undoStack.length > UNDO_LIMIT) undoStack.shift();
@@ -401,7 +407,7 @@ function undo(){
     saveBoard();
 }
 
-function undoById(id){
+export function undoById(id){
     const index = undoStack.findIndex(e => e.id === id);
     if (index === -1) return;
     const [entry] = undoStack.splice(index, 1);

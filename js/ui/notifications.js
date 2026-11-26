@@ -1,5 +1,6 @@
-// NOTIFICATION CENTER
+import { undoById } from '../core/main.js'
 
+// NOTIFICATION CENTER
 const notificationCenter = document.getElementById("notification-center");
 const NOTIFICATION_DURATION = 6000;
 const activeNotifications = new Map(); //undo ID -> toast element
@@ -18,7 +19,7 @@ function makeNotificationIcon(type){
     return icon;
 }
 
-function showNotification(message, undoId = null, type = "delete"){
+export function showNotification(message, undoId = null, type = "delete"){
     const toast = document.createElement("div");
     toast.classList.add("notification");
     toast.appendChild(makeNotificationIcon(type)); 
@@ -46,7 +47,7 @@ function showNotification(message, undoId = null, type = "delete"){
     setTimeout(() => removeNotification(undoId, toast), NOTIFICATION_DURATION);
 }
 
-function removeNotification(undoId, toastOverride = null){
+export function removeNotification(undoId, toastOverride = null){
     const toast = toastOverride || activeNotifications.get(undoId);
     if (!toast || !toast.isConnected) return;
     toast.classList.remove("visible");
@@ -56,7 +57,7 @@ function removeNotification(undoId, toastOverride = null){
 
 const ERROR_DURATION = 10000; // errors stay up longer so the advice can be read
 
-function showError(title, detail = ""){
+export function showError(title, detail = ""){
     const toast = document.createElement("div");
     toast.classList.add("notification", "error");
     toast.setAttribute("role", "alert");

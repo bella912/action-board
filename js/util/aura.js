@@ -70,7 +70,7 @@ function huePreference(hue) {
     return 1;
 }
 
-function extractPalette(img) {
+export function extractPalette(img) {
     const w = img.naturalWidth, h = img.naturalHeight;
     if (!w || !h) return null;
 

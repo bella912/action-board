@@ -15,7 +15,7 @@ const panViewport = document.getElementById("board-viewport");
 const panBoard = document.getElementById("board");
 const view = { z: 1, x: 0, y: 0 };
 
-function viewZoom() { return view.z; }
+export function viewZoom() { return view.z; }
 
 function clampAxis(t, boardSize, viewSize) {
     const scaled = boardSize * view.z;
@@ -58,7 +58,7 @@ function zoomAt(newZ, clientX, clientY) {
 
 // Called by withLayoutAnimation: when the board grows/shrinks, keep the
 // board's center fixed on screen.
-function keepBoardCentered(heightBefore) {
+export function keepBoardCentered(heightBefore) {
     const delta = panBoard.offsetHeight - heightBefore;
     if (delta) view.y -= (delta / 2) * view.z;
     applyView();

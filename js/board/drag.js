@@ -1,10 +1,14 @@
+import { openPopup } from '../ui/popup.js';
+import { withLayoutAnimation, clearDropPreview, updateDropPreview  } from './layoutAnimations.js'
+import { viewZoom } from './zoomPan.js'
+
 const STATE = {
     PENDING: "pending",
     DRAGGING: "dragging",
     IDLE: "idle",
 };
 
-function makeDraggable(imageCard, board){
+export function makeDraggable(imageCard, board){
     const element = imageCard.element;
     const SCALE_FACTOR = 1.3; // for dragging state
     const HOLD_DELAY = 250; // ms hold before it counts as drag

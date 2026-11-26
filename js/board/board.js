@@ -1,3 +1,8 @@
+import { withLayoutAnimation, animateRemoval } from './layoutAnimations.js';
+import { saveBoard } from '../core/persistence.js'
+import { ImageCard } from './imageCard.js'
+import { makeDraggable } from './drag.js'
+
 /*
     OWNS:
     - Image placement system
@@ -14,7 +19,7 @@
 const MAX_COLUMN_HEIGHT = 1500; /*old:750*/
 const MAX_COLUMNS = 8;
 
-class Board {
+export class Board {
     constructor(BoardElement, initalColumns) {
         this.board = BoardElement;
         this.columns =  initalColumns;

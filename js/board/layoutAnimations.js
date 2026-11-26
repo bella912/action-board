@@ -1,3 +1,5 @@
+import { keepBoardCentered, viewZoom } from './zoomPan.js'
+
 // LAYOUT ANIMATION (FLIP)
 // Wrap any code that adds/removes/moves cards or columns in withLayoutAnimation().
 // Cards that already existed slide to their new spot; brand-new cards fade/scale in.
@@ -6,10 +8,10 @@ const LAYOUT_MS = 350;
 const LAYOUT_EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 let layoutDepth = 0;
 
-const prefersReducedMotion = () =>
+export const prefersReducedMotion = () =>
     window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
-function withLayoutAnimation(mutate, { exclude = null, morph = null } = {}) {
+export function withLayoutAnimation(mutate, { exclude = null, morph = null } = {}) {
     // Nested call (e.g. dropCard inside endDrag): outermost wrapper does the work.
     if (layoutDepth > 0) return mutate();
 
@@ -74,7 +76,7 @@ function withLayoutAnimation(mutate, { exclude = null, morph = null } = {}) {
     return result;
 }
 // Removed cards vanish from the DOM instantly, so fade out a visual copy instead.
-function animateRemoval(el) {
+export function animateRemoval(el) {
     if (prefersReducedMotion()) return;
     const z = viewZoom();
     const rect = el.getBoundingClientRect();
@@ -141,7 +143,7 @@ function getDropSlot(clientX, clientY) {
 
 // cardHeight: layout height of the dragged card. Browser drags don't expose
 // the image size, so when it's omitted we assume a square card.
-function updateDropPreview(clientX, clientY, cardHeight = null) {
+export function updateDropPreview(clientX, clientY, cardHeight = null) {
     const slot = getDropSlot(clientX, clientY);
     if (!slot) { clearDropPreview(); return; }
 
@@ -164,7 +166,7 @@ function updateDropPreview(clientX, clientY, cardHeight = null) {
 
 // instant: true removes the shift with no transition. Use it right before the
 // real layout change so FLIP measures the true final positions.
-function clearDropPreview({ instant = false } = {}) {
+export function clearDropPreview({ instant = false } = {}) {
     previewKey = null;
     if (!shifted.size) return;
     const els = [...shifted];

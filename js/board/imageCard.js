@@ -1,8 +1,6 @@
 import { NO_TITLE, NO_DESCRIPTION, TITLE_MAX_LINES } from '../core/constraints.js'
 import { extractPalette } from '../util/aura.js'
 import { applyModalAura, currentImageCard } from '../ui/cardModal.js'
-import { pushUndo } from '../core/undo.js'
-import { board } from '../core/main.js'
 import { loadImage } from '../util/imageLoader.js'
 import { saveBoard } from '../core/persistence.js'
 import { Checklist } from './checklist.js'
@@ -18,7 +16,7 @@ import { needsProxy } from '../util/imageLoader.js'
 //  - Every setter that changes saved data also saves. applyData() is the one
 //    exception: restoring a save never writes.
 export class ImageCard {
-    constructor(image){
+    constructor(image, onDelete){
         this.data = {
             id: "card-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8),
             src: image.src,
@@ -30,6 +28,7 @@ export class ImageCard {
         };
 
         this.checklist = new Checklist([], () => saveBoard());
+        this.onDelete = onDelete;
 
         this.title = document.createElement("p");
         this.title.classList.add("overlay-title-text");
@@ -224,32 +223,11 @@ export class ImageCard {
         button.classList.add("overlay-btn");
         button.classList.add("overlay-delete-btn");
         button.dataset.tip = "Delete goal";
-        button.addEventListener("mousedown", (e) => {
+        button.addEventListener("click", (e) => {
             e.stopPropagation();
-            this.deleteCard();
+            this.onDelete(this);
         });
         return button;
-    }
-
-    deleteCard(){
-        const column = board.getColumnOf(this);
-        if (!column) return;
-
-        const columnIndex = board.columns.indexOf(column);
-        const successorCard = column.cards[column.cards.indexOf(this) + 1] || null;
-        const columnWillBeRemoved = column.cards.length === 1;
-
-        board.removeCard(this);
-
-        pushUndo(() => {
-            if (columnWillBeRemoved) {
-                const restoredColumn = board.insertRestoredColumn(columnIndex);
-                board.insertCard(restoredColumn, this);
-            } else {
-                board.insertCard(column, this, successorCard);
-            }
-            saveBoard();
-        }, "Image deleted");
     }
 
     formatImage(image){

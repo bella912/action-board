@@ -2,6 +2,7 @@ import { withLayoutAnimation, animateRemoval, clearDropPreview } from './layoutA
 import { saveBoard } from '../core/persistence.js'
 import { ImageCard } from './imageCard.js'
 import { makeDraggable } from './drag.js'
+import { pushUndo } from '../core/undo.js'
 
 /*
     OWNS:
@@ -101,6 +102,27 @@ export class Board {
     // ---------------------------
     // CARD OPERATIONS
     // ---------------------------
+    deleteCard(card){
+        const column = this.getColumnOf(card);
+        if (!column) return;
+
+        const columnIndex = this.columns.indexOf(column);
+        const successorCard = column.cards[column.cards.indexOf(card) + 1] || null;
+        const columnWillBeRemoved = column.cards.length === 1;
+
+        this.removeCard(card);
+
+        pushUndo(() => {
+            if (columnWillBeRemoved) {
+                const restoredColumn = this.insertRestoredColumn(columnIndex);
+                this.insertCard(restoredColumn, card);
+            } else {
+                this.insertCard(column, card, successorCard);
+            }
+            saveBoard();
+        }, "Image deleted");
+    }
+
     placeImage(img, atPos = null){
         const card = this.createImageCard(img);
         if (!card) return null;
@@ -130,7 +152,7 @@ export class Board {
 
     createImageCard(img){
         if (!img) return;
-        const card = new ImageCard(img);
+        const card = new ImageCard(img, (c) => this.deleteCard(c) );
         makeDraggable(card, this);
         return card;
     }

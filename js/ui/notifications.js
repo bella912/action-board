@@ -1,16 +1,18 @@
-import { undoById } from '../core/undo.js'
-
 // NOTIFICATION CENTER
 const notificationCenter = document.getElementById("notification-center");
 const NOTIFICATION_DURATION = 6000;
-const activeNotifications = new Map(); //undo ID -> toast element
-// const CHECK_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+const ERROR_DURATION = 10000;
 
 const NOTIFICATION_ICONS = {
     error:  "ti-alert-circle",   // red exclamation
     delete: "ti-trash",
     save: "ti-download",
 };
+
+const ALERT_TYPE = {
+    ERROR: "error",
+    DELETE: "delete",
+}
 
 function makeNotificationIcon(type){
     const icon = document.createElement("i");
@@ -19,7 +21,13 @@ function makeNotificationIcon(type){
     return icon;
 }
 
-export function showNotification(message, undoId = null, type = "delete"){
+function dismiss(toast){
+    if (!toast.isConnected) return;
+    toast.classList.remove("visible");
+    toast.addEventListener("transitionend", () => toast.remove(), { once: true });
+}
+
+export function showNotification(message,{onUndo = null, type = "delete" } = {}){
     const toast = document.createElement("div");
     toast.classList.add("notification");
     toast.appendChild(makeNotificationIcon(type)); 
@@ -29,33 +37,23 @@ export function showNotification(message, undoId = null, type = "delete"){
     text.textContent = message;
     toast.appendChild(text);
 
-    if (undoId !== null){
+    if (onUndo){
         const undoBtn = document.createElement("button");
         undoBtn.classList.add("notification-undo-btn");
         undoBtn.textContent = "Undo";
 
         undoBtn.addEventListener( "click", ()=> {
-            undoById(undoId);
-            removeNotification(undoId);
+            onUndo();
+            dismiss(toast);
         });
         toast.appendChild(undoBtn);
-        activeNotifications.set(undoId, toast);
     }
     notificationCenter.appendChild(toast);
     requestAnimationFrame(() => toast.classList.add("visible")); // triggers CSS transition-in
 
-    setTimeout(() => removeNotification(undoId, toast), NOTIFICATION_DURATION);
+    setTimeout(() => dismiss(toast), NOTIFICATION_DURATION);
+    return () => dismiss(toast)
 }
-
-export function removeNotification(undoId, toastOverride = null){
-    const toast = toastOverride || activeNotifications.get(undoId);
-    if (!toast || !toast.isConnected) return;
-    toast.classList.remove("visible");
-    toast.addEventListener("transitionend", () => toast.remove(), { once: true });
-    if (undoId !== null) activeNotifications.delete(undoId);
-}
-
-const ERROR_DURATION = 10000; // errors stay up longer so the advice can be read
 
 export function showError(title, detail = ""){
     const toast = document.createElement("div");
@@ -83,10 +81,10 @@ export function showError(title, detail = ""){
     close.classList.add("notification-close-btn");
     close.setAttribute("aria-label", "Dismiss");
     close.textContent = "×";
-    close.addEventListener("click", () => removeNotification(null, toast));
+    close.addEventListener("click", () => dismiss(toast));
     toast.appendChild(close);
 
     notificationCenter.appendChild(toast);
     requestAnimationFrame(() => toast.classList.add("visible"));
-    setTimeout(() => removeNotification(null, toast), ERROR_DURATION);
+    setTimeout(() => dismiss(toast), ERROR_DURATION);
 }

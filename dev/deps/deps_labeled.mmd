@@ -1,0 +1,75 @@
+---
+config:
+  theme: redux-color
+  layout: elk
+---
+flowchart LR
+ subgraph J["js"]
+   subgraph K["board"]
+     0["board.js"]
+     1["checklist.js"]
+     2["drag.js"]
+     3["imageCard.js"]
+     4["layoutAnimations.js"]
+     5["zoomPan.js"]
+   end
+   subgraph L["core"]
+     6["constraints.js"]
+     7["imageImporter.js"]
+     8["main.js"]
+     9["persistence.js"]
+     A["undo.js"]
+   end
+   subgraph M["ui"]
+     B["cardModal.js"]
+     C["checklistPane.js"]
+     D["infoModal.js"]
+     E["notifications.js"]
+     F["tooltip.js"]
+   end
+   subgraph N["util"]
+     G["aura.js"]
+     H["imageLoader.js"]
+     I["liveEdit.js"]
+   end
+ end
+    0 -->|"saveBoard"| 9
+    0 -->|"makeDraggable"| 2
+    0 -->|"ImageCard"| 3
+    0 -->|"withLayoutAnimation, animateRemoval, clearDropPreview"| 4
+    9 -->|"showError, showNotification"| E
+    9 -->|"loadImage"| H
+    9 -->|"board"| 8
+    E -->|"undoById"| A
+    A -->|"withLayoutAnimation"| 4
+    A -->|"saveBoard"| 9
+    A -->|"removeNotification, showNotification"| E
+    4 -->|"keepBoardCentered, viewZoom"| 5
+    H -->|"IMAGE_ERRORS"| 6
+    8 -->|"Board"| 0
+    8 -->|"loadBoard"| 9
+    8 -->|"initImageImporter"| 7
+    7 -->|"clearDropPreview, updateDropPreview"| 4
+    7 -->|"showError"| E
+    7 -->|"loadImageFromUrl, isImageUrl, describeImageError"| H
+    7 -->|"IMAGE_ERRORS"| 6
+    2 -->|"openModal"| B
+    2 -->|"withLayoutAnimation, clearDropPreview, updateDropPreview"| 4
+    2 -->|"viewZoom"| 5
+    B -->|"TITLE_MAX_LINES, NO_TITLE, NO_DESCRIPTION, DESCRIPTION_MAX_LINES"| 6
+    B -->|"enableLiveEditing"| I
+    B -->|"openChecklistPane, closeChecklistPane"| C
+    I -->|"pushUndo"| A
+    C -->|"prefersReducedMotion"| 4
+    C -->|"CHECKLIST_MAX_LINES, PROGRESS_TIERS"| 6
+    C -->|"pushUndo"| A
+    C -->|"enableLiveEditing"| I
+    3 -->|"NO_TITLE, NO_DESCRIPTION, TITLE_MAX_LINES"| 6
+    3 -->|"board"| 8
+    3 -->|"saveBoard"| 9
+    3 -->|"pushUndo"| A
+    3 -->|"applyModalAura, currentImageCard"| B
+    3 -->|"extractPalette"| G
+    3 -->|"loadImage, needsProxy"| H
+    3 -->|"enableLiveEditing"| I
+    3 -->|"Checklist"| 1

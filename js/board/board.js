@@ -1,4 +1,4 @@
-import { withLayoutAnimation, animateRemoval } from './layoutAnimations.js';
+import { withLayoutAnimation, animateRemoval, clearDropPreview } from './layoutAnimations.js';
 import { saveBoard } from '../core/persistence.js'
 import { ImageCard } from './imageCard.js'
 import { makeDraggable } from './drag.js'
@@ -101,17 +101,31 @@ export class Board {
     // ---------------------------
     // CARD OPERATIONS
     // ---------------------------
-    // Adds a brand new image card into the board
-    addImage(img){
+    placeImage(img, atPos = null){
         const card = this.createImageCard(img);
+        if (!card) return null;
+        if (atPos) {
+            withLayoutAnimation(() => {
+                clearDropPreview({ instant: true });
+                this.dropCard(card, atPos.x, atPos.y);
+            });
+        } else {
+            this.addCard(card);
+        }
+        return card;
+    }
+
+    // was addImage(img): now takes a card, since placeImage builds it
+    addCard(card) {
         withLayoutAnimation(() => {
             let targetColumn = this.getShortestColumn();
-            if (!targetColumn || this.isColumnFull(targetColumn)){
+            if (!targetColumn || this.isColumnFull(targetColumn)) {
                 targetColumn = this.addNewColumn();
             }
             this.insertCard(targetColumn, card);
         });
         saveBoard();
+        this.updateEmptyState();
     }
 
     createImageCard(img){
@@ -141,7 +155,8 @@ export class Board {
             column.cards.push(card);
             column.element.appendChild(card.element);
         }
-        return true;
+        this.updateEmptyState();
+        return true  
     }
 
     // Handles drag/drop placement
@@ -163,6 +178,7 @@ export class Board {
         }, { morph: card.element });
 
         saveBoard();
+        this.updateEmptyState();
         return result;
     }
 
@@ -270,5 +286,10 @@ export class Board {
 
     isColumnFull(column){
         return column.element.offsetHeight >= MAX_COLUMN_HEIGHT;
+    }
+
+    updateEmptyState(){
+        const hasCards = this.columns.some(col => col.cards.length > 0);
+        document.getElementById("empty-state").classList.toggle("visible", !hasCards)
     }
 }

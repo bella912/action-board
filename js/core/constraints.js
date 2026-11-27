@@ -1,8 +1,8 @@
 export const NO_TITLE = "What's this goal..."
 export const NO_DESCRIPTION = "why this goal..."
 // TEXT LIMITS (in lines). Every editor and every display clamp reads these.
-export const TITLE_MAX_LINES = 3;          // card overlay title + popup title
-export const DESCRIPTION_MAX_LINES = 4;    // popup description
+export const TITLE_MAX_LINES = 3;          // card overlay title + modal title
+export const DESCRIPTION_MAX_LINES = 4;    // modal description
 export const CHECKLIST_MAX_LINES = 3;      // one checklist step
 
 // Hand the same numbers to the CSS line clamps (see styles.css)
@@ -22,11 +22,7 @@ export const PROGRESS_TIERS = [
 ];
 
 // Hosts that don't send CORS headers: never try to read pixels directly.
-export const NO_CORS_HOSTS = /(^|\.)pinimg\.com$/i;
-export function needsProxy(url){
-    try { return NO_CORS_HOSTS.test(new URL(url).hostname); }
-    catch { return false; }
-}
+
 
 // all user-facing error wording
 export const IMAGE_ERRORS = {

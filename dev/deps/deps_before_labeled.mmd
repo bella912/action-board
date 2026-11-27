@@ -1,0 +1,53 @@
+---
+config:
+  theme: redux-color
+  layout: elk
+---
+flowchart LR
+ subgraph C["js"]
+   subgraph D["board"]
+     0["board.js"]
+     1["drag.js"]
+     2["imageCard.js"]
+     3["layoutAnimations.js"]
+     4["zoomPan.js"]
+   end
+   subgraph E["core"]
+     5["constraints.js"]
+     6["main.js"]
+     7["persistence.js"]
+   end
+   subgraph F["ui"]
+     8["notifications.js"]
+     9["popup.js"]
+     A["tooltip.js"]
+   end
+   subgraph G["util"]
+     B["aura.js"]
+   end
+ end
+    0 -->|"saveBoard"| 7
+    0 -->|"makeDraggable"| 1
+    0 -->|"ImageCard"| 2
+    0 -->|"withLayoutAnimation, animateRemoval"| 3
+    7 -->|"showError, showNotification"| 8
+    7 -->|"loadImage, updateEmptyState, board"| 6
+    8 -->|"undoById"| 6
+    6 -->|"Board"| 0
+    6 -->|"withLayoutAnimation, clearDropPreview, updateDropPreview"| 3
+    6 -->|"loadBoard, saveBoard"| 7
+    6 -->|"showError, removeNotification, showNotification"| 8
+    6 -->|"IMAGE_ERRORS, needsProxy"| 5
+    3 -->|"keepBoardCentered, viewZoom"| 4
+    1 -->|"openPopup"| 9
+    1 -->|"withLayoutAnimation, clearDropPreview, updateDropPreview"| 3
+    1 -->|"viewZoom"| 4
+    9 -->|"prefersReducedMotion"| 3
+    9 -->|"TITLE_MAX_LINES, NO_TITLE, NO_DESCRIPTION, DESCRIPTION_MAX_LINES, CHECKLIST_MAX_LINES, PROGRESS_TIERS"| 5
+    9 -->|"enableLiveEditing, pushUndo"| 6
+    9 -->|"saveBoard"| 7
+    2 -->|"NO_TITLE, NO_DESCRIPTION, TITLE_MAX_LINES, needsProxy"| 5
+    2 -->|"loadImage, pushUndo, enableLiveEditing, board"| 6
+    2 -->|"saveBoard"| 7
+    2 -->|"applyPopupAura, currentImageCard"| 9
+    2 -->|"extractPalette"| B

@@ -1,15 +1,22 @@
-import { NO_TITLE, NO_DESCRIPTION, TITLE_MAX_LINES, needsProxy } from '../core/constraints.js'
+import { NO_TITLE, NO_DESCRIPTION, TITLE_MAX_LINES } from '../core/constraints.js'
 import { extractPalette } from '../util/aura.js'
-import { applyPopupAura, currentImageCard } from '../ui/popup.js'
-import { loadImage, pushUndo, enableLiveEditing } from '../core/main.js'
+import { applyModalAura, currentImageCard } from '../ui/cardModal.js'
+import { pushUndo } from '../core/undo.js'
 import { board } from '../core/main.js'
+import { loadImage } from '../util/imageLoader.js'
 import { saveBoard } from '../core/persistence.js'
-
+import { Checklist } from './checklist.js'
+import { enableLiveEditing } from '../util/liveEdit.js'
+import { needsProxy } from '../util/imageLoader.js'
 
 // IMAGE CARD
 //  - Owns its own HTML, overlay, & state
-//  - this.data is the serializable model; everything else (this.title,
-//    this.overlay, this.element) is a *view* of that data.
+//  - this.data is the serializable model for the plain fields (title,
+//    description, aspect, aura). The checklist is its own object
+//    (this.checklist), which knows how to change itself and tells the card
+//    when it did.
+//  - Every setter that changes saved data also saves. applyData() is the one
+//    exception: restoring a save never writes.
 export class ImageCard {
     constructor(image){
         this.data = {
@@ -17,11 +24,12 @@ export class ImageCard {
             src: image.src,
             title: NO_TITLE,
             description: NO_DESCRIPTION,
-            checklist: [],
             state: undefined,
             aspect: null,
             aura: null,
         };
+
+        this.checklist = new Checklist([], () => saveBoard());
 
         this.title = document.createElement("p");
         this.title.classList.add("overlay-title-text");
@@ -29,11 +37,9 @@ export class ImageCard {
 
         this.element = document.createElement("div");
         this.element.classList.add("img-wrapper");
-        // constructor, after this.element.classList.add("img-wrapper"):
         this.element.dataset.tip = "Click to open goal card\nClick + drag to move";
         this.element.dataset.tipPos = "top";
         this.element.dataset.tipOnce = "card";   // only ever shown once
-
 
         this.overlay = document.createElement("div");
         this.image = image;
@@ -45,12 +51,12 @@ export class ImageCard {
 
         this.overlay.classList.add("overlay");
         this.element.appendChild(this.overlay);
-                
+
         this.applyAura(); //default glow
         this.loadAura(); //fills in real colors async
 
         // The overlay title is NOT click-to-edit: clicking anywhere on the card
-        // opens the popup. It is only edited through the title button
+        // opens the modal. It is only edited through the title button
         // (see editTitle). Wired ONCE here.
         enableLiveEditing(this.title, {
             maxLines: TITLE_MAX_LINES,
@@ -58,16 +64,40 @@ export class ImageCard {
             clickToEdit: false,
             saveOnEnter: true,
             onSave: (val) => {
-                this.data.title = val;
                 this.element.classList.remove("is-editing-title");
-                this.renderOverlay(); // shows the title, or hides it if it was cleared
-                saveBoard();
+                this.setTitle(val);
             }
         });
 
         this.renderOverlay();
     }
 
+    // ---------------------------------------------------------------
+    // TITLE + DESCRIPTION
+    // One way in for both the overlay editor and the modal editor.
+    // ---------------------------------------------------------------
+    setTitle(text){
+        this.data.title = text;
+        this.renderOverlay(); // shows the title, or hides it if it was cleared
+        saveBoard();
+    }
+
+    getTitle(){
+        return this.data.title;
+    }
+
+    setDescription(text){
+        this.data.description = text;
+        saveBoard();
+    }
+
+    getDescription(){
+        return this.data.description;
+    }
+
+    // ---------------------------------------------------------------
+    // STATE
+    // ---------------------------------------------------------------
     setState(newState){
         this.state = newState;
         this.element.dataset.state = newState;
@@ -82,6 +112,9 @@ export class ImageCard {
         return this.state
     }
 
+    // ---------------------------------------------------------------
+    // AURA
+    // ---------------------------------------------------------------
     async loadAura(){
         const src = this.image.src;
         let colors = needsProxy(src) ? null : extractPalette(this.image);
@@ -136,10 +169,13 @@ export class ImageCard {
             this.element.style.removeProperty("--aura-b");
         }
         if (typeof currentImageCard !== "undefined" && currentImageCard === this) {
-            applyPopupAura(this);
+            applyModalAura(this);
         }
     }
 
+    // ---------------------------------------------------------------
+    // OVERLAY
+    // ---------------------------------------------------------------
     renderOverlay(){
         this.overlay.innerHTML = "";
 
@@ -150,7 +186,6 @@ export class ImageCard {
         if (hasTitle) this.overlay.appendChild(this.title);
 
         this.overlay.appendChild(this.createTitleButton(hasTitle));
-        // this.overlay.appendChild(this.createExpandButton());
         this.overlay.appendChild(this.createDeleteButton());
     }
 
@@ -172,7 +207,7 @@ export class ImageCard {
         const label = hasTitle ? "Edit goal" : "Write goal";
         button.dataset.tip = label;
         button.setAttribute("aria-label", label);
-        // mousedown must not start a card drag / popup click. The action runs on
+        // mousedown must not start a card drag / modal click. The action runs on
         // click so the input keeps focus (a mousedown would hand focus to the button).
         button.addEventListener("mousedown", (e) => e.stopPropagation());
         button.addEventListener("click", (e) => {
@@ -184,7 +219,7 @@ export class ImageCard {
 
     createDeleteButton() {
         const button = document.createElement("button");
-        button.innerHTML = 
+        button.innerHTML =
             '<svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M18 6V16.2C18 17.8802 18 18.7202 17.673 19.362C17.3854 19.9265 16.9265 20.3854 16.362 20.673C15.7202 21 14.8802 21 13.2 21H10.8C9.11984 21 8.27976 21 7.63803 20.673C7.07354 20.3854 6.6146 19.9265 6.32698 19.362C6 18.7202 6 17.8802 6 16.2V6M4 6H20M16 6L15.7294 5.18807C15.4671 4.40125 15.3359 4.00784 15.0927 3.71698C14.8779 3.46013 14.6021 3.26132 14.2905 3.13878C13.9376 3 13.523 3 12.6936 3H11.3064C10.477 3 10.0624 3 9.70951 3.13878C9.39792 3.26132 9.12208 3.46013 8.90729 3.71698C8.66405 4.00784 8.53292 4.40125 8.27064 5.18807L8 6"/></svg>';
         button.classList.add("overlay-btn");
         button.classList.add("overlay-delete-btn");
@@ -217,24 +252,6 @@ export class ImageCard {
         }, "Image deleted");
     }
 
-    setTitle(titleText){
-        this.data.title = titleText;
-        this.title.textContent = titleText;
-        this.renderOverlay();
-    }
-
-    getTitle(){
-        return this.data.title;
-    }
-
-    setDescription(descriptionText){
-        this.data.description = descriptionText;
-    }
-
-    getDescription(){
-        return this.data.description;
-    }
-
     formatImage(image){
         const w = image.naturalWidth;
         const h = image.naturalHeight;
@@ -253,29 +270,34 @@ export class ImageCard {
         this.element.classList.add(aspect);
     }
 
+    // ---------------------------------------------------------------
+    // SAVE / RESTORE
+    // ---------------------------------------------------------------
     toData(){
         return {
             id: this.data.id,
             src: this.image.src,
             title: this.data.title,
             description: this.data.description,
-            checklist: this.data.checklist,
+            checklist: this.checklist.toData(),
             state: this.data.state,
             aspect: this.data.aspect,
             aura: this.data.aura,
         };
     }
 
+    // Restoring writes straight into the data (no setters), so loading a
+    // board never triggers a save halfway through.
     applyData(saved){
         if (!saved) return;
 
         this.data.id = saved.id || this.data.id;
-        this.data.checklist = saved.checklist || [];
-        this.setTitle(saved.title || NO_TITLE);
-        this.setDescription(saved.description || NO_DESCRIPTION);
+        this.checklist.load(saved.checklist);
+        this.data.title = saved.title || NO_TITLE;
+        this.data.description = saved.description || NO_DESCRIPTION;
 
         if (saved.aspect){
-            this.element.classList.remove("img-horizontal", "img-long", "img-vertical", "img-square");
+            this.element.classList.remove("img-horizontal", "img-vertical", "img-square");
             this.element.classList.add(saved.aspect);
             this.data.aspect = saved.aspect;
         }

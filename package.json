@@ -2,7 +2,7 @@
   "name": "vision-board",
   "version": "1.0.0",
   "type": "module",
-  "description": "```\r /\r /docs\r     ARCHITECURE.mdcss\r     styles.css\r /js\r     /board_\r         board.js\r         drag.js\r         imageCard.js   \r         layoutAnimations.js\r         board.js\r         zoomPan\r     /core\r         constraints.js\r         main.js\r         persistence.js\r     /ui\r         notfications.js\r         popup.js\r         tooltip.js\r     /util\r         aura.js",
+  "description": "```\r /\r /docs\r     ARCHITECURE.mdcss\r     styles.css\r /js\r     /board_\r         board.js\r         drag.js\r         imageCard.js   \r         layoutAnimations.js\r         board.js\r         zoomPan\r     /core\r         constraints.js\r         main.js\r         persistence.js\r     /ui\r         notfications.js\r           cardModal.js\r         tooltip.js\r     /util\r         aura.js",
   "main": "index.js",
   "directories": {
     "doc": "docs"
@@ -14,6 +14,7 @@
   "author": "",
   "license": "ISC",
   "devDependencies": {
+    "dependency-cruiser": "^18.9.0",
     "eslint": "^10.15.0",
     "globals": "^17.14.0"
   }

@@ -5,13 +5,13 @@
    3. Header
    4. Board + columns + floating add button
    5. Image card (wrapper, overlay, buttons, title)
-   6. Popup (backdrop, image pane, checklist pane, progress, items)
+   6. Modal (backdrop, image pane, checklist pane, progress, items)
    7. Info modal
    8. Toasts (notifications)
    9. Tooltips
    10. Utilities
 
-   SIZING NOTE: the popup is sized in calc(N * var(--u)) so it scales with
+   SIZING NOTE: the modal is sized in calc(N * var(--u)) so it scales with
    the window. Everything else uses plain px on purpose.
    ===================================================================== */
 
@@ -22,7 +22,7 @@
    ===================================================================== */
 :root {
     /* Fonts: two families only. Swap these two lines to change the whole look. */
-    --font-heading: "Varela Round", sans-serif;   /* header, buttons, toasts, popup title + checklist heading */
+    --font-heading: "Varela Round", sans-serif;   /* header, buttons, toasts, modal title + checklist heading */
     --font-body: "Geologica", sans-serif;         /* card titles, descriptions, checklist items, small labels */
 
     /* Text colors */
@@ -30,9 +30,9 @@
     --text-medium: #475569;
     --text-soft: #64748B;
     --text-faint: #94A3B8;
-    --ink: #1E293B;           /* darkest text: popup heading, percent, shadows */
+    --ink: #1E293B;           /* darkest text: modal heading, percent, shadows */
 
-    /* Core palette (popup + progress bar) */
+    /* Core palette (modal + progress bar) */
     --palette-blue: #76C3EB;
     --palette-pink: #E9A0C6;
     --palette-amber: #F8D492;
@@ -46,7 +46,7 @@
     --aura-amber-soft: color-mix(in srgb, var(--tint-amber) 25%, transparent);
     --aura-amber-strong: color-mix(in srgb, var(--tint-amber) 80%, transparent);
 
-    /* Accent family (checklist + popup) */
+    /* Accent family (checklist + modal) */
     --accent: #E9A0C6;        /* pink: checked checkbox, hover ring, focus ring */
     --accent-soft: #B5BFDA;   /* frosty blue: percent badge, scrollbar */
     --accent-deep: #6869A1;   /* dusty indigo: delete x, add-step button */
@@ -102,7 +102,7 @@
     --toast-error-border: rgba(252, 165, 165, 0.70);
     --toast-error-text: #991B1B;
 
-    /* Popup modal
+    /* Modal modal
        1 unit (--u) = 1px on a 1280x799 screen; the clamp keeps it from getting
        tiny or huge. Make the modal bigger or smaller by changing --modal-height
        and --modal-pane-width (design pixels), or scale everything by raising --u. */
@@ -114,11 +114,11 @@
     --modal-edge: rgba(255, 255, 255, 0.70);    /* white rim around the whole modal */
     --modal-shadow: 0 calc(25 * var(--u)) calc(50 * var(--u)) calc(-12 * var(--u)) rgba(30, 27, 75, 0.25);
     --pane-glass: linear-gradient(148deg, rgba(255, 255, 255, 0.18) 3%, rgba(255, 238, 247, 0.10) 100%);
-    --popup-img-blur: calc(3 * var(--u));       /* blur strength at the bottom of the image */
-    --scrim: rgba(103, 103, 103, 0.26);         /* grey dim behind the popup */
+    --modal-img-blur: calc(3 * var(--u));       /* blur strength at the bottom of the image */
+    --scrim: rgba(103, 103, 103, 0.26);         /* grey dim behind the modal */
 
-    /* Popup image gradient (bottom -> top), keeps the title + description readable */
-    --popup-img-gradient: linear-gradient(0deg,
+    /* Modal image gradient (bottom -> top), keeps the title + description readable */
+    --modal-img-gradient: linear-gradient(0deg,
         rgba(8, 14, 41, 0.56) 0%,
         rgba(15, 23, 42, 0.23) 40%,
         rgba(245, 208, 255, 0.205) 100%);
@@ -157,7 +157,7 @@ body {
     display: flex;
     flex-direction: column;
     font-family: var(--font-body);
-    font-size: 22px; /* popup text inherits this */
+    font-size: 22px; /* modal text inherits this */
     color: var(--text-strong);
 
     /* soft indigo top-left, fuchsia bottom-right, white glow in the middle */
@@ -360,9 +360,11 @@ body {
     pointer-events: none;
     transition: opacity 0.25s ease, transform 0.25s ease;
 }
+/* the drop-zone overlay takes over while dragging a file in */
+#board-viewport.drag-over #empty-state { opacity: 0; }
 
-#board-viewport:has(#board.drag-over)::before { opacity: 1; }
-#board-viewport:has(#board.drag-over)::after {
+#board-viewport.drag-over::before { opacity: 1; }
+#board-viewport.drag-over::after {
     opacity: 1;
     transform: translate(-50%, 0);
 }
@@ -402,7 +404,7 @@ body {
      "fresh"    - no title yet
      "titled"   - has a title
      "dragging" - currently being dragged
-     "titling"  - titling popup is open
+     "titling"  - titling modal is open
    ===================================================================== */
 .img-wrapper {
     /* single aura color from aura.js (falls back to brand pink) */
@@ -543,7 +545,7 @@ body {
     padding: 0;
 
     cursor: inherit; /* same pointer as the rest of the card */
-    pointer-events: none; /* clicks fall through to the card, which opens the popup */
+    pointer-events: none; /* clicks fall through to the card, which opens the modal */
     text-align: center;
     color: white;
     
@@ -578,13 +580,13 @@ body {
 
 
 /* =====================================================================
-   6. POPUP
+   6. MODAL
    Dimmed backdrop + one glass modal with two panes:
      - left:  the image, sized to the card's aspect (.img-horizontal etc.)
      - right: the checklist, always the same size
-   Click the backdrop to close (handled in popup.js).
+   Click the backdrop to close (handled in modal.js).
    ===================================================================== */
-#popup-backdrop {
+#modal-backdrop {
     position: fixed;
     inset: 0;
     z-index: 100; /* above the header (z-index 20) */
@@ -596,12 +598,12 @@ body {
     background: var(--scrim);
     backdrop-filter: blur(6.6px);
 }
-#popup-backdrop.active {
+#modal-backdrop.active {
     display: flex;
-    animation: popup-fade 0.2s ease;
+    animation: modal-fade 0.2s ease;
 }
 
-#popup-content {
+#modal-content {
     position: relative;
     display: flex;
     flex-direction: row;
@@ -611,13 +613,13 @@ body {
     border-radius: var(--modal-radius);
     box-shadow: var(--modal-shadow);
     backdrop-filter: blur(20px); /* frosts the page behind both panes */
-    animation: popup-rise 0.25s ease;
+    animation: modal-rise 0.25s ease;
 }
 
 /* White rim around the whole modal. A pseudo-element with a z-index sits above
    BOTH panes, so the rim is continuous (an `outline` gets hidden by the
    position:relative image pane). */
-#popup-content::after {
+#modal-content::after {
     content: "";
     position: absolute;
     inset: 0;
@@ -627,16 +629,16 @@ body {
     pointer-events: none;
 }
 
-@keyframes popup-fade { from { opacity: 0; } to { opacity: 1; } }
-@keyframes popup-rise {
+@keyframes modal-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes modal-rise {
     from { opacity: 0; transform: translateY(8px) scale(0.98); }
     to   { opacity: 1; transform: none; }
 }
 @media (prefers-reduced-motion: reduce) {
-    #popup-backdrop.active, #popup-content { animation: none; }
+    #modal-backdrop.active, #modal-content { animation: none; }
 }
 
-#popup-close-btn {
+#modal-close-btn {
     position: absolute;
     top: calc(-15 * var(--u));
     right: calc(-15 * var(--u));
@@ -657,22 +659,22 @@ body {
     cursor: pointer;
     transition: transform 0.2s ease, background 0.2s ease, color 0.2s ease;
 }
-#popup-close-btn svg {
+#modal-close-btn svg {
     width: calc(20 * var(--u)); 
     height: calc(20 * var(--u));   
 }
-#popup-close-btn:hover { background: white; color: rgba(0, 0, 0, 0.75); transform: scale(1.06); }
+#modal-close-btn:hover { background: white; color: rgba(0, 0, 0, 0.75); transform: scale(1.06); }
 
-/* ---- popup image pane ----
+/* ---- modal image pane ----
    Height is fixed; width comes from the aspect-ratio class JS puts on this
    element, so a vertical image gives a narrow pane and a horizontal one a wide pane. */
-#popup-img-card {
+#modal-img-card {
     /* Per-card aura (same idea as .img-wrapper): --aura-a / --aura-b can be set by JS */
     --_a: var(--aura-a, rgb(235, 151, 208));
     --_b: var(--aura-b, rgb(138, 198, 254));
-    --popup-aura-inner: inset 0 0 calc(55 * var(--u)) calc(12 * var(--u)) color-mix(in srgb, var(--_a) 28%, transparent),
+    --modal-aura-inner: inset 0 0 calc(55 * var(--u)) calc(12 * var(--u)) color-mix(in srgb, var(--_a) 28%, transparent),
                         inset 0 0 calc(35 * var(--u)) calc(10 * var(--u)) color-mix(in srgb, var(--_b) 42%, transparent);
-    --popup-aura-outer: 0 0 calc(35 * var(--u)) 0 color-mix(in srgb, var(--_a) 35%, transparent),
+    --modal-aura-outer: 0 0 calc(35 * var(--u)) 0 color-mix(in srgb, var(--_a) 35%, transparent),
                         0 0 calc(60 * var(--u)) color-mix(in srgb, var(--_b) 35%, transparent);
 
     position: relative;
@@ -682,16 +684,16 @@ body {
     height: var(--modal-height);
     overflow: hidden;
     border-radius: var(--modal-radius) 0 0 var(--modal-radius);
-    box-shadow: var(--popup-aura-outer);
+    box-shadow: var(--modal-aura-outer);
     transition: box-shadow 0.4s ease;
 }
 
-#popup-img-card:hover {
+#modal-img-card:hover {
     box-shadow: 0 0 calc(45 * var(--u)) calc(3 * var(--u)) color-mix(in srgb, var(--_a) 65%, transparent),
                 0 0 calc(75 * var(--u)) color-mix(in srgb, var(--_b) 55%, transparent);
 }
 
-#popup-img-card img {
+#modal-img-card img {
     position: relative;
     z-index: 0;
     display: block;
@@ -702,37 +704,37 @@ body {
     transition: transform 0.6s cubic-bezier(0.22, 1, 0.36, 1);
     will-change: transform;
 }
-#popup-img-card:hover img { transform: scale(1); }
+#modal-img-card:hover img { transform: scale(1); }
 
 @media (prefers-reduced-motion: reduce) {
-    #popup-img-card img { transition: none; }
-    #popup-img-card:hover img { transform: none; }
+    #modal-img-card img { transition: none; }
+    #modal-img-card:hover img { transform: none; }
 }
 
 /* layer 1: background blur that fades out going up, so only the text area is softened */
-#popup-img-card::before {
+#modal-img-card::before {
     z-index: 1;
     content: "";
     position: absolute;
     inset: 0;
-    /* backdrop-filter: blur(var(--popup-img-blur)); */
+    /* backdrop-filter: blur(var(--modal-img-blur)); */
     /* -webkit-mask-image: linear-gradient(to top, #000 0%, #000 25%, transparent 70%);
     mask-image: linear-gradient(to top, #000 0%, #000 25%, transparent 70%);
     pointer-events: none; */
 }
 
 /* layer 2: bottom-to-top gradient + the inner aura */
-#popup-img-card::after {
+#modal-img-card::after {
     z-index: 2;
     content: "";
     position: absolute;
     inset: 0;
-    background: var(--popup-img-gradient);
-    box-shadow: var(--popup-aura-inner);
+    background: var(--modal-img-gradient);
+    box-shadow: var(--modal-aura-inner);
     pointer-events: none;
 }
 
-#popup-text {
+#modal-text {
     position: absolute;
     left: 0;
     right: 0;
@@ -746,17 +748,17 @@ body {
 }
 
 /* =====================================================================
-   POPUP TEXT
+   MODAL TEXT
     Structure (index.html):
-     #popup-text
-       #popup-collapse-btn
-       #popup-fields > #popup-fields-inner > .pfield x2
+     #modal-text
+       #modal-collapse-btn
+       #modal-fields > #modal-fields-inner > .pfield x2
    Each .pfield owns the padding, fill and border, so swapping the <p> for the
    <textarea> never moves the text.
    ===================================================================== */
 
 /* ---- collapse button ---- */
-#popup-collapse-btn {
+#modal-collapse-btn {
     display: flex;
     align-items: center;
     justify-content: center;
@@ -773,8 +775,8 @@ body {
     cursor: pointer;
     transition: background 0.15s ease, margin 0.3s ease;
 }
-#popup-collapse-btn:hover { background: rgb(255, 255, 255); }
-#popup-collapse-btn svg {
+#modal-collapse-btn:hover { background: rgb(255, 255, 255); }
+#modal-collapse-btn svg {
     width: calc(9 * var(--u));
     height: calc(9 * var(--u));
     fill: none;
@@ -786,27 +788,27 @@ body {
 }
 
 /* ---- collapsing wrapper: height animates to 0, only the button is left ---- */
-#popup-fields {
+#modal-fields {
     display: grid;
     grid-template-rows: 1fr;
     transition: grid-template-rows 0.3s cubic-bezier(0.22, 1, 0.36, 1);
 }
-#popup-fields-inner {
+#modal-fields-inner {
     min-height: 0;
     display: flex;
     flex-direction: column;
     gap: calc(14 * var(--u));
     transition: opacity 0.25s ease;
 }
-#popup-text.collapsed #popup-fields { grid-template-rows: 0fr; }
-#popup-text.collapsed #popup-fields-inner {
+#modal-text.collapsed #modal-fields { grid-template-rows: 0fr; }
+#modal-text.collapsed #modal-fields-inner {
     overflow: hidden;
     opacity: 0;
     visibility: hidden;                   /* keeps hidden fields out of reach */
     transition: opacity 0.25s ease, visibility 0s 0.3s;
 }
-#popup-text.collapsed #popup-collapse-btn { margin-bottom: 0; }
-#popup-text.collapsed #popup-collapse-btn svg { transform: rotate(180deg); }
+#modal-text.collapsed #modal-collapse-btn { margin-bottom: 0; }
+#modal-text.collapsed #modal-collapse-btn svg { transform: rotate(180deg); }
 
 /* ---- the field box ---- */
 .pfield {
@@ -815,7 +817,7 @@ body {
     padding: calc(9 * var(--u)) calc(16 * var(--u));
     border-radius: calc(12 * var(--u));
     background: rgba(255, 255, 255, 0.12);
-    backdrop-filter: blur(var(--popup-img-blur));
+    backdrop-filter: blur(var(--modal-img-blur));
     cursor: text;
     transition: background 0.15s ease;
 }
@@ -867,8 +869,8 @@ body {
 }
 
 /* ---- title + description text ---- */
-#popup-title,
-#popup-description {
+#modal-title,
+#modal-description {
     margin: 0;
     padding: 0;
     color: #fff;
@@ -877,30 +879,30 @@ body {
     word-break: break-word;
     white-space: normal;
 }
-#popup-title {
+#modal-title {
     font: 400 calc(27 * var(--u))/calc(31 * var(--u)) var(--font-heading);
     letter-spacing: calc(1 * var(--u));
 }
-#popup-description {
+#modal-description {
     font: 400 calc(15 * var(--u))/calc(20 * var(--u)) var(--font-body);
 }
 
 /* display clamps: same limits the editors enforce (set from constraints.js) */
-#popup-title,
-#popup-description {
+#modal-title,
+#modal-description {
     display: -webkit-box;
     -webkit-box-orient: vertical;
     overflow: hidden;
 }
-#popup-title       { -webkit-line-clamp: var(--title-max-lines);       line-clamp: var(--title-max-lines); }
-#popup-description { -webkit-line-clamp: var(--description-max-lines); line-clamp: var(--description-max-lines); }
+#modal-title       { -webkit-line-clamp: var(--title-max-lines);       line-clamp: var(--title-max-lines); }
+#modal-description { -webkit-line-clamp: var(--description-max-lines); line-clamp: var(--description-max-lines); }
 
 /* empty title / description: just dimmer */
-#popup-title.is-placeholder,
-#popup-description.is-placeholder { opacity: 0.55; }
+#modal-title.is-placeholder,
+#modal-description.is-placeholder { opacity: 0.55; }
 
 /* live-edit textareas for the title / description */
-#popup-text .editing-input {
+#modal-text .editing-input {
     margin: 0;
     display: block;          /* drop the display clamp while typing */
     -webkit-line-clamp: none;
@@ -910,10 +912,10 @@ body {
     box-shadow: none;
 }
 
-/* ---- popup checklist pane (same size for every image) ----
+/* ---- modal checklist pane (same size for every image) ----
    Sits above the image pane's outer glow (z-index 1) so its own blur softens
    the glow where the two panes meet, like frosted glass. */
-#popup-checklist-card {
+#modal-checklist-card {
     position: relative;
     z-index: 1;
     flex: 0 1 auto;
@@ -954,7 +956,7 @@ body {
     transform-style: preserve-3d;
     transform-origin: center center;
 }
-/* added by popup.js when the progress tier changes */
+/* added by modal.js when the progress tier changes */
 .header-content.flipping { animation: calendarFlip 0.4s ease-in-out forwards; }
 
 @keyframes calendarFlip {
@@ -1261,7 +1263,7 @@ body.is-reordering * {
 /* =====================================================================
    7. INFO MODAL
    Frosted glass card with a slide carousel: one tip per slide, arrows and
-   dots underneath. Slides sit side by side in #info-track; popup.js slides
+   dots underneath. Slides sit side by side in #info-track; modal.js slides
    the track with translateX.
    ===================================================================== */
 #info-backdrop {
@@ -1278,7 +1280,7 @@ body.is-reordering * {
 }
 #info-backdrop.active {
     display: flex;
-    animation: popup-fade 0.2s ease;
+    animation: modal-fade 0.2s ease;
 }
 
 #info-content {
@@ -1290,10 +1292,10 @@ body.is-reordering * {
     background: rgba(255, 255, 255, 0.904);
     box-shadow: 0 25px 50px -12px rgba(30, 27, 75, 0.25);
     backdrop-filter: blur(20px);
-    animation: popup-rise 0.25s ease;
+    animation: modal-rise 0.25s ease;
 }
 
-/* white rim, same as the popup */
+/* white rim, same as the modal */
 #info-content::after {
     content: "";
     position: absolute;
@@ -1586,8 +1588,7 @@ body.is-reordering * {
     opacity: 1;
     transform: none;
 }
-/* the drop-zone overlay takes over while dragging a file in */
-#board-viewport:has(#board.drag-over) #empty-state { opacity: 0; }
+
 
 .empty-state-heading {
     display: flex;

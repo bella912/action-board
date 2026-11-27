@@ -1,4 +1,5 @@
-import { loadImage, updateEmptyState, board  } from "./main.js";
+import { board  } from "./main.js";
+import { loadImage } from '../util/imageLoader.js'
 import { showError, showNotification } from "../ui/notifications.js";
 
 // PERSISTENCE
@@ -29,7 +30,7 @@ function serializeBoard(boardInstance){
 
 export function saveBoard(){
     if (typeof board === "undefined" || !board) return;
-    updateEmptyState();
+    board.updateEmptyState();
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
     try {
@@ -87,9 +88,9 @@ export async function loadBoard(boardInstance){
     return true;
 }
 
-function clearSavedBoard(){
-    localStorage.removeItem(STORAGE_KEY);
-}
+// function clearSavedBoard(){
+//     localStorage.removeItem(STORAGE_KEY);
+// }
 
 // DEV EXPORT: Ctrl/Cmd+S downloads the board as a JSON file.
 // Same shape as the localStorage save, so it can be loaded back in as-is.

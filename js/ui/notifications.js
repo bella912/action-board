@@ -1,10 +1,10 @@
-import { undoById } from '../core/main.js'
+import { undoById } from '../core/undo.js'
 
 // NOTIFICATION CENTER
 const notificationCenter = document.getElementById("notification-center");
 const NOTIFICATION_DURATION = 6000;
 const activeNotifications = new Map(); //undo ID -> toast element
-const CHECK_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
+// const CHECK_ICON = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="M20 6 9 17l-5-5"/></svg>';
 
 const NOTIFICATION_ICONS = {
     error:  "ti-alert-circle",   // red exclamation

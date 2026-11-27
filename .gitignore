@@ -1,3 +1,5 @@
 FIXES.md
 old-styles.css
 node_modules
+dev/*
+!dev/deps/

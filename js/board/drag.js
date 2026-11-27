@@ -1,4 +1,4 @@
-import { openPopup } from '../ui/popup.js';
+import { openModal } from '../ui/cardModal.js';
 import { withLayoutAnimation, clearDropPreview, updateDropPreview  } from './layoutAnimations.js'
 import { viewZoom } from './zoomPan.js'
 
@@ -76,7 +76,7 @@ export function makeDraggable(imageCard, board){
         if (state === STATE.PENDING){
             clearHoldTimer();
             state = STATE.IDLE;
-            openPopup(imageCard);
+            openModal(imageCard);
         }
     });
 

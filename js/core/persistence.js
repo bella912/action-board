@@ -1,4 +1,3 @@
-import { board  } from "./main.js";
 import { loadImage } from '../util/imageLoader.js'
 import { showError, showNotification } from "../ui/notifications.js";
 
@@ -8,33 +7,24 @@ import { showError, showNotification } from "../ui/notifications.js";
 // DOM. If you outgrow localStorage's size cap later, this is the only
 // file that needs to change (swap the two localStorage calls for IndexedDB).
 
-let saveErrorShown = false;
 const STORAGE_KEY = "visionboard-data";
 const SAVE_DEBOUNCE_MS = 400;
-let saveTimer = null;
 const RESTORE_ATTEMPTS = 3;
 const sleep = (ms) => new Promise(r => setTimeout(r, ms));
+let saveTimer = null;
+let saveErrorShown = false;
+let boardRef = null;
 
-async function loadImageWithRetry(src){
-    let lastErr;
-    for (let i = 1; i <= RESTORE_ATTEMPTS; i++){
-        try { return await loadImage(src); }
-        catch (err) { lastErr = err; if (i < RESTORE_ATTEMPTS) await sleep(500 * i); }
-    }
-    throw lastErr;
-}
-
-function serializeBoard(boardInstance){
-    return boardInstance.columns.map(col => col.cards.map(card => card.toData()));
+export function initPersistence(board) {
+    boardRef = board;
 }
 
 export function saveBoard(){
-    if (typeof board === "undefined" || !board) return;
-    board.updateEmptyState();
+    if (!boardRef) return;
     clearTimeout(saveTimer);
     saveTimer = setTimeout(() => {
     try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeBoard(board)));
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(serializeBoard(boardRef)));
         saveErrorShown = false;
     } catch (err) {
         console.error("Failed to save board:", err);
@@ -88,6 +78,20 @@ export async function loadBoard(boardInstance){
     return true;
 }
 
+
+async function loadImageWithRetry(src){
+    let lastErr;
+    for (let i = 1; i <= RESTORE_ATTEMPTS; i++){
+        try { return await loadImage(src); }
+        catch (err) { lastErr = err; if (i < RESTORE_ATTEMPTS) await sleep(500 * i); }
+    }
+    throw lastErr;
+}
+
+function serializeBoard(boardInstance){
+    return boardInstance.columns.map(col => col.cards.map(card => card.toData()));
+}
+
 // function clearSavedBoard(){
 //     localStorage.removeItem(STORAGE_KEY);
 // }
@@ -95,7 +99,7 @@ export async function loadBoard(boardInstance){
 // DEV EXPORT: Ctrl/Cmd+S downloads the board as a JSON file.
 // Same shape as the localStorage save, so it can be loaded back in as-is.
 function downloadBoard(){
-    const data = serializeBoard(board); // live state, not localStorage (saves are debounced)
+    const data = serializeBoard(boardRef); // live state, not localStorage (saves are debounced)
     const cardCount = data.reduce((n, col) => n + col.length, 0);
     if (!cardCount) {
         showError("Nothing to save", "The board is empty.");

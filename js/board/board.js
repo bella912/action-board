@@ -147,7 +147,6 @@ export class Board {
             this.insertCard(targetColumn, card);
         });
         saveBoard();
-        this.updateEmptyState();
     }
 
     createImageCard(img){
@@ -177,7 +176,6 @@ export class Board {
             column.cards.push(card);
             column.element.appendChild(card.element);
         }
-        this.updateEmptyState();
         return true  
     }
 
@@ -200,7 +198,6 @@ export class Board {
         }, { morph: card.element });
 
         saveBoard();
-        this.updateEmptyState();
         return result;
     }
 
@@ -308,10 +305,5 @@ export class Board {
 
     isColumnFull(column){
         return column.element.offsetHeight >= MAX_COLUMN_HEIGHT;
-    }
-
-    updateEmptyState(){
-        const hasCards = this.columns.some(col => col.cards.length > 0);
-        document.getElementById("empty-state").classList.toggle("visible", !hasCards)
     }
 }

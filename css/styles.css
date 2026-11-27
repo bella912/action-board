@@ -300,7 +300,9 @@ body {
 }
 
 #board-viewport.panning,
-#board-viewport.panning * { cursor: grabbing !important; }
+#board-viewport.panning * {
+     cursor: grabbing !important; 
+    }
 
 #board {
     transform-origin: 0 0;
@@ -361,7 +363,7 @@ body {
     transition: opacity 0.25s ease, transform 0.25s ease;
 }
 /* the drop-zone overlay takes over while dragging a file in */
-#board-viewport.drag-over #empty-state { opacity: 0; }
+#board-viewport.drag-over #empty-state { opacity: 0 !important; }
 
 #board-viewport.drag-over::before { opacity: 1; }
 #board-viewport.drag-over::after {
@@ -1584,7 +1586,8 @@ body.is-reordering * {
     transform: translateY(6px);
     transition: opacity 0.3s ease, transform 0.3s ease;
 }
-#empty-state.visible {
+
+body.ready #board-viewport:not(:has(.img-wrapper)) #empty-state {
     opacity: 1;
     transform: none;
 }

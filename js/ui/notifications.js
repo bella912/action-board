@@ -9,11 +9,6 @@ const NOTIFICATION_ICONS = {
     save: "ti-download",
 };
 
-const ALERT_TYPE = {
-    ERROR: "error",
-    DELETE: "delete",
-}
-
 function makeNotificationIcon(type){
     const icon = document.createElement("i");
     icon.classList.add("ti", NOTIFICATION_ICONS[type], "notification-icon");

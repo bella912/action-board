@@ -34,25 +34,17 @@ flowchart LR
    end
  end
     0 -->|"saveBoard"| 9
+    0 -->|"pushUndo"| A
     0 -->|"makeDraggable"| 2
     0 -->|"ImageCard"| 3
     0 -->|"withLayoutAnimation, animateRemoval, clearDropPreview"| 4
     9 -->|"showError, showNotification"| E
     9 -->|"loadImage"| H
-    9 -->|"board"| 8
-    E -->|"undoById"| A
+    H -->|"IMAGE_ERRORS"| 6
     A -->|"withLayoutAnimation"| 4
     A -->|"saveBoard"| 9
-    A -->|"removeNotification, showNotification"| E
+    A -->|"showNotification"| E
     4 -->|"keepBoardCentered, viewZoom"| 5
-    H -->|"IMAGE_ERRORS"| 6
-    8 -->|"Board"| 0
-    8 -->|"loadBoard"| 9
-    8 -->|"initImageImporter"| 7
-    7 -->|"clearDropPreview, updateDropPreview"| 4
-    7 -->|"showError"| E
-    7 -->|"loadImageFromUrl, isImageUrl, describeImageError"| H
-    7 -->|"IMAGE_ERRORS"| 6
     2 -->|"openModal"| B
     2 -->|"withLayoutAnimation, clearDropPreview, updateDropPreview"| 4
     2 -->|"viewZoom"| 5
@@ -65,11 +57,16 @@ flowchart LR
     C -->|"pushUndo"| A
     C -->|"enableLiveEditing"| I
     3 -->|"NO_TITLE, NO_DESCRIPTION, TITLE_MAX_LINES"| 6
-    3 -->|"board"| 8
     3 -->|"saveBoard"| 9
-    3 -->|"pushUndo"| A
     3 -->|"applyModalAura, currentImageCard"| B
     3 -->|"extractPalette"| G
     3 -->|"loadImage, needsProxy"| H
     3 -->|"enableLiveEditing"| I
     3 -->|"Checklist"| 1
+    7 -->|"clearDropPreview, updateDropPreview"| 4
+    7 -->|"showError"| E
+    7 -->|"loadImageFromUrl, isImageUrl, describeImageError"| H
+    7 -->|"IMAGE_ERRORS"| 6
+    8 -->|"Board"| 0
+    8 -->|"loadBoard, initPersistence"| 9
+    8 -->|"initImageImporter"| 7

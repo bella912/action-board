@@ -1,4 +1,4 @@
-import { IMAGE_ERRORS } from './constraints.js';
+import { IMAGE_ERRORS } from './config.js';
 import { loadImageFromUrl, isImageUrl, describeImageError } from '../util/imageLoader.js';
 import { showError } from '../ui/notifications.js';
 import { clearDropPreview, updateDropPreview } from '../board/layoutAnimations.js';

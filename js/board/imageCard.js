@@ -1,11 +1,9 @@
-import { NO_TITLE, NO_DESCRIPTION, TITLE_MAX_LINES } from '../core/constraints.js'
-import { extractPalette } from '../util/aura.js'
-import { applyModalAura, currentImageCard } from '../ui/cardModal.js'
-import { loadImage } from '../util/imageLoader.js'
+import { NO_TITLE, NO_DESCRIPTION, TITLE_MAX_LINES } from '../core/config.js'
+import { getAuraColor } from '../util/aura.js'
+import { refreshModalAura, openModal } from '../ui/cardModal.js'
 import { saveBoard } from '../core/persistence.js'
 import { Checklist } from './checklist.js'
 import { enableLiveEditing } from '../util/liveEdit.js'
-import { needsProxy } from '../util/imageLoader.js'
 
 // IMAGE CARD
 //  - Owns its own HTML, overlay, & state
@@ -16,7 +14,10 @@ import { needsProxy } from '../util/imageLoader.js'
 //  - Every setter that changes saved data also saves. applyData() is the one
 //    exception: restoring a save never writes.
 export class ImageCard {
-    constructor(image, onDelete){
+    constructor(image, onDelete = () => {}, onChange = () => {}){
+        this.onDelete = onDelete;
+        this.onChange = onChange;
+        this.onAuraChange = null; //set up by modal when image opened
         this.data = {
             id: "card-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8),
             src: image.src,
@@ -28,7 +29,6 @@ export class ImageCard {
         };
 
         this.checklist = new Checklist([], () => saveBoard());
-        this.onDelete = onDelete;
 
         this.title = document.createElement("p");
         this.title.classList.add("overlay-title-text");
@@ -78,7 +78,7 @@ export class ImageCard {
     setTitle(text){
         this.data.title = text;
         this.renderOverlay(); // shows the title, or hides it if it was cleared
-        saveBoard();
+        this.onChange();
     }
 
     getTitle(){
@@ -87,7 +87,7 @@ export class ImageCard {
 
     setDescription(text){
         this.data.description = text;
-        saveBoard();
+        this.onChange();
     }
 
     getDescription(){
@@ -111,31 +111,20 @@ export class ImageCard {
         return this.state
     }
 
+    open(){ openModal(this) }
+
     // ---------------------------------------------------------------
     // AURA
     // ---------------------------------------------------------------
+
     async loadAura(){
-        const src = this.image.src;
-        let colors = needsProxy(src) ? null : extractPalette(this.image);
-
-        if (!colors && /^https?:/i.test(src)) {
-            try {
-                const proxied = await loadImage(
-                    "https://wsrv.nl/?url=" + encodeURIComponent(src) + "&w=64"
-                );
-                colors = extractPalette(proxied);
-            } catch (err) {
-                console.warn("Proxy color extraction failed:", err);
-            }
-        }
-
-        if (colors) {
-            this.data.aura = colors;
+        const color = await getAuraColor(this.image);
+        if (color) {
+            this.data.aura = color;
             this.applyAura();
-            saveBoard();
+            this.onChange();
         }
-        // Done trying. If nothing was found, the default pink fades in now.
-        this.revealAura();
+        this.revealAura();       // done trying; default pink fades in if nothing was 
     }
 
     // Waits two frames so the card paints once with no glow before the class is
@@ -167,9 +156,7 @@ export class ImageCard {
             this.element.style.removeProperty("--aura-a");
             this.element.style.removeProperty("--aura-b");
         }
-        if (typeof currentImageCard !== "undefined" && currentImageCard === this) {
-            applyModalAura(this);
-        }
+        refreshModalAura(this);
     }
 
     // ---------------------------------------------------------------

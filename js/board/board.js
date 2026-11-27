@@ -1,5 +1,5 @@
 import { withLayoutAnimation, animateRemoval, clearDropPreview } from './layoutAnimations.js';
-import { saveBoard } from '../core/persistence.js'
+// import { saveBoard } from '../core/persistence.js'
 import { ImageCard } from './imageCard.js'
 import { makeDraggable } from './drag.js'
 import { pushUndo } from '../core/undo.js'
@@ -21,10 +21,11 @@ const MAX_COLUMN_HEIGHT = 1500; /*old:750*/
 const MAX_COLUMNS = 8;
 
 export class Board {
-    constructor(BoardElement, initalColumns) {
+    constructor(BoardElement, initalColumns, { onChange = () => {}}) {
         this.board = BoardElement;
         this.columns =  initalColumns;
         this.insertAtBack = true;
+        this.onChange =  onChange;
     }
 
     // ----------------------------
@@ -119,7 +120,7 @@ export class Board {
             } else {
                 this.insertCard(column, card, successorCard);
             }
-            saveBoard();
+            this.onChange();
         }, "Image deleted");
     }
 
@@ -146,12 +147,15 @@ export class Board {
             }
             this.insertCard(targetColumn, card);
         });
-        saveBoard();
+        this.onChange();
     }
 
     createImageCard(img){
         if (!img) return;
-        const card = new ImageCard(img, (c) => this.deleteCard(c) );
+        const card = new ImageCard(img, {
+            onDelete: (c) => this.deleteCard(c),
+            onChange: (c) => this.onChange(c),
+        });
         makeDraggable(card, this);
         return card;
     }
@@ -197,7 +201,7 @@ export class Board {
             return inserted;
         }, { morph: card.element });
 
-        saveBoard();
+        this.onChange();
         return result;
     }
 
@@ -215,7 +219,7 @@ export class Board {
             this.removeColumnIfEmpty(column);
         });
 
-        saveBoard();
+        this.onChange();
         return true;
     }
 

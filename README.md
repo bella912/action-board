@@ -31,14 +31,6 @@
         aura.js
         imageLoader.js
 
-/dev
-    /deps
-        build-mermaid.mjs
-        deps.json
-        deps_labeled.mmd
-        deps_before.mmd
-        deps_before_labeled.mmd
-    
 index.html
 README.md
 ```

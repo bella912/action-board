@@ -9,14 +9,6 @@ const infoPrevBtn = document.getElementById("info-prev");
 const infoNextBtn = document.getElementById("info-next");
 let infoIndex = 0;
 
-infoSlides.forEach((_, i) => {
-    const dot = document.createElement("button");
-    dot.type = "button";
-    dot.className = "info-dot";
-    dot.setAttribute("aria-label", "Go to tip " + (i + 1));
-    dot.addEventListener("click", () => goToInfoSlide(i));
-    infoDotsEl.appendChild(dot);
-});
 
 function goToInfoSlide(i){
     infoIndex = Math.max(0, Math.min(infoSlides.length - 1, i));
@@ -36,20 +28,25 @@ function closeInfo(){
     infoBackdrop.classList.remove("active");
 }
 
-infoBtn.addEventListener("click", openInfo);
-infoCloseBtn.addEventListener("click", closeInfo);
-infoPrevBtn.addEventListener("click", () => goToInfoSlide(infoIndex - 1));
-infoNextBtn.addEventListener("click", () => goToInfoSlide(infoIndex + 1));
-
-infoBackdrop.addEventListener("click", (e) => {
-    if (e.target === infoBackdrop) closeInfo();
-});
-
-document.addEventListener("keydown", (e) => {
-    if (!infoBackdrop.classList.contains("active")) return;
-    if (e.key === "ArrowRight") goToInfoSlide(infoIndex + 1);
-    else if (e.key === "ArrowLeft") goToInfoSlide(infoIndex - 1);
-    else if (e.key === "Escape") closeInfo();
-});
-
-goToInfoSlide(0);
+export function initInfoModal(){
+    infoSlides.forEach((_, i) => { 
+        const dot = document.createElement("button");
+        dot.type = "button";
+        dot.className = "info-dot";
+        dot.setAttribute("aria-label", "Go to tip " + (i + 1));
+        dot.addEventListener("click", () => goToInfoSlide(i));
+        infoDotsEl.appendChild(dot);
+    });
+    infoBtn.addEventListener("click", openInfo);
+    infoCloseBtn.addEventListener("click", closeInfo);
+    infoPrevBtn.addEventListener("click", () => goToInfoSlide(infoIndex - 1));
+    infoNextBtn.addEventListener("click", () => goToInfoSlide(infoIndex + 1));
+    infoBackdrop.addEventListener("click", (e) => { if (e.target === infoBackdrop) closeInfo(); });
+    document.addEventListener("keydown",(e) => {
+        if (!infoBackdrop.classList.contains("active")) return;
+        if (e.key === "ArrowRight") goToInfoSlide(infoIndex + 1);
+        else if (e.key === "ArrowLeft") goToInfoSlide(infoIndex - 1);
+        else if (e.key === "Escape") closeInfo();
+    });  
+    goToInfoSlide(0);
+}

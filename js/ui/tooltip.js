@@ -1,12 +1,7 @@
-const tipEl = document.createElement("div");
-tipEl.id = "tip";
-document.body.appendChild(tipEl);
-
 const TIP_DELAY = 700;
 const TIP_GAP = 8;
-let tipTimer = null;
+let tipTimer, tipEl = null;
 let pressed = false;
-
 const seenOnce = new Set(JSON.parse(localStorage.getItem("tips-seen") || "[]"));
 
 function showTip(el){
@@ -29,13 +24,16 @@ function hideTip(){
     tipEl.classList.remove("visible");
 }
 
-document.addEventListener("mouseover", (e) => {
-    const el = e.target.closest?.("[data-tip]");
-    hideTip();
-    if (el && !pressed) tipTimer = setTimeout(() => showTip(el), TIP_DELAY);
-});
-document.addEventListener("mouseout", (e) => {
-    if (!e.relatedTarget) hideTip(); // left the window
-});
-document.addEventListener("mousedown", () => { pressed = true; hideTip(); });
-document.addEventListener("mouseup", () => { pressed = false; });
+export function initTooltips(){
+    tipEl = document.createElement("div");
+    tipEl.id = "tip";
+    document.body.appendChild(tipEl);
+    document.addEventListener("mouseover", (e) => { 
+        const el = e.target.closest?.("[data-tip]");
+        hideTip();
+        if (el && !pressed) tipTimer = setTimeout(() => showTip(el), TIP_DELAY);
+    });
+    document.addEventListener("mouseout",  (e) => { if (!e.relatedTarget) hideTip(); });
+    document.addEventListener("mousedown", () => { pressed = true; hideTip(); });
+    document.addEventListener("mouseup",   () => { pressed = false; });
+}

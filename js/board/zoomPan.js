@@ -3,20 +3,27 @@
 // - Mouse wheel / trackpad pinch zooms toward the pointer.
 // - Two-finger trackpad scroll or right-mouse drag pans.
 // - Press "0" to reset.
+// Exposes: initZoomPan(), viewZoom(), keepBoardCentered().
 
 const ZOOM_MIN = 0.25;
 const ZOOM_MAX = 3;
 const WHEEL_SENSITIVITY = 0.0015;  // mouse wheel
 const PINCH_SENSITIVITY = 0.01;    // trackpad pinch (arrives as ctrl+wheel)
-const PAN_MARGIN = 300; // extra px of empty space you can pan past each edge
-
+const PAN_MARGIN = 300;            // extra px of empty space you can pan past each edge
+const TITLE_BOOST_MAX = 2;         // card is only 186px wide, so don't let text grow forever
 
 const panViewport = document.getElementById("board-viewport");
 const panBoard = document.getElementById("board");
 const view = { z: 1, x: 0, y: 0 };
 
+let gestureStartZoom = 1, gestureLastX = 0, gestureLastY = 0;
+let rightPanning = false;
+
 export function viewZoom() { return view.z; }
 
+// ---------------------------------------------------------------------
+// VIEW MATH
+// ---------------------------------------------------------------------
 function clampAxis(t, boardSize, viewSize) {
     const scaled = boardSize * view.z;
     const min = viewSize - scaled - PAN_MARGIN;
@@ -30,8 +37,6 @@ function clampAxis(t, boardSize, viewSize) {
     }
     return Math.min(max, Math.max(min, t));
 }
-
-const TITLE_BOOST_MAX = 2; // card is only 186px wide, so don't let text grow forever
 
 function applyView() {
     view.x = clampAxis(view.x, panBoard.offsetWidth, panViewport.clientWidth);
@@ -73,8 +78,12 @@ function isMouseWheel(e) {
     return Number.isInteger(e.deltaY) && Math.abs(e.deltaY) >= 50;
 }
 
-// ---- wheel: pinch zoom, mouse-wheel zoom, two-finger pan ----
-panViewport.addEventListener("wheel", (e) => {
+// ---------------------------------------------------------------------
+// EVENT HANDLERS (attached in initZoomPan)
+// ---------------------------------------------------------------------
+
+// wheel: pinch zoom, mouse-wheel zoom, two-finger pan
+function onWheel(e) {
     e.preventDefault(); // also stops browser page-zoom on ctrl+wheel
 
     if (e.ctrlKey) {
@@ -89,17 +98,17 @@ panViewport.addEventListener("wheel", (e) => {
         view.y -= e.deltaY;
         applyView();
     }
-}, { passive: false });
+}
 
-// ---- Safari trackpad pinch: zoom AND pan together ----
-let gestureStartZoom = 1, gestureLastX = 0, gestureLastY = 0;
-panViewport.addEventListener("gesturestart", (e) => {
+// Safari trackpad pinch: zoom AND pan together
+function onGestureStart(e) {
     e.preventDefault();
     gestureStartZoom = view.z;
     gestureLastX = e.clientX;
     gestureLastY = e.clientY;
-});
-panViewport.addEventListener("gesturechange", (e) => {
+}
+
+function onGestureChange(e) {
     e.preventDefault();
     zoomAt(gestureStartZoom * e.scale, e.clientX, e.clientY);
     view.x += e.clientX - gestureLastX;
@@ -107,46 +116,58 @@ panViewport.addEventListener("gesturechange", (e) => {
     gestureLastX = e.clientX;
     gestureLastY = e.clientY;
     applyView();
-});
+}
 
-// ---- right mouse button drag = pan ----
-let rightPanning = false;
-
-panViewport.addEventListener("mousedown", (e) => {
+// right mouse button drag = pan
+function onPanStart(e) {
     if (e.button !== 2) return;
     e.preventDefault();
     rightPanning = true;
     panViewport.classList.add("panning");
-});
+}
 
-document.addEventListener("mousemove", (e) => {
+function onPanMove(e) {
     if (!rightPanning) return;
     view.x += e.movementX;
     view.y += e.movementY;
     applyView();
-});
+}
 
-document.addEventListener("mouseup", (e) => {
+function onPanEnd(e) {
     if (e.button !== 2 || !rightPanning) return;
     rightPanning = false;
     panViewport.classList.remove("panning");
-});
+}
 
-window.addEventListener("blur", () => {
+function cancelPan() {
     rightPanning = false;
     panViewport.classList.remove("panning");
-});
+}
 
-// no context menu on the board area, so right-drag doesn't pop it up on release
-panViewport.addEventListener("contextmenu", (e) => e.preventDefault());
-
-// ---- housekeeping ----
-new ResizeObserver(applyView).observe(panBoard);
-new ResizeObserver(applyView).observe(panViewport);
-
-document.addEventListener("keydown", (e) => {
+// "0" resets the view (not while typing)
+function onResetKey(e) {
     if (e.key !== "0" || e.ctrlKey || e.metaKey) return;
     if (e.target.closest?.("textarea, input")) return;
     view.z = 1; view.x = 0; view.y = 0;
     applyView();
-});
+}
+
+// ---------------------------------------------------------------------
+// INIT: the only place listeners and observers are attached
+// ---------------------------------------------------------------------
+export function initZoomPan() {
+    panViewport.addEventListener("wheel", onWheel, { passive: false });
+    panViewport.addEventListener("gesturestart", onGestureStart);
+    panViewport.addEventListener("gesturechange", onGestureChange);
+    panViewport.addEventListener("mousedown", onPanStart);
+    // no context menu on the board area, so right-drag doesn't pop it up on release
+    panViewport.addEventListener("contextmenu", (e) => e.preventDefault());
+
+    document.addEventListener("mousemove", onPanMove);
+    document.addEventListener("mouseup", onPanEnd);
+    document.addEventListener("keydown", onResetKey);
+    window.addEventListener("blur", cancelPan);
+
+    new ResizeObserver(applyView).observe(panBoard);
+    new ResizeObserver(applyView).observe(panViewport);
+}

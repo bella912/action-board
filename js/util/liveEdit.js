@@ -6,17 +6,19 @@ import { pushUndo } from '../core/undo.js'
 //                  when something else (a button) calls displayEl._startEditing().
 //   saveOnEnter  - Enter saves instead of adding a new line (Shift+Enter still does).
 //   onEnter      - runs right after an Enter-save (e.g. to create the next checklist item).
-export function enableLiveEditing(displayEl, { maxLines = 3, emptyText = "", onSave = () => {}, clickToEdit = true, saveOnEnter = false, onEnter = null } = {}) {
-    if (clickToEdit) {
-        displayEl.style.cursor = "text";
-        displayEl.addEventListener("click", startEditing);
-    }
+export function enableLiveEditing(displayEl, {
+    maxLines = 3, emptyText = "", onSave = () => {}, clickToEdit = true,
+    saveOnEnter = false, onEnter = null,
+    onStart = null,          // NEW: returns whatever "target" this edit belongs to
+} = {}) {
 
     function startEditing(){
+        const ctx = onStart ? onStart() : undefined; 
         const textarea = document.createElement("textarea");
         textarea.value = (displayEl.textContent === emptyText) ? "" : displayEl.textContent;
         textarea.className = displayEl.className + " editing-input";
         textarea.rows = 1;
+        textarea.addEventListener("blur", () => finishEditing(textarea, ctx));  
 
         // Copy the look of the text being edited. Read everything from the
         // computed style BEFORE displayEl leaves the DOM (a detached element
@@ -82,22 +84,26 @@ export function enableLiveEditing(displayEl, { maxLines = 3, emptyText = "", onS
         textarea.addEventListener("blur", () => finishEditing(textarea));
     }
 
-    function finishEditing(textarea){
+    function finishEditing(textarea, ctx){
         const oldValue = displayEl.textContent;
         const value = textarea.value.trim() || emptyText;
         displayEl.textContent = value;
         textarea.replaceWith(displayEl);
-        onSave(value);
+        onSave(value, ctx);                         
         if (value !== oldValue){
             pushUndo(() => {
-                onSave(oldValue);
-                if (displayEl.isConnected){
-                    displayEl.textContent = oldValue;
-                }
-            })
+                onSave(oldValue, ctx);                    // applies to the ORIGINAL target
+                // only touch the shared element if it still shows that target
+                const stillHere = !onStart || onStart() === ctx;
+                if (stillHere && displayEl.isConnected) displayEl.textContent = oldValue;
+            });
         }
     }
 
+    if (clickToEdit) {
+        displayEl.style.cursor = "text";
+        displayEl.addEventListener("click", startEditing);
+    }
     displayEl._startEditing = startEditing;
 }
 

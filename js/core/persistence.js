@@ -15,10 +15,15 @@ let saveTimer = null;
 let saveErrorShown = false;
 let boardRef = null;
 
-export function initPersistence(board) {
+export function initPersistence(board){
     boardRef = board;
+    document.addEventListener("keydown", (e) => { // Ctrl/Cmd+S moves in here
+        if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "s") {
+            e.preventDefault();
+            downloadBoard();
+        }
+    });
 }
-
 export function saveBoard(){
     if (!boardRef) return;
     clearTimeout(saveTimer);
@@ -118,12 +123,5 @@ function downloadBoard(){
     a.remove();
     setTimeout(() => URL.revokeObjectURL(url), 1000);
 
-    showNotification("Board saved to file (" + cardCount + (cardCount === 1 ? " card)" : " cards)"), null);
+    showNotification("Board saved to file (" + cardCount + (cardCount === 1 ? " card)" : " cards)"), {type: "save"});
 }
-
-document.addEventListener("keydown", (e) => {
-    if ((e.ctrlKey || e.metaKey) && !e.shiftKey && !e.altKey && e.key.toLowerCase() === "s") {
-        e.preventDefault(); // stops the browser's "Save Page As" dialog
-        downloadBoard();
-    }
-});

@@ -1,4 +1,4 @@
-import { IMAGE_ERRORS } from '../core/constraints.js';
+import { IMAGE_ERRORS } from '../core/config.js';
 
 // IMAGE LOADER  (js/util/imageLoader.js)
 // Owns: turning a URL into a loaded <img>, and explaining why that failed.

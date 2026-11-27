@@ -1,4 +1,4 @@
-import { CHECKLIST_MAX_LINES, PROGRESS_TIERS } from "../core/constraints.js";
+import { CHECKLIST_MAX_LINES, PROGRESS_TIERS } from "../core/config.js";
 import { prefersReducedMotion } from "../board/layoutAnimations.js";
 import { pushUndo } from "../core/undo.js";
 import { enableLiveEditing } from "../util/liveEdit.js";
@@ -17,7 +17,6 @@ const HANDLE_ICON = '<svg viewBox="0 0 12 12" fill="currentColor"><circle cx="3.
 
 let activeCard = null;
 let currentTier = null;
-headerTextEl.textContent = "Getting Started";
 
 export function openChecklistPane(card){
     activeCard = card;
@@ -73,8 +72,6 @@ function update(){
     renderHeader(percentComplete);
     renderProgressBar(percentComplete);
 }
-
-addBtn.addEventListener("click", () => addChecklistItem());
 
 function addChecklistItem(afterId = null){
     const checklist = activeCard?.checklist;
@@ -146,7 +143,7 @@ function renderChecklist(){
     }
 }
 
-checklistItemsEl.addEventListener("click", function(e){
+function onItemClick(e){
     const row = e.target.closest(".checklist-item");
     const checklist = activeCard?.checklist;
     if (!row || !checklist) return;
@@ -171,13 +168,13 @@ checklistItemsEl.addEventListener("click", function(e){
             }
         }, "Checklist item deleted");
     }
-});
+}
 
-checklistItemsEl.addEventListener("pointerdown", (e) => {
+function onItemPointerDown(e) {
     const handle = e.target.closest(".checklist-item-handle");
     if (!handle || e.button !== 0 || !activeCard) return;
     startReorder(e, handle, handle.closest(".checklist-item"));
-});
+}
 
 function startReorder(e, handle, row){
     if (document.activeElement?.matches?.("textarea")) document.activeElement.blur();
@@ -278,4 +275,11 @@ function startReorder(e, handle, row){
     handle.addEventListener("pointermove", onMove);
     handle.addEventListener("pointerup", onUp);
     handle.addEventListener("pointercancel", onCancel);
+}
+
+export function initChecklistPane(){
+    headerTextEl.textContent = "Getting Started";
+    addBtn.addEventListener("click", () => addChecklistItem());
+    checklistItemsEl.addEventListener("click", onItemClick);
+    checklistItemsEl.addEventListener("pointerdown", onItemPointerDown);
 }

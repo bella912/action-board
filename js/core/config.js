@@ -5,13 +5,6 @@ export const TITLE_MAX_LINES = 3;          // card overlay title + modal title
 export const DESCRIPTION_MAX_LINES = 4;    // modal description
 export const CHECKLIST_MAX_LINES = 3;      // one checklist step
 
-// Hand the same numbers to the CSS line clamps (see styles.css)
-export const rootStyle = document.documentElement.style;
-rootStyle.setProperty("--overlay-text-lines", TITLE_MAX_LINES);
-rootStyle.setProperty("--title-max-lines", TITLE_MAX_LINES);
-rootStyle.setProperty("--description-max-lines", DESCRIPTION_MAX_LINES);
-rootStyle.setProperty("--checklist-max-lines", CHECKLIST_MAX_LINES);
-
 export const PROGRESS_TIERS = [
   { min: 0, max: 0, icon: "ti-rocket", messages: ["Ready when you are"] },
   { min: 1, max: 25, icon: "ti-rocket", messages: ["Getting started", "First steps", "Let's begin"] },
@@ -20,9 +13,6 @@ export const PROGRESS_TIERS = [
   { min: 76, max: 99, icon: "ti-star", messages: ["You've got it", "Almost there", "So close", "Final push"] },
   { min: 100, max: 100, icon: "ti-trophy", messages: ["All done", "Checklist complete"] }
 ];
-
-// Hosts that don't send CORS headers: never try to read pixels directly.
-
 
 // all user-facing error wording
 export const IMAGE_ERRORS = {

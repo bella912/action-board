@@ -1,3 +1,5 @@
+import { loadImage, needsProxy } from './imageLoader.js'
+
 // aura.js — extractPalette(img) -> "rgba(r, g, b, a)" | null
 //
 // Picks ONE glow color:
@@ -68,6 +70,19 @@ const HUE_PREFERENCE = [
 function huePreference(hue) {
     for (const r of HUE_PREFERENCE) if (hue >= r.from && hue < r.to) return r.f;
     return 1;
+}
+
+const PROXY = (src) => "https://wsrv.nl/?url=" + encodeURIComponent(src) + "&w=64";
+
+// img -> glow color string, or null. Handles hosts that block pixel reads.
+export async function getAuraColor(img){
+    const src = img.src;
+    let color = needsProxy(src) ? null : extractPalette(img);
+    if (!color && /^https?:/i.test(src)) {
+        try { color = extractPalette(await loadImage(PROXY(src))); }
+        catch (err) { console.warn("Proxy color extraction failed:", err); }
+    }
+    return color;
 }
 
 export function extractPalette(img) {

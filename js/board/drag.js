@@ -2,20 +2,13 @@ import { openModal } from '../ui/cardModal.js';
 import { withLayoutAnimation, clearDropPreview, updateDropPreview  } from './layoutAnimations.js'
 import { viewZoom } from './zoomPan.js'
 
-const STATE = {
-    PENDING: "pending",
-    DRAGGING: "dragging",
-    IDLE: "idle",
-};
-
 export function makeDraggable(imageCard, board){
     const element = imageCard.element;
     const SCALE_FACTOR = 1.3; // for dragging state
     const HOLD_DELAY = 250; // ms hold before it counts as drag
     const MOVE_THRESHOLD = 15; // px movement before it counts as drag
 
-    // let isDragging = false;
-    let state = STATE.IDLE; // idle | pending | dragging
+    let isDragging = false;
     let holdTimer = null;
     let startX, startY; 
     let downEvent = null;
@@ -34,9 +27,8 @@ export function makeDraggable(imageCard, board){
         if (e.button !== 0) return; // left button only; right button pans the board
         if (e.target.tagName === "BUTTON") return;
         if (e.target.closest("button, textarea")) return; // ignore buttons + the title input
-        if (state !== STATE.IDLE) return; //ignore re-entrant mousedown
+        if (isDragging || downEvent) return; // ignore re-entrant mousedown
         
-        state = STATE.PENDING; //update state
         startX = e.clientX; 
         startY = e.clientY 
         downEvent = e;
@@ -44,38 +36,38 @@ export function makeDraggable(imageCard, board){
         // begin drag after holding for HOLD_DELAY
         holdTimer = setTimeout(() => {
             holdTimer = null;
-            if (state === STATE.PENDING) beginDrag(downEvent);
+            if (downEvent) beginDrag(downEvent);
         }, HOLD_DELAY) ;
     });
 
     // Handle MOUSE-MOVE
     document.addEventListener("mousemove", (e) => {
         // begin drag if mouse moves beyond threshold while holding
-        if (state === STATE.DRAGGING){
+        if (isDragging){
             dragElement(e);
             return;
         }
-        if (state === STATE.PENDING){
+        if (downEvent){
             const dx = e.clientX - startX;
             const dy = e.clientY - startY;
             if (Math.hypot(dx, dy) > MOVE_THRESHOLD) {
                 clearHoldTimer();
                 beginDrag(downEvent);
             }
-        };
+        }
     });
 
     // Handle MOUSE-UP
     document.addEventListener("mouseup", (e)=> {
         // drag + drop 
-        if (state === STATE.DRAGGING){
+        if (isDragging){
             endDrag(e);
             return;
         }
         // image click
-        if (state === STATE.PENDING){
+        if (downEvent){
             clearHoldTimer();
-            state = STATE.IDLE;
+            downEvent = null;
             openModal(imageCard);
         }
     });
@@ -84,9 +76,9 @@ export function makeDraggable(imageCard, board){
     // Safety net: if the mouse leaves the window while pending (e.g. dragged
     // off-screen fast, or released outside the document), don't get stuck.
     window.addEventListener("blur", () => {
-        if (state === STATE.PENDING) {
+        if (downEvent && !isDragging) {
             clearHoldTimer();
-            state = STATE.IDLE;
+            downEvent = null;
         }
     });
 
@@ -99,7 +91,7 @@ export function makeDraggable(imageCard, board){
 
 
     function endDrag(e){
-        state = STATE.IDLE;
+        isDragging = false;
         withLayoutAnimation(() => {
             clearDropPreview({instant: true});
             const dropped = board.dropCard(imageCard, e.clientX, e.clientY, originalColumn);
@@ -139,18 +131,17 @@ export function makeDraggable(imageCard, board){
 
     function beginDrag(e){
         e.preventDefault();
-        state = STATE.DRAGGING;
+        isDragging = true;
+        downEvent = null;
         withLayoutAnimation(() => {
             dragHeight = element.offsetHeight;
             originalImageState = element.dataset.state;
             originalColumn = board.getColumnOf(imageCard);
             originalParent = element.parentElement;
             originalNextSibling = element.nextSibling;
-            element.dataset.prevState = element.dataset.state;
-
             const elementRect = element.getBoundingClientRect();
             const boardRect = board.board.getBoundingClientRect();
-            element.dataset.state = STATE.DRAGGING;
+            element.dataset.state = "dragging";
 
             const z = viewZoom();
             offsetX = (e.clientX - elementRect.left) * SCALE_FACTOR / z;

@@ -146,8 +146,7 @@ export class ImageCard {
     }
 
     applyAura(){
-        const aura = this.data.aura;
-        const color = Array.isArray(aura) ? aura[0] : aura; // old saves were [a, b]
+        const color = this.data.aura;
         if (color) {
             this.element.style.setProperty("--aura-a", color);
             this.element.style.setProperty("--aura-b", color);

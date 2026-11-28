@@ -4,23 +4,6 @@
       "source": "js/board/board.js",
       "dependencies": [
         {
-          "module": "../core/persistence.js",
-          "moduleSystem": "es6",
-          "dynamic": false,
-          "exoticallyRequired": false,
-          "dependencyTypes": [
-            "local",
-            "import"
-          ],
-          "resolved": "js/core/persistence.js",
-          "coreModule": false,
-          "followable": true,
-          "couldNotResolve": false,
-          "matchesDoNotFollow": false,
-          "circular": false,
-          "valid": true
-        },
-        {
           "module": "../core/undo.js",
           "moduleSystem": "es6",
           "dynamic": false,
@@ -96,142 +79,8 @@
       "valid": true
     },
     {
-      "source": "js/core/persistence.js",
-      "dependencies": [
-        {
-          "module": "../ui/notifications.js",
-          "moduleSystem": "es6",
-          "dynamic": false,
-          "exoticallyRequired": false,
-          "dependencyTypes": [
-            "local",
-            "import"
-          ],
-          "resolved": "js/ui/notifications.js",
-          "coreModule": false,
-          "followable": true,
-          "couldNotResolve": false,
-          "matchesDoNotFollow": false,
-          "circular": false,
-          "valid": true
-        },
-        {
-          "module": "../util/imageLoader.js",
-          "moduleSystem": "es6",
-          "dynamic": false,
-          "exoticallyRequired": false,
-          "dependencyTypes": [
-            "local",
-            "import"
-          ],
-          "resolved": "js/util/imageLoader.js",
-          "coreModule": false,
-          "followable": true,
-          "couldNotResolve": false,
-          "matchesDoNotFollow": false,
-          "circular": false,
-          "valid": true
-        }
-      ],
-      "dependents": [
-        "js/board/board.js",
-        "js/core/undo.js",
-        "js/board/imageCard.js",
-        "js/core/main.js"
-      ],
-      "orphan": false,
-      "valid": true
-    },
-    {
-      "source": "js/ui/notifications.js",
-      "dependencies": [],
-      "dependents": [
-        "js/core/persistence.js",
-        "js/core/undo.js",
-        "js/core/imageImporter.js"
-      ],
-      "orphan": false,
-      "valid": true
-    },
-    {
-      "source": "js/util/imageLoader.js",
-      "dependencies": [
-        {
-          "module": "../core/constraints.js",
-          "moduleSystem": "es6",
-          "dynamic": false,
-          "exoticallyRequired": false,
-          "dependencyTypes": [
-            "local",
-            "import"
-          ],
-          "resolved": "js/core/constraints.js",
-          "coreModule": false,
-          "followable": true,
-          "couldNotResolve": false,
-          "matchesDoNotFollow": false,
-          "circular": false,
-          "valid": true
-        }
-      ],
-      "dependents": [
-        "js/core/persistence.js",
-        "js/board/imageCard.js",
-        "js/core/imageImporter.js"
-      ],
-      "orphan": false,
-      "valid": true
-    },
-    {
-      "source": "js/core/constraints.js",
-      "dependencies": [],
-      "dependents": [
-        "js/util/imageLoader.js",
-        "js/ui/cardModal.js",
-        "js/ui/checklistPane.js",
-        "js/board/imageCard.js",
-        "js/core/imageImporter.js"
-      ],
-      "orphan": false,
-      "valid": true
-    },
-    {
       "source": "js/core/undo.js",
       "dependencies": [
-        {
-          "module": "../board/layoutAnimations.js",
-          "moduleSystem": "es6",
-          "dynamic": false,
-          "exoticallyRequired": false,
-          "dependencyTypes": [
-            "local",
-            "import"
-          ],
-          "resolved": "js/board/layoutAnimations.js",
-          "coreModule": false,
-          "followable": true,
-          "couldNotResolve": false,
-          "matchesDoNotFollow": false,
-          "circular": false,
-          "valid": true
-        },
-        {
-          "module": "../core/persistence.js",
-          "moduleSystem": "es6",
-          "dynamic": false,
-          "exoticallyRequired": false,
-          "dependencyTypes": [
-            "local",
-            "import"
-          ],
-          "resolved": "js/core/persistence.js",
-          "coreModule": false,
-          "followable": true,
-          "couldNotResolve": false,
-          "matchesDoNotFollow": false,
-          "circular": false,
-          "valid": true
-        },
         {
           "module": "../ui/notifications.js",
           "moduleSystem": "es6",
@@ -253,48 +102,19 @@
       "dependents": [
         "js/board/board.js",
         "js/util/liveEdit.js",
-        "js/ui/checklistPane.js"
-      ],
-      "orphan": false,
-      "valid": true
-    },
-    {
-      "source": "js/board/layoutAnimations.js",
-      "dependencies": [
-        {
-          "module": "./zoomPan.js",
-          "moduleSystem": "es6",
-          "dynamic": false,
-          "exoticallyRequired": false,
-          "dependencyTypes": [
-            "local",
-            "import"
-          ],
-          "resolved": "js/board/zoomPan.js",
-          "coreModule": false,
-          "followable": true,
-          "couldNotResolve": false,
-          "matchesDoNotFollow": false,
-          "circular": false,
-          "valid": true
-        }
-      ],
-      "dependents": [
-        "js/board/board.js",
-        "js/core/undo.js",
-        "js/board/drag.js",
         "js/ui/checklistPane.js",
-        "js/core/imageImporter.js"
+        "js/core/main.js"
       ],
       "orphan": false,
       "valid": true
     },
     {
-      "source": "js/board/zoomPan.js",
+      "source": "js/ui/notifications.js",
       "dependencies": [],
       "dependents": [
-        "js/board/layoutAnimations.js",
-        "js/board/drag.js"
+        "js/core/undo.js",
+        "js/core/persistence.js",
+        "js/core/imageImporter.js"
       ],
       "orphan": false,
       "valid": true
@@ -364,7 +184,7 @@
       "source": "js/ui/cardModal.js",
       "dependencies": [
         {
-          "module": "../core/constraints.js",
+          "module": "../core/config.js",
           "moduleSystem": "es6",
           "dynamic": false,
           "exoticallyRequired": false,
@@ -372,7 +192,7 @@
             "local",
             "import"
           ],
-          "resolved": "js/core/constraints.js",
+          "resolved": "js/core/config.js",
           "coreModule": false,
           "followable": true,
           "couldNotResolve": false,
@@ -417,7 +237,22 @@
       ],
       "dependents": [
         "js/board/drag.js",
-        "js/board/imageCard.js"
+        "js/board/imageCard.js",
+        "js/core/main.js"
+      ],
+      "orphan": false,
+      "valid": true
+    },
+    {
+      "source": "js/core/config.js",
+      "dependencies": [],
+      "dependents": [
+        "js/ui/cardModal.js",
+        "js/ui/checklistPane.js",
+        "js/board/imageCard.js",
+        "js/util/imageLoader.js",
+        "js/core/imageImporter.js",
+        "js/core/main.js"
       ],
       "orphan": false,
       "valid": true
@@ -472,7 +307,7 @@
           "valid": true
         },
         {
-          "module": "../core/constraints.js",
+          "module": "../core/config.js",
           "moduleSystem": "es6",
           "dynamic": false,
           "exoticallyRequired": false,
@@ -480,7 +315,7 @@
             "local",
             "import"
           ],
-          "resolved": "js/core/constraints.js",
+          "resolved": "js/core/config.js",
           "coreModule": false,
           "followable": true,
           "couldNotResolve": false,
@@ -524,7 +359,49 @@
         }
       ],
       "dependents": [
-        "js/ui/cardModal.js"
+        "js/ui/cardModal.js",
+        "js/core/main.js"
+      ],
+      "orphan": false,
+      "valid": true
+    },
+    {
+      "source": "js/board/layoutAnimations.js",
+      "dependencies": [
+        {
+          "module": "./zoomPan.js",
+          "moduleSystem": "es6",
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "resolved": "js/board/zoomPan.js",
+          "coreModule": false,
+          "followable": true,
+          "couldNotResolve": false,
+          "matchesDoNotFollow": false,
+          "circular": false,
+          "valid": true
+        }
+      ],
+      "dependents": [
+        "js/board/board.js",
+        "js/board/drag.js",
+        "js/ui/checklistPane.js",
+        "js/core/imageImporter.js"
+      ],
+      "orphan": false,
+      "valid": true
+    },
+    {
+      "source": "js/board/zoomPan.js",
+      "dependencies": [],
+      "dependents": [
+        "js/board/drag.js",
+        "js/board/layoutAnimations.js",
+        "js/core/main.js"
       ],
       "orphan": false,
       "valid": true
@@ -533,7 +410,7 @@
       "source": "js/board/imageCard.js",
       "dependencies": [
         {
-          "module": "../core/constraints.js",
+          "module": "../core/config.js",
           "moduleSystem": "es6",
           "dynamic": false,
           "exoticallyRequired": false,
@@ -541,7 +418,7 @@
             "local",
             "import"
           ],
-          "resolved": "js/core/constraints.js",
+          "resolved": "js/core/config.js",
           "coreModule": false,
           "followable": true,
           "couldNotResolve": false,
@@ -601,23 +478,6 @@
           "valid": true
         },
         {
-          "module": "../util/imageLoader.js",
-          "moduleSystem": "es6",
-          "dynamic": false,
-          "exoticallyRequired": false,
-          "dependencyTypes": [
-            "local",
-            "import"
-          ],
-          "resolved": "js/util/imageLoader.js",
-          "coreModule": false,
-          "followable": true,
-          "couldNotResolve": false,
-          "matchesDoNotFollow": false,
-          "circular": false,
-          "valid": true
-        },
-        {
           "module": "../util/liveEdit.js",
           "moduleSystem": "es6",
           "dynamic": false,
@@ -659,8 +519,100 @@
       "valid": true
     },
     {
+      "source": "js/core/persistence.js",
+      "dependencies": [
+        {
+          "module": "../ui/notifications.js",
+          "moduleSystem": "es6",
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "resolved": "js/ui/notifications.js",
+          "coreModule": false,
+          "followable": true,
+          "couldNotResolve": false,
+          "matchesDoNotFollow": false,
+          "circular": false,
+          "valid": true
+        },
+        {
+          "module": "../util/imageLoader.js",
+          "moduleSystem": "es6",
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "resolved": "js/util/imageLoader.js",
+          "coreModule": false,
+          "followable": true,
+          "couldNotResolve": false,
+          "matchesDoNotFollow": false,
+          "circular": false,
+          "valid": true
+        }
+      ],
+      "dependents": [
+        "js/board/imageCard.js",
+        "js/core/main.js"
+      ],
+      "orphan": false,
+      "valid": true
+    },
+    {
+      "source": "js/util/imageLoader.js",
+      "dependencies": [
+        {
+          "module": "../core/config.js",
+          "moduleSystem": "es6",
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "resolved": "js/core/config.js",
+          "coreModule": false,
+          "followable": true,
+          "couldNotResolve": false,
+          "matchesDoNotFollow": false,
+          "circular": false,
+          "valid": true
+        }
+      ],
+      "dependents": [
+        "js/core/persistence.js",
+        "js/util/aura.js",
+        "js/core/imageImporter.js"
+      ],
+      "orphan": false,
+      "valid": true
+    },
+    {
       "source": "js/util/aura.js",
-      "dependencies": [],
+      "dependencies": [
+        {
+          "module": "./imageLoader.js",
+          "moduleSystem": "es6",
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "resolved": "js/util/imageLoader.js",
+          "coreModule": false,
+          "followable": true,
+          "couldNotResolve": false,
+          "matchesDoNotFollow": false,
+          "circular": false,
+          "valid": true
+        }
+      ],
       "dependents": [
         "js/board/imageCard.js"
       ],
@@ -731,7 +683,7 @@
           "valid": true
         },
         {
-          "module": "./constraints.js",
+          "module": "./config.js",
           "moduleSystem": "es6",
           "dynamic": false,
           "exoticallyRequired": false,
@@ -739,7 +691,7 @@
             "local",
             "import"
           ],
-          "resolved": "js/core/constraints.js",
+          "resolved": "js/core/config.js",
           "coreModule": false,
           "followable": true,
           "couldNotResolve": false,
@@ -775,7 +727,7 @@
           "valid": true
         },
         {
-          "module": "../core/persistence.js",
+          "module": "../board/zoomPan.js",
           "moduleSystem": "es6",
           "dynamic": false,
           "exoticallyRequired": false,
@@ -783,7 +735,92 @@
             "local",
             "import"
           ],
-          "resolved": "js/core/persistence.js",
+          "resolved": "js/board/zoomPan.js",
+          "coreModule": false,
+          "followable": true,
+          "couldNotResolve": false,
+          "matchesDoNotFollow": false,
+          "circular": false,
+          "valid": true
+        },
+        {
+          "module": "../ui/cardModal.js",
+          "moduleSystem": "es6",
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "resolved": "js/ui/cardModal.js",
+          "coreModule": false,
+          "followable": true,
+          "couldNotResolve": false,
+          "matchesDoNotFollow": false,
+          "circular": false,
+          "valid": true
+        },
+        {
+          "module": "../ui/checklistPane.js",
+          "moduleSystem": "es6",
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "resolved": "js/ui/checklistPane.js",
+          "coreModule": false,
+          "followable": true,
+          "couldNotResolve": false,
+          "matchesDoNotFollow": false,
+          "circular": false,
+          "valid": true
+        },
+        {
+          "module": "../ui/infoModal.js",
+          "moduleSystem": "es6",
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "resolved": "js/ui/infoModal.js",
+          "coreModule": false,
+          "followable": true,
+          "couldNotResolve": false,
+          "matchesDoNotFollow": false,
+          "circular": false,
+          "valid": true
+        },
+        {
+          "module": "../ui/tooltip.js",
+          "moduleSystem": "es6",
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "resolved": "js/ui/tooltip.js",
+          "coreModule": false,
+          "followable": true,
+          "couldNotResolve": false,
+          "matchesDoNotFollow": false,
+          "circular": false,
+          "valid": true
+        },
+        {
+          "module": "./config.js",
+          "moduleSystem": "es6",
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "resolved": "js/core/config.js",
           "coreModule": false,
           "followable": true,
           "couldNotResolve": false,
@@ -807,6 +844,40 @@
           "matchesDoNotFollow": false,
           "circular": false,
           "valid": true
+        },
+        {
+          "module": "./persistence.js",
+          "moduleSystem": "es6",
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "resolved": "js/core/persistence.js",
+          "coreModule": false,
+          "followable": true,
+          "couldNotResolve": false,
+          "matchesDoNotFollow": false,
+          "circular": false,
+          "valid": true
+        },
+        {
+          "module": "./undo.js",
+          "moduleSystem": "es6",
+          "dynamic": false,
+          "exoticallyRequired": false,
+          "dependencyTypes": [
+            "local",
+            "import"
+          ],
+          "resolved": "js/core/undo.js",
+          "coreModule": false,
+          "followable": true,
+          "couldNotResolve": false,
+          "matchesDoNotFollow": false,
+          "circular": false,
+          "valid": true
         }
       ],
       "dependents": [],
@@ -816,15 +887,19 @@
     {
       "source": "js/ui/infoModal.js",
       "dependencies": [],
-      "dependents": [],
-      "orphan": true,
+      "dependents": [
+        "js/core/main.js"
+      ],
+      "orphan": false,
       "valid": true
     },
     {
       "source": "js/ui/tooltip.js",
       "dependencies": [],
-      "dependents": [],
-      "orphan": true,
+      "dependents": [
+        "js/core/main.js"
+      ],
+      "orphan": false,
       "valid": true
     }
   ],
@@ -836,7 +911,7 @@
     "ignore": 0,
     "advisedExitCode": 0,
     "totalCruised": 19,
-    "totalDependenciesCruised": 37,
+    "totalDependenciesCruised": 41,
     "optionsUsed": {
       "baseDir": "C:\\Users\\bella\\OneDrive\\Documents\\GitHub\\Vision-board",
       "combinedDependencies": false,

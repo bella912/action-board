@@ -38,8 +38,7 @@ function setCollapsed(c){
 // OPEN / CLOSE
 // =====================================================================
 export function applyModalAura(imageCard){
-    const aura = imageCard.data.aura;
-    const color = Array.isArray(aura) ? aura[0] : aura;
+    const color = imageCard.data.aura;
     if (color) {
         modalImgCard.style.setProperty("--aura-a", color);
         modalImgCard.style.setProperty("--aura-b", color);

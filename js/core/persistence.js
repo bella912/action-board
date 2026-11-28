@@ -59,7 +59,7 @@ export async function loadBoard(boardInstance){
     let failed = 0;
     for (const colData of data){
         if (!colData.length) continue; // skip empty columns entirely
-        const column = boardInstance.addNewColumn();
+        const column = boardInstance.addRightColumn();
         if (!column) break; // hit MAX_COLUMNS
 
         for (const cardData of colData){
@@ -67,7 +67,7 @@ export async function loadBoard(boardInstance){
                 const img = await loadImageWithRetry(cardData.src);
                 const card = boardInstance.createImageCard(img);
                 card.applyData(cardData);
-                boardInstance.insertCard(column, card);
+                boardInstance.insertCard(column, card, null, { bypassCapacity: true });
             } catch (err) {
                 // Most likely cause: a saved blob: URL from before the
                 // desktop-drop fix, or a dead remote image URL.
@@ -82,7 +82,6 @@ export async function loadBoard(boardInstance){
     }
     return true;
 }
-
 
 async function loadImageWithRetry(src){
     let lastErr;

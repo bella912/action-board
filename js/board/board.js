@@ -34,15 +34,13 @@ export class Board {
     addNewColumn() {
         if (this.columns.length === MAX_COLUMNS){ return false; }
 
-        const element = document.createElement("div");
-        element.classList.add("column");
-        const column = { id: this._makeColumnId(), element, cards: [] };
+        const column = this._createColumn();
 
         if (this.insertAtBack){
-            this.board.appendChild(element);
+            this.board.appendChild(column.element);
             this.columns.push(column);
         } else {
-            this.board.prepend(element);
+            this.board.prepend(column.element);
             this.columns.unshift(column);
         }
 
@@ -50,18 +48,22 @@ export class Board {
         return column;
     }
 
-        // Recreates an empty column at a specific index — used when undoing a
+    // Recreates an empty column at a specific index — used when undoing a
     // delete that removed the card's last-remaining column.
     insertRestoredColumn(index){
-        const element = document.createElement("div");
-        element.classList.add("column");
-        const column = { id: this._makeColumnId(), element, cards: [] };
+        const column = this._createColumn();
 
         this.columns.splice(index, 0, column);
         const nextColumn = this.columns[index + 1] || null;
-        this.board.insertBefore(element, nextColumn ? nextColumn.element : null);
+        this.board.insertBefore(column.element, nextColumn ? nextColumn.element : null);
 
         return column;
+    }
+
+    _createColumn(){
+        const element = document.createElement("div");
+        element.classList.add("column");
+        return { id: this._makeColumnId(), element, cards: [] };
     }
 
     _makeColumnId(){
@@ -160,9 +162,9 @@ export class Board {
         return card;
     }
     // Core insertion logic — keeps column.cards and the DOM in lockstep.
-    insertCard(column, card, successorCard = null) {
+    insertCard(column, card, successorCard = null, { bypassCapacity = false } = {}) {
         if (!column) return false;
-        if (this.isColumnFull(column)) {
+        if (!bypassCapacity && this.isColumnFull(column)) {
             const backupColumn = this.getShortestColumn();
             if (backupColumn){
                 backupColumn.cards.push(card);

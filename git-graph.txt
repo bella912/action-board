@@ -1,0 +1,107 @@
+﻿* 28c13ea Agent host session a3e06188-ad4c-4ded-abf5-843a7e837096 - turn 11
+* 797519d Agent host session a3e06188-ad4c-4ded-abf5-843a7e837096 - turn 11 start
+* 183b782 Agent host session a3e06188-ad4c-4ded-abf5-843a7e837096 - turn 10
+* 01d6c24 Agent host session a3e06188-ad4c-4ded-abf5-843a7e837096 - turn 10 start
+* ed535a1 Agent host session a3e06188-ad4c-4ded-abf5-843a7e837096 - turn 9
+* a4d65cd Agent host session a3e06188-ad4c-4ded-abf5-843a7e837096 - turn 9 start
+* 16b6290 Agent host session a3e06188-ad4c-4ded-abf5-843a7e837096 - turn 8
+* 9a255cd Agent host session a3e06188-ad4c-4ded-abf5-843a7e837096 - turn 8 start
+* bed0bb8 Agent host session a3e06188-ad4c-4ded-abf5-843a7e837096 - turn 7
+* c5fc20d Agent host session a3e06188-ad4c-4ded-abf5-843a7e837096 - turn 7 start
+* d181705 Agent host session a3e06188-ad4c-4ded-abf5-843a7e837096 - turn 6
+* c061cef Agent host session a3e06188-ad4c-4ded-abf5-843a7e837096 - turn 6 start
+* 08b37c0 Agent host session a3e06188-ad4c-4ded-abf5-843a7e837096 - turn 5
+* 11ea15b Agent host session a3e06188-ad4c-4ded-abf5-843a7e837096 - turn 5 start
+* 6ec9c07 Agent host session a3e06188-ad4c-4ded-abf5-843a7e837096 - turn 4
+* 30617e2 Agent host session a3e06188-ad4c-4ded-abf5-843a7e837096 - turn 4 start
+* 491423e Agent host session a3e06188-ad4c-4ded-abf5-843a7e837096 - turn 3
+* 298bf6b Agent host session a3e06188-ad4c-4ded-abf5-843a7e837096 - turn 3 start
+* 5790e3c Agent host session a3e06188-ad4c-4ded-abf5-843a7e837096 - turn 2
+* 33cefad Agent host session a3e06188-ad4c-4ded-abf5-843a7e837096 - turn 2 start
+* 53257b8 Agent host session a3e06188-ad4c-4ded-abf5-843a7e837096 - turn 1
+* e494236 Agent host session a3e06188-ad4c-4ded-abf5-843a7e837096 - turn 1 start
+* 44a41f4 Agent host session a3e06188-ad4c-4ded-abf5-843a7e837096 - baseline checkpoint
+* b672672 (HEAD -> main) Refactor project structure and improve functionality
+* ffeb575 Refactor board and persistence logic; remove unused methods and update dependencies
+* f6a984a Decouple board.js from imageCard.js and undo.js from notifications.js,
+* 6ff9372 Refactor code structure
+* 25fa720 Convert to ES modules
+* d139bfa Refactor code structure and improve UI responsiveness
+* 1491d43 Organize files into folders
+* dc9b8e8 Improve UX with drop preview and checklist reordering support
+* 56defaa Enhance aura effects with white border blending and improve title scaling on zoom
+* 87266f8 Implement better tooltips
+* 5f86430 Add user-facing error handling for image loading and enhance notification styles
+* b066469 Implement collapsible fields with updated styles
+* 1df1f39 Refactor aura styles
+* c69a58a Refactor aura handling
+* 029ed33 Add close button to popup
+| * 1689828 Agent host session bf114ce7-8f43-4bf5-8c13-f8cb4bf3bb52 - turn 7
+| * 802ea78 Agent host session bf114ce7-8f43-4bf5-8c13-f8cb4bf3bb52 - turn 7 start
+| * b13a081 Agent host session bf114ce7-8f43-4bf5-8c13-f8cb4bf3bb52 - turn 6
+| * 269721e Agent host session bf114ce7-8f43-4bf5-8c13-f8cb4bf3bb52 - turn 6 start
+| * 20b04a2 Agent host session bf114ce7-8f43-4bf5-8c13-f8cb4bf3bb52 - turn 5
+| * cd1a5dc Agent host session bf114ce7-8f43-4bf5-8c13-f8cb4bf3bb52 - turn 5 start
+| * f2cb4e4 Agent host session bf114ce7-8f43-4bf5-8c13-f8cb4bf3bb52 - turn 4
+| * 3266b97 Agent host session bf114ce7-8f43-4bf5-8c13-f8cb4bf3bb52 - turn 4 start
+| * 606debe Agent host session bf114ce7-8f43-4bf5-8c13-f8cb4bf3bb52 - turn 3
+| * d841b9d Agent host session bf114ce7-8f43-4bf5-8c13-f8cb4bf3bb52 - turn 3 start
+| * 4ec8a19 Agent host session bf114ce7-8f43-4bf5-8c13-f8cb4bf3bb52 - turn 2
+| * 6adba6e Agent host session bf114ce7-8f43-4bf5-8c13-f8cb4bf3bb52 - turn 2 start
+| * 458bc13 Agent host session bf114ce7-8f43-4bf5-8c13-f8cb4bf3bb52 - turn 1
+| * 3c4630a Agent host session bf114ce7-8f43-4bf5-8c13-f8cb4bf3bb52 - turn 1 start
+| * 323e96f Agent host session bf114ce7-8f43-4bf5-8c13-f8cb4bf3bb52 - baseline checkpoint
+| * d7c313c Agent host session 130ceb7c-7fa9-479d-93da-e635c0e67b17 - turn 2
+| * 5a28b29 Agent host session 130ceb7c-7fa9-479d-93da-e635c0e67b17 - turn 2 start
+| * 195d892 Agent host session 130ceb7c-7fa9-479d-93da-e635c0e67b17 - turn 1
+| * fbc6313 Agent host session 130ceb7c-7fa9-479d-93da-e635c0e67b17 - turn 1 start
+| * 1f76aca Agent host session 130ceb7c-7fa9-479d-93da-e635c0e67b17 - baseline checkpoint
+| * 2e6a52d (refs/stash) On main: input-field-changes
+|/| 
+| * 9b36bb9 index on main: 9bbac5a Optimize aura extraction & application, add CORS handling
+|/  
+* 9bbac5a Optimize aura extraction & application, add CORS handling
+* 8e1b47a (test-layout-animations) Add viewport support with zoom and pan features
+* bd13c14 Refactor image card title editing, enhance info modal, add a layout animations  for smoother card movements
+* e542d55 (figma-restyle) Refactor styles.css: Organize sections, enhance variable definitions, and improve comments for clarity
+* a37b91b Add aura effect to image cards with color extraction and styling enhancements
+* 863aaf1 Added new CSS styles for layout, typography, and components
+* 94305b0 Refactor header layout and enhanced board styling for improved user experience
+* d051795 (data-persistence) Refactor board and image card structure for improved data management and persistence
+* 5f317ec (prototype-v1) Enhanced drag-and-drop functionality with improved state management
+* ef1e281 Added reusable tooltip functionality with customizable positions
+* 4160ec4 Addded notification center that implements undo notifications for actions
+* a5d2155 Added info popup with usage instructions
+* 65791f2 Implemented undo functionality for card deletion, checklist  deletion, and text changes
+* c9c7fe7 Refactored checklist functionality with dynamic item addition and improved styling
+* 80e6162 Implemented interactive checklist with progress tracking and dynamic header updates
+* 62e4209 Added link paste support and enhanced Pinterest drag/drop imports with full-resolution URL extraction
+* 048de44 v.3 COMPLETE
+* ed0c52f Fixed image drop behavior for full columns by falling back to shortest column instead of discarding image uploads
+* a8821b8 Added invisible loading state with interaction freeze during image fetching
+* 760b18f Enforced text input length limits and added paste  guards; revised text styling to adapt to line overflow behavior
+* f455f0d Fixed drag-and-drop intial placement bug and enforced maximum column limit for board layout
+* 453e6c8 Refactored drag-and-drop image insertion to use Board's cursor-relative placement logic
+* 5bb26a8 Refactored layout and drag/drop system: new capacity-based column creation, supports dynamic column creation upon draggging beyond edges, and refactored board.js into a Board class for centralized layout management with updated drag.js compatibility
+| * 6ddb133 Agent host session da9b790a-e5ef-4043-baae-9c8256531cd5 - turn 2
+| * 572bb28 Agent host session da9b790a-e5ef-4043-baae-9c8256531cd5 - turn 2 start
+| * e4a3fb0 Agent host session da9b790a-e5ef-4043-baae-9c8256531cd5 - turn 1
+| * dbd9d1a Agent host session da9b790a-e5ef-4043-baae-9c8256531cd5 - turn 1 start
+| * 7628830 Agent host session da9b790a-e5ef-4043-baae-9c8256531cd5 - baseline checkpoint
+| * 9168ba3 (layout-experiment) Enforced column holding limits for outdated layout
+|/  
+* a0dc767 v.2 COMPLETE: Improved error handling for image uploads
+* 7cd2e56 Improved image reordering by calculating precise insertion position within columns
+* 0471f0d Updated image popup UI to include title, description, and prototype details container
+* 2cdfd48 Refactored vision board into modular components, and upgraded images to class structure
+* f738451 Added ability to drag/drop from browser and files for image uploads
+* ffaab00 Added live, in-line title editing for images, plus UI Improvements
+* e49ae14 Added ability to remove images from board and easy popup exiting
+* e0e79cb v.1 COMPLETE: Implemented drag+drop, Image Titling, and hover effects
+* 8bc9df7 Implemented image draggability
+* c9e4e6c Implemented ability to upload images to board using URLs
+* 0d0d421 Added page padding for better dynamic spacing
+* 307f5fc Added board images to HTML structure along with basic styling
+* ffb656a Initial Styling
+* a6c617e Initial HTML structure
+* e13163d Initial commit

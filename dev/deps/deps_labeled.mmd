@@ -14,7 +14,7 @@ flowchart LR
      5["zoomPan.js"]
    end
    subgraph L["core"]
-     6["constraints.js"]
+     6["config.js"]
      7["imageImporter.js"]
      8["main.js"]
      9["persistence.js"]
@@ -33,18 +33,11 @@ flowchart LR
      I["liveEdit.js"]
    end
  end
-    0 -->|"saveBoard"| 9
     0 -->|"pushUndo"| A
     0 -->|"makeDraggable"| 2
     0 -->|"ImageCard"| 3
     0 -->|"withLayoutAnimation, animateRemoval, clearDropPreview"| 4
-    9 -->|"showError, showNotification"| E
-    9 -->|"loadImage"| H
-    H -->|"IMAGE_ERRORS"| 6
-    A -->|"withLayoutAnimation"| 4
-    A -->|"saveBoard"| 9
     A -->|"showNotification"| E
-    4 -->|"keepBoardCentered, viewZoom"| 5
     2 -->|"openModal"| B
     2 -->|"withLayoutAnimation, clearDropPreview, updateDropPreview"| 4
     2 -->|"viewZoom"| 5
@@ -56,17 +49,28 @@ flowchart LR
     C -->|"CHECKLIST_MAX_LINES, PROGRESS_TIERS"| 6
     C -->|"pushUndo"| A
     C -->|"enableLiveEditing"| I
+    4 -->|"keepBoardCentered, viewZoom"| 5
     3 -->|"NO_TITLE, NO_DESCRIPTION, TITLE_MAX_LINES"| 6
     3 -->|"saveBoard"| 9
-    3 -->|"applyModalAura, currentImageCard"| B
-    3 -->|"extractPalette"| G
-    3 -->|"loadImage, needsProxy"| H
+    3 -->|"refreshModalAura, openModal"| B
+    3 -->|"getAuraColor"| G
     3 -->|"enableLiveEditing"| I
     3 -->|"Checklist"| 1
+    9 -->|"showError, showNotification"| E
+    9 -->|"loadImage"| H
+    H -->|"IMAGE_ERRORS"| 6
+    G -->|"loadImage, needsProxy"| H
     7 -->|"clearDropPreview, updateDropPreview"| 4
     7 -->|"showError"| E
     7 -->|"loadImageFromUrl, isImageUrl, describeImageError"| H
     7 -->|"IMAGE_ERRORS"| 6
     8 -->|"Board"| 0
-    8 -->|"loadBoard, initPersistence"| 9
+    8 -->|"initZoomPan"| 5
+    8 -->|"initCardModal"| B
+    8 -->|"initChecklistPane"| C
+    8 -->|"initInfoModal"| D
+    8 -->|"initTooltips"| F
+    8 -->|"TITLE_MAX_LINES, DESCRIPTION_MAX_LINES, CHECKLIST_MAX_LINES"| 6
     8 -->|"initImageImporter"| 7
+    8 -->|"loadBoard, initPersistence, saveBoard"| 9
+    8 -->|"initUndo"| A

@@ -4,6 +4,8 @@
 
 Most vision boards are a pretty collage you post and forget. Here, every picture becomes a goal card with a title, a "why," and steps you can check off.
 
+🔴 Live @https://bella912.github.io/action-board/
+
 <!-- TODO: add a screenshot or GIF, e.g. docs/images/board.png -->
 
 Built with plain HTML, CSS and JavaScript (ES modules). No framework, no build step, no backend.

@@ -2,7 +2,7 @@ import { IMAGE_ERRORS } from '../core/config.js';
 
 // IMAGE LOADER  (js/util/imageLoader.js)
 // Owns: turning a URL into a loaded <img>, and explaining why that failed.
-// Needs: constraints.js (error wording, CORS host list).
+// Needs: config.js (error wording).
 // Exposes: loadImageFromUrl (user-added images), loadImage (plain, used for
 //          restoring saves + aura proxy), isImageUrl, describeImageError.
 // Knows nothing about the board, cards, or any UI.

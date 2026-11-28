@@ -154,10 +154,11 @@ export class Board {
 
     createImageCard(img){
         if (!img) return;
-        const card = new ImageCard(img, {
-            onDelete: (c) => this.deleteCard(c),
-            onChange: (c) => this.onChange(c),
-        });
+        const card = new ImageCard(
+            img,
+            (c) => this.deleteCard(c),
+            () => this.onChange()
+        );
         makeDraggable(card, this);
         return card;
     }

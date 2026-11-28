@@ -1,8 +1,8 @@
 {
-  "name": "vision-board",
-  "version": "1.0.0",
+  "name": "action-board",
+  "version": "1.5.1",
   "type": "module",
-  "description": "```\r /\r /docs\r     ARCHITECURE.mdcss\r     styles.css\r /js\r     /board_\r         board.js\r         drag.js\r         imageCard.js   \r         layoutAnimations.js\r         board.js\r         zoomPan\r     /core\r         constraints.js\r         main.js\r         persistence.js\r     /ui\r         notfications.js\r           cardModal.js\r         tooltip.js\r     /util\r         aura.js",
+  "description": "An actionable vision board: goal cards with checklists on an open, zoomable canvas.",
   "main": "index.js",
   "directories": {
     "doc": "docs"

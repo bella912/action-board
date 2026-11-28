@@ -4,3 +4,4 @@ node_modules
 dev/*
 !dev/deps/
 .dependency-cruiser.cjs
+.vscode

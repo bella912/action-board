@@ -96,10 +96,6 @@ function serializeBoard(boardInstance){
     return boardInstance.columns.map(col => col.cards.map(card => card.toData()));
 }
 
-// function clearSavedBoard(){
-//     localStorage.removeItem(STORAGE_KEY);
-// }
-
 // DEV EXPORT: Ctrl/Cmd+S downloads the board as a JSON file.
 // Same shape as the localStorage save, so it can be loaded back in as-is.
 function downloadBoard(){

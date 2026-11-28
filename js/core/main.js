@@ -8,6 +8,7 @@ import { initChecklistPane } from '../ui/checklistPane.js'
 import { initInfoModal } from '../ui/infoModal.js'
 import { initTooltips } from '../ui/tooltip.js'
 import { TITLE_MAX_LINES, DESCRIPTION_MAX_LINES, CHECKLIST_MAX_LINES } from './config.js'
+import { clearDropPreview, updateDropPreview } from '../board/layoutAnimations.js'
 
 // Hands the JS text limits to the CSS line clamps (see styles.css).
 function applyConfigToCss(){
@@ -33,9 +34,9 @@ export const board = new Board(document.getElementById("board"), [], {
 
 initPersistence(board);
 initImageImporter({
-    onImageLoaded: (img, atPos) => board.placeImage(img, atPos)
-    // What happens when the importer has a finished image.
-    // atPos is { x, y } for a drop, or null for paste / the add button.
+    onImageLoaded: (img, atPos) => board.placeImage(img, atPos),
+    onDragOver: updateDropPreview,
+    onDragEnd: clearDropPreview,
 });
 
 // Restore from localStorage on startup, if anything was saved.

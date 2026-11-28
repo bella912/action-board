@@ -23,7 +23,7 @@ export let currentImageCard = null;
 function measureFieldLabels(){
     document.querySelectorAll(".pfield").forEach(f => {
         const l = f.querySelector(".pfield-label");
-        if (l) f.style.setProperty("--lw", l.offsetWidth + "px");
+        if (l && l.offsetWidth > 0) f.style.setProperty("--lw", l.offsetWidth + "px");
     });
 }
 
@@ -59,6 +59,7 @@ export function openModal(imageCard){
     modalTitle.classList.toggle("is-placeholder", modalTitle.textContent === NO_TITLE);
     modalDescription.classList.toggle("is-placeholder", modalDescription.textContent === NO_DESCRIPTION);
     modalBackdrop.classList.add("active");
+    measureFieldLabels();
     setCollapsed(false);
     orientModalCard(imageCard);
     openChecklistPane(imageCard);
@@ -106,11 +107,13 @@ export function initCardModal(){
         emptyText: NO_TITLE,
         saveOnEnter: true,
         onStart: () => currentImageCard,
-        onSave: (val) => {
-            if (!currentImageCard) return;
-            currentImageCard.setTitle(val);
-            modalTitle.classList.toggle("is-placeholder", val === NO_TITLE);
-            if (val !== NO_TITLE) currentImageCard.setState("titled");
+        onSave: (val, imageCard) => {
+            if (!imageCard) return;
+            imageCard.setTitle(val);
+            if (imageCard === currentImageCard) {
+                modalTitle.classList.toggle("is-placeholder", val === NO_TITLE);
+            }
+            if (val !== NO_TITLE) imageCard.setState("titled");
         }
     });
 
@@ -119,10 +122,12 @@ export function initCardModal(){
         emptyText: NO_DESCRIPTION,
         saveOnEnter: true,
         onStart: () => currentImageCard,
-        onSave: (val) => {
-            if (!currentImageCard) return;
-            currentImageCard.setDescription(val);
-            modalDescription.classList.toggle("is-placeholder", val === NO_DESCRIPTION);
+        onSave: (val, imageCard) => {
+            if (!imageCard) return;
+            imageCard.setDescription(val);
+            if (imageCard === currentImageCard) {
+                modalDescription.classList.toggle("is-placeholder", val === NO_DESCRIPTION);
+            }
         }
     });
     modalBackdrop.addEventListener("click", (e) => { if (e.target === modalBackdrop) closeModal(); });

@@ -1,7 +1,6 @@
 import { NO_TITLE, NO_DESCRIPTION, TITLE_MAX_LINES } from '../core/config.js'
 import { getAuraColor } from '../util/aura.js'
 import { refreshModalAura, openModal } from '../ui/cardModal.js'
-import { saveBoard } from '../core/persistence.js'
 import { Checklist } from './checklist.js'
 import { enableLiveEditing } from '../util/liveEdit.js'
 
@@ -17,7 +16,6 @@ export class ImageCard {
     constructor(image, onDelete = () => {}, onChange = () => {}){
         this.onDelete = onDelete;
         this.onChange = onChange;
-        this.onAuraChange = null; //set up by modal when image opened
         this.data = {
             id: "card-" + Date.now() + "-" + Math.random().toString(36).slice(2, 8),
             src: image.src,
@@ -28,7 +26,7 @@ export class ImageCard {
             aura: null,
         };
 
-        this.checklist = new Checklist([], () => saveBoard());
+        this.checklist = new Checklist([], () => this.onChange());
 
         this.title = document.createElement("p");
         this.title.classList.add("overlay-title-text");
@@ -98,17 +96,25 @@ export class ImageCard {
     // STATE
     // ---------------------------------------------------------------
     setState(newState){
-        this.state = newState;
-        this.element.dataset.state = newState;
+        this.data.state = newState;
+        if (newState == null) {
+            delete this.element.dataset.state;
+        } else {
+            this.element.dataset.state = newState;
+        }
         this.renderOverlay();
     }
 
     getState(){
-        if (this.state != this.element.dataset.state){
-            console.log("out of sync states");
-            this.element.dataset.state = this.state;
+        const state = this.data.state;
+        if (state !== this.element.dataset.state) {
+            if (state == null) {
+                delete this.element.dataset.state;
+            } else {
+                this.element.dataset.state = state;
+            }
         }
-        return this.state
+        return state;
     }
 
     open(){ openModal(this) }

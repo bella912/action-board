@@ -1,4 +1,5 @@
 import { keepBoardCentered, viewZoom } from './zoomPan.js'
+import { prefersReducedMotion } from '../util/motion.js'
 
 // LAYOUT ANIMATION (FLIP)
 // Wrap any code that adds/removes/moves cards or columns in withLayoutAnimation().
@@ -7,9 +8,6 @@ import { keepBoardCentered, viewZoom } from './zoomPan.js'
 const LAYOUT_MS = 350;
 const LAYOUT_EASE = "cubic-bezier(0.22, 1, 0.36, 1)";
 let layoutDepth = 0;
-
-export const prefersReducedMotion = () =>
-    window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 
 export function withLayoutAnimation(mutate, { exclude = null, morph = null } = {}) {
     // Nested call (e.g. dropCard inside endDrag): outermost wrapper does the work.

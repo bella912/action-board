@@ -1,5 +1,5 @@
 import { CHECKLIST_MAX_LINES, PROGRESS_TIERS } from "../core/config.js";
-import { prefersReducedMotion } from "../board/layoutAnimations.js";
+import { prefersReducedMotion } from "../util/motion.js";
 import { pushUndo } from "../core/undo.js";
 import { enableLiveEditing } from "../util/liveEdit.js";
 

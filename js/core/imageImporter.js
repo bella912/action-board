@@ -1,25 +1,34 @@
 import { IMAGE_ERRORS } from './config.js';
 import { loadImageFromUrl, isImageUrl, describeImageError } from '../util/imageLoader.js';
 import { showError } from '../ui/notifications.js';
-import { clearDropPreview, updateDropPreview } from '../board/layoutAnimations.js';
 
 // IMAGE IMPORTER  (js/core/imageImporter.js)
 // Owns: every way an image can enter the app (add button, paste, file drop,
 //       browser-image drop), the loading overlay, and import error reporting.
-// Needs: imageLoader (URL -> <img>), notifications, drop preview.
-// Exposes: initImageImporter({ onImageLoaded, ... }).
+// Needs: imageLoader (URL -> <img>) and notifications. The drop preview is
+//        passed in by main.js as callbacks, so this file never imports it.
+// Exposes: initImageImporter({ onImageLoaded, onDragOver, onDragEnd }).
 // Does NOT know about the board or cards. When an image is ready it calls
 //   onImageLoaded(img, atPos)
-// where `at` is { x, y } for a drop, or null for "no position" (paste/button).
-// main.js decides what onImageLoaded does.
+// where `atPos` is { x, y } for a drop, or null for "no position" (paste/button).
+// While a drag is over the board it calls onDragOver(x, y), and onDragEnd()
+// when the drag leaves or the import finishes.
+// main.js decides what each of these does.
 
-let onImageLoaded = null;
+// Filled in by initImageImporter. The defaults do nothing, so a missing
+// callback can never crash an import.
+let onImageLoaded = () => {};
+let onDragOver = () => {};
+let onDragEnd = () => {};
+
 let pending = 0; // imports in flight, so the overlay stays up until all finish
 const dropZone = document.getElementById("board-viewport");
 const addButton = document.getElementById("add-button");
 
-export function initImageImporter({ onImageLoaded: handler}) {
-    onImageLoaded = handler;
+export function initImageImporter(handlers) {
+    onImageLoaded = handlers.onImageLoaded;
+    onDragOver = handlers.onDragOver;
+    onDragEnd = handlers.onDragEnd;
 
     document.addEventListener("paste", onPaste);
 
@@ -34,12 +43,12 @@ export function initImageImporter({ onImageLoaded: handler}) {
     dropZone.addEventListener("dragover", (e) => {
         e.preventDefault();
         dropZone.classList.add("drag-over");
-        updateDropPreview(e.clientX, e.clientY);
+        onDragOver(e.clientX, e.clientY);
     });
     dropZone.addEventListener("dragleave", (e) => {
         if (!dropZone.contains(e.relatedTarget)) {
             dropZone.classList.remove("drag-over");
-            clearDropPreview();
+            onDragEnd();
         }
     });
     dropZone.addEventListener("drop", (e) => {
@@ -56,7 +65,7 @@ export function initImageImporter({ onImageLoaded: handler}) {
 }
 
 // ---------------------------------------------------------------------
-// THE ONE PIPELINE: url -> load -> hand off. `at` is the only difference
+// THE ONE PIPELINE: url -> load -> hand off. `atPos` is the only difference
 // between "add" and "drop".
 // ---------------------------------------------------------------------
 async function importImage(url, atPos = null) {
@@ -67,7 +76,7 @@ async function importImage(url, atPos = null) {
     } catch (err) {
         reportImageError(err, url);
     } finally {
-        clearDropPreview(); // no-op on success; closes the gap if loading failed
+        onDragEnd(); // no-op on success; closes the gap if loading failed
         hideLoadingOverlay();
     }
 }
